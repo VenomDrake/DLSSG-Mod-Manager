@@ -78,6 +78,12 @@ try
     Assert(!Blocked(options with { OptiDx11Upscaler = "xess_12" }, scan, hardware), "XeSS D3D11on12 is a distinct choice on other GPUs");
     var arc = hardware with { Gpus = [new("Intel Arc B580", "32.0", null, true)] };
     Assert(!Blocked(options with { OptiDx11Upscaler = "xess" }, scan, arc), "Intel Arc can select native DX11 XeSS");
+    Assert(!Blocked(options with { OptiDx11Upscaler = "xess", OptiDx12Upscaler = "fsr31" }, scan with { GraphicsApi = "DX12" }, hardware),
+        "an inactive native DX11 XeSS selection does not block the active DX12 FSR backend");
+    Assert(!Blocked(options with { OptiDx11Upscaler = "dlss", OptiDx12Upscaler = "fsr31" }, scan with { GraphicsApi = "DX12", DlssUpscalerPath = null }, hardware),
+        "inactive DLSS does not require RTX or a native DLSS library for active FSR");
+    Assert(Blocked(options with { OptiDx11Upscaler = "dlss" }, scan with { GraphicsApi = "Unknown" }, hardware),
+        "unknown API retains conservative checks for explicitly selected backends");
     Assert(OptiScalerSupport.EvaluateOptions(hardware, options with { OptiFgInput = "fsrfg", OptiFgOutput = "fsrfg" }, scan)
         .Any(c => c.Code == "opti_fsr_fg_input" && c.Level == CheckLevel.Warning), "FSR native FG source needs in-game confirmation");
     File.WriteAllText(Path.Combine(game, ".dlssg-manager.json"), System.Text.Json.JsonSerializer.Serialize(new

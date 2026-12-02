@@ -37,7 +37,11 @@ public partial class MainWindow
             (AnrNitsInput, "anr_hdr_luminance"), (AnrSceneCutCheck, "anr_scene_cut"),
             (OptiDx11Picker, "opti_dx11"), (OptiDx12Picker, "opti_dx12"),
             (OptiVulkanPicker, "opti_vulkan"), (OptiFgInputPicker, "opti_fg_input"),
-            (OptiFgOutputPicker, "opti_fg_output"), (OptiSpoofingPicker, "opti_spoofing"), (OptiLogPicker, "log_level")
+            (OptiFgOutputPicker, "opti_fg_output"), (OptiSpoofingPicker, "opti_spoofing"), (OptiLogPicker, "log_level"),
+            (OptiFsr4UpgradePicker, "opti_fsr4_upgrade"), (OptiFsr4ModelPicker, "opti_fsr4_model"),
+            (OptiFsr4PresetPicker, "opti_fsr4_preset"), (OptiXeSSPipelinesPicker, "opti_xess_pipelines"),
+            (OptiXeSSHeapsPicker, "opti_xess_heaps"), (OptiCasPicker, "opti_cas"),
+            (OptiSharpnessInput, "opti_sharpness"), (OptiHudFixPicker, "opti_hudfix"), (OptiPatcherCheck, "opti_patcher_enable")
         })
         {
             RegisterTutorialTarget(control, ProviderTutorialSection, key);

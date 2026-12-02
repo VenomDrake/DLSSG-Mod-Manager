@@ -8,8 +8,8 @@ public static class OptiScalerLogReader
 {
     private const long MaximumLogBytes = 8L * 1024 * 1024;
     private const int MaximumLineBytes = 128 * 1024;
-    private static readonly Regex Line = new(@"^(?:\[\d{2}:\d{2}:\d{2}\.\d{3,6}\]\s+\[([TDIWEFC])\]\s+|\d{2}:\d{2}:\d{2}\.\d{3,6}\t([TDIWEFC])\t)(.*)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-    private static readonly Regex Header = new(@"^OptiScaler v\d+\.\d+[^\r\n]* loaded$", RegexOptions.CultureInvariant);
+    private static readonly Regex Line = new(@"^(?:\[\d{2}:\d{2}:\d{2}\.\d{3,6}\]\s+\[([TDIWEFC])\]\s+|\d{2}:\d{2}:\d{2}\.\d{3,6}\t([TDIWEFC])\t)(.*)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
+    private static readonly Regex Header = new(@"^OptiScaler v\d+\.\d+[^\r\n]* loaded$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     public static LogVerification ReadLatest(string renderingDirectory, string? exeName = null)
     {
@@ -27,11 +27,14 @@ public static class OptiScalerLogReader
     public static LogVerification Read(string logPath)
     {
         bool loaded = false, partial = false;
+        bool patcherLoaded = false, patcherPatched = false, lastAsiWasPatcher = false, patcherSessionError = false;
         var errors = new List<string>();
         try
         {
             if ((File.GetAttributes(logPath) & FileAttributes.ReparsePoint) != 0) return Missing();
+            var initialTimestamp = File.GetLastWriteTimeUtc(logPath);
             using var stream = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var initialLength = stream.Length;
             long remaining = stream.Length;
             bool skipFirst = false;
             if (remaining > MaximumLogBytes)
@@ -50,7 +53,7 @@ public static class OptiScalerLogReader
             while (remaining > 0)
             {
                 int read = stream.Read(buffer, 0, (int)Math.Min(buffer.Length, remaining));
-                if (read == 0) break;
+                if (read == 0) { partial = true; break; }
                 remaining -= read;
                 for (int i = 0; i < read; i++)
                 {
@@ -59,7 +62,12 @@ public static class OptiScalerLogReader
                         if (!skipFirst && !oversized)
                         {
                             if (used < bytes.Length) bytes[used++] = buffer[i];
-                            else { oversized = true; used = 0; loaded = false; partial = true; errors.Clear(); }
+                            else
+                            {
+                                oversized = true; used = 0; loaded = false; partial = true; errors.Clear();
+                                patcherLoaded = patcherPatched = lastAsiWasPatcher = false;
+                                patcherSessionError = true;
+                            }
                         }
                         continue;
                     }
@@ -70,11 +78,43 @@ public static class OptiScalerLogReader
                         if (match.Success)
                         {
                             string message = match.Groups[3].Value;
-                            if (Header.IsMatch(message)) { loaded = true; partial = false; errors.Clear(); }
-                            else if (loaded && (match.Groups[1].Value + match.Groups[2].Value).ToUpperInvariant() is "E" or "C" or "F")
+                            var level = (match.Groups[1].Value + match.Groups[2].Value).ToUpperInvariant();
+                            if (Header.IsMatch(message))
+                            {
+                                loaded = true; partial = false; errors.Clear();
+                                patcherLoaded = patcherPatched = lastAsiWasPatcher = false;
+                                patcherSessionError = level is "E" or "C" or "F";
+                            }
+                            else if (loaded && level is "E" or "C" or "F")
                             {
                                 if (errors.Count == 100) errors.RemoveAt(0);
                                 errors.Add(message);
+                                patcherPatched = false;
+                                patcherSessionError = true;
+                                lastAsiWasPatcher = false;
+                            }
+                            else if (loaded)
+                            {
+                                // The reviewed loader prints Loaded:<path> immediately before calling that ASI's
+                                // PatchResult(). Its generic success message is attributable only to the last ASI.
+                                var loadPrefix = message.StartsWith("Loaded: ", StringComparison.Ordinal) ? 8
+                                    : message.StartsWith("Loaded late: ", StringComparison.Ordinal) ? 13 : 0;
+                                if (loadPrefix != 0)
+                                {
+                                    var name = message[loadPrefix..].Replace('\\', '/');
+                                    name = name[(name.LastIndexOf('/') + 1)..];
+                                    if (name.EndsWith(".asi", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        lastAsiWasPatcher = loadPrefix == 8 && level == "I" && name.Equals("OptiPatcher.asi", StringComparison.OrdinalIgnoreCase);
+                                        patcherLoaded |= lastAsiWasPatcher;
+                                    }
+                                }
+                                else if (level == "I" && message.Equals("Game patching is successful", StringComparison.Ordinal) &&
+                                    lastAsiWasPatcher && !patcherSessionError)
+                                {
+                                    patcherPatched = true;
+                                    lastAsiWasPatcher = false;
+                                }
                             }
                         }
                     }
@@ -84,9 +124,14 @@ public static class OptiScalerLogReader
             }
             // An unfinished line may contain a new header or an error. Do not treat it as a complete session.
             if (used != 0 || oversized || skipFirst) partial = true;
+            var timestamp = File.GetLastWriteTimeUtc(logPath);
+            if (stream.Length != initialLength || timestamp != initialTimestamp) partial = true;
             return new(loaded, false, false, null, null, null, errors,
                 partial ? "opti_log_partial" : errors.Count != 0 ? "opti_log_errors" : loaded ? "opti_log_loaded" : "opti_log_missing")
-            { PartialLog = partial, LogPath = Path.GetFullPath(logPath), LogTimestamp = File.GetLastWriteTimeUtc(logPath) };
+            {
+                PartialLog = partial, LogPath = Path.GetFullPath(logPath), LogTimestamp = timestamp,
+                OptiPatcherLoaded = patcherLoaded, OptiPatcherPatched = patcherPatched && !partial && !patcherSessionError
+            };
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return Missing(); }
     }

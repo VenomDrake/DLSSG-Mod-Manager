@@ -19,7 +19,10 @@ internal static class Program
     private static readonly (string Section, string Key)[] Settings = [
         ("sm86", "engine"), ("sm86", "multiplier"), ("sm86", "optimization"), ("sm86", "preset"), ("sm86", "super_resolution"), ("sm86", "flow_resolution"), ("sm86", "hudless"), ("sm86", "log_level"), ("sm86", "frame_timing"), ("sm86", "proxy"),
         ("anr", "engine"), ("anr", "multiplier"), ("anr", "anr_compute_path"), ("anr", "anr_hdr_luminance"), ("anr", "anr_scene_cut"), ("anr", "proxy"),
-        ("optiscaler", "opti_dx11"), ("optiscaler", "opti_dx12"), ("optiscaler", "opti_vulkan"), ("optiscaler", "opti_fg_input"), ("optiscaler", "opti_fg_output"), ("optiscaler", "opti_spoofing"), ("optiscaler", "log_level"), ("optiscaler", "proxy")];
+        ("optiscaler", "opti_dx11"), ("optiscaler", "opti_dx12"), ("optiscaler", "opti_vulkan"), ("optiscaler", "opti_fg_input"), ("optiscaler", "opti_fg_output"), ("optiscaler", "opti_spoofing"), ("optiscaler", "log_level"), ("optiscaler", "proxy"),
+        ("optiscaler", "opti_fsr4_upgrade"), ("optiscaler", "opti_fsr4_model"), ("optiscaler", "opti_fsr4_preset"),
+        ("optiscaler", "opti_xess_pipelines"), ("optiscaler", "opti_xess_heaps"), ("optiscaler", "opti_cas"),
+        ("optiscaler", "opti_sharpness"), ("optiscaler", "opti_hudfix"), ("optiscaler", "opti_patcher_enable")];
 
     [STAThread]
     private static void Main()
@@ -31,8 +34,8 @@ internal static class Program
         {
             // Deliberately do not call App.Run, OnStartup, Window.Show or MainWindow.Loaded:
             // these tests never discover hardware/games, use a network or modify an installation.
-            var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            app.InitializeComponent();
+            var app = new OfflineApp { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            DlssgManager.Testing.TestTheme.Initialize(app);
             typeof(App).GetProperty(nameof(App.DataDirectory))!.SetValue(null, data);
             typeof(App).GetProperty(nameof(App.Arguments))!.SetValue(null, new[] { "--read-only", "--provider", "optiscaler" });
             Localization.Initialize(data);
@@ -105,7 +108,7 @@ internal static class Program
             view.NavigateTo("sources");
             Require(!Element<Button>(view, "NextButton").IsEnabled, "last-topic boundary");
         }
-        Require(images == 44, "all four offline screenshots in every language");
+        Require(images == 55, "all five offline screenshots in every language");
         Require(TutorialContent.Load("unsupported")[0].Title == TutorialContent.Load("en")[0].Title, "unknown language fallback");
         var resolver = typeof(TutorialView).GetMethod("ResolveExternalLink", BindingFlags.Static | BindingFlags.NonPublic)!;
         foreach (var unsafeLink in new[] { "file:///C:/Windows/System32/cmd.exe", "javascript:alert(1)", "http://example.com", "../unsafe.exe", "ms-settings:display", "https://example.com/\ninvalid" })
@@ -175,5 +178,12 @@ internal static class Program
         public override Visual RootVisual { get; set; } = null!;
         public override bool IsDisposed => false;
         protected override CompositionTarget GetCompositionTargetCore() => null!;
+    }
+
+    // Application queues startup on construction even without Run(). Keep a later
+    // dispatcher frame from starting production network/hardware/game discovery.
+    private sealed class OfflineApp : App
+    {
+        protected override void OnStartup(StartupEventArgs e) { }
     }
 }

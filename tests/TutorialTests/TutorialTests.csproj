@@ -6,5 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../src/DlssgManager.Desktop/DlssgManager.Desktop.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DlssgManager.Desktop/DlssgManager.Desktop.csproj" />
+    <Compile Include="..\OptiAdvancedUiTests\TestTheme.cs" Link="TestTheme.cs" />
+    <EmbeddedResource Include="..\..\src\DlssgManager.Desktop\App.xaml" LogicalName="OfflineTheme.xaml" WithCulture="false" />
+  </ItemGroup>
 </Project>

@@ -39,7 +39,11 @@ public partial class MainWindow : Window
     private string? _selectedExe;
     private bool _readOnly => App.IsLocalUiPreview || App.Arguments.Contains("--read-only");
 
-    private sealed record Choice(string Value, string Label) { public override string ToString() => Label; }
+    private sealed record Choice(string Value, string Label)
+    {
+        public bool Enabled { get; init; } = true;
+        public override string ToString() => Label;
+    }
     private sealed record CheckRow(string Title, string Detail, string Status, string Symbol, Brush Color);
 
     public MainWindow()
@@ -55,6 +59,7 @@ public partial class MainWindow : Window
         InitializeProvider();
         RebuildChoices();
         InitializeTutorial();
+        InitializeOptiAdvanced();
         FlowDirection = Localization.Direction;
         FolderPath.FlowDirection = FlowDirection.LeftToRight;
         Localization.Changed += LanguageChanged;
@@ -129,6 +134,7 @@ public partial class MainWindow : Window
         };
         _package = result.Package;
         _updateState = result.State;
+        if (_provider == ModProvider.OptiScaler) await UpdateOptiPatcherPackageAsync(token);
         RefreshSummaries();
         SetStatus(result.State switch
         {
@@ -280,6 +286,7 @@ public partial class MainWindow : Window
         ProviderPicker.IsEnabled = idle;
         AnrOptionsPanel.IsEnabled = idle;
         OptiOptionsPanel.IsEnabled = idle;
+        OptiAdvancedPanel.IsEnabled = idle;
         OptionsGrid.IsEnabled = idle;
         var blockedHardware = _hardware is null || _hardware.Checks.Any(c => c.Level == CheckLevel.Blocked)
             || OptionChecks().Any(c => c.Level == CheckLevel.Blocked);
@@ -301,6 +308,7 @@ public partial class MainWindow : Window
     private bool IsGameCurrent()
     {
         if (_package is null || _package.Provider != _provider || _scan is null || _record?.State == "Disabled" || _updateState is not (UpdateState.UpToDate or UpdateState.Downloaded)) return false;
+        if (!IsOptiPatcherCurrent()) return false;
         if (_scan.ModState == ModState.RecognizedManual) return _scan.InstalledVersion == _package.Release.Version;
         return _record is not null && _record.Provider == _provider && _record.ReleaseId == _package.Release.ReleaseId && _record.AssetId == _package.Release.AssetId
             && string.Equals(_record.PackageSha256, _package.Release.Sha256, StringComparison.OrdinalIgnoreCase);
@@ -362,7 +370,13 @@ public partial class MainWindow : Window
             Optimization = int.Parse(Value(OptimizationPicker, "1")), Preset = Value(PresetPicker, "A"),
             SuperResolution = Value(SrPicker, "Off"), FlowResolution = Value(FlowPicker, "Middle"),
             UseHudless = Value(HudPicker, "Auto"), LoggingLevel = int.Parse(Value(_provider == ModProvider.OptiScaler ? OptiLogPicker : LogPicker, "2")),
-            FrameTiming = TimingCheck.IsChecked == true, Proxy = Value(ProxyPicker, "version.dll")
+            FrameTiming = TimingCheck.IsChecked == true, Proxy = Value(ProxyPicker, "version.dll"),
+            OptiFsr4Upgrade = OptiValue(OptiFsr4UpgradePicker), OptiFsr4Model = OptiValue(OptiFsr4ModelPicker),
+            OptiFsr4Preset = OptiValue(OptiFsr4PresetPicker), OptiXeSSBuildPipelines = OptiValue(OptiXeSSPipelinesPicker),
+            OptiXeSSCreateHeaps = OptiValue(OptiXeSSHeapsPicker), OptiCas = OptiValue(OptiCasPicker),
+            OptiHudFix = OptiValue(OptiHudFixPicker),
+            OptiSharpness = _provider == ModProvider.OptiScaler ? OptiSharpnessInput.Text.Trim().ToLowerInvariant().Replace(',', '.') : "auto",
+            OptiPatcherEnabled = _provider == ModProvider.OptiScaler && OptiPatcherCheck.IsChecked == true
         };
     }
     private static void Select(ComboBox combo, string value) => combo.SelectedItem = combo.Items.Cast<Choice>().FirstOrDefault(c => c.Value == value) ?? combo.SelectedItem;
@@ -377,6 +391,7 @@ public partial class MainWindow : Window
         Select(OptimizationPicker, options.Optimization.ToString()); Select(PresetPicker, options.Preset);
         Select(SrPicker, options.SuperResolution); Select(FlowPicker, options.FlowResolution); Select(HudPicker, options.UseHudless);
         Select(LogPicker, options.LoggingLevel.ToString()); Select(ProxyPicker, options.Proxy); TimingCheck.IsChecked = options.FrameTiming;
+        ApplyOptiAdvancedOptions(options);
         _changingChoices = false;
     }
     private void LanguageChanged()
@@ -445,9 +460,10 @@ public partial class MainWindow : Window
         var settingsSummary = _provider == ModProvider.OptiScaler
             ? $"DX11: {options.OptiDx11Upscaler} · DX12: {options.OptiDx12Upscaler} · Vulkan: {options.OptiVulkanUpscaler}\nFG: {options.OptiFgInput} → {options.OptiFgOutput} · {options.Proxy}"
             : $"{options.Engine} · {options.Multiplier}× · {options.Proxy}";
+        if (_provider == ModProvider.OptiScaler) settingsSummary += "\n" + OptiAdvancedSummary(options);
         if (MessageBox.Show(this, Localization.Get("online_warning_title") + "\n" + Localization.Get("online_warning_text") + "\n\n" + Localization.Get("confirm_install") + $"\n\n{_scan!.RenderingDirectory}\nv{_package.Release.Version} · {ProviderName(_provider)}\n{settingsSummary}",
             Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await _installer.InstallAsync(_scan, _package, options, Progress(), token);
+        await _installer.InstallAsync(_scan, _package, options, Progress(), token, optiPatcher: options.OptiPatcherEnabled ? _optiPatcherPackage : null);
         await AnalyzeAsync(token); SetStatus(_provider == ModProvider.OptiScaler ? "opti_install_done" : "install_done");
     });
     private async void Restore_Click(object sender, RoutedEventArgs e)
@@ -500,6 +516,7 @@ public partial class MainWindow : Window
         VerificationStatus.Foreground = _verification.Evaluated ? (Brush)FindResource("Accent") : (Brush)FindResource("Text");
         VerificationDetails.Text = string.Join(" · ", new[] { _verification.Gpu, _verification.ProcessId is null ? null : "PID " + _verification.ProcessId }.Where(s => s is not null));
         VerificationErrors.Text = _verification.Errors.Count == 0 ? Localization.Get("no_errors") : string.Join("\n", _verification.Errors.TakeLast(8));
+        RefreshOptiAdvancedUi();
         RenderChecks();
         RefreshGameSupport();
         if (showTab) DiagnosticsTab.IsSelected = true;
@@ -524,7 +541,8 @@ public partial class MainWindow : Window
                 UpdateState = _updateState?.ToString(), Gpus = _hardware?.Gpus,
                 Checks = (_hardware?.Checks ?? []).Concat(_scan?.Checks ?? []).Concat(OptionChecks()).Select(c => new { c.Code, Level = c.Level.ToString(), Detail = Redact(c.Detail) }),
                 Game = _scan is null ? null : Path.GetFileName(_scan.Root), RuntimeVersion = _scan?.RuntimeVersion,
-                Verification = _verification is null ? null : new { _verification.ModLoaded, _verification.FrameGenerationCreated, _verification.Evaluated, _verification.HagsActive, _verification.GeneratedEvaluations, _verification.GenerationErrors, _verification.Multiplier, _verification.LogTimestamp, _verification.PartialLog, Errors = _verification.Errors.Select(Redact) }
+                OptiPatcher = _record?.OptiPatcherRelease is null ? null : new { _record.OptiPatcherRelease.Version, _record.OptiPatcherRelease.Sha256 },
+                Verification = _verification is null ? null : new { _verification.ModLoaded, _verification.FrameGenerationCreated, _verification.Evaluated, _verification.HagsActive, _verification.GeneratedEvaluations, _verification.GenerationErrors, _verification.Multiplier, _verification.LogTimestamp, _verification.PartialLog, _verification.OptiPatcherLoaded, _verification.OptiPatcherPatched, Errors = _verification.Errors.Select(Redact) }
             };
             File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
             SetStatus("report_saved");
@@ -545,5 +563,6 @@ public partial class MainWindow : Window
         _logTimer.Stop(); Localization.Changed -= LanguageChanged; _releases.Dispose(); _anrReleases.Dispose(); _optiReleases.Dispose();
         CloseTutorialTour();
         StopManagerUpdates();
+        _optiPatcherReleases.Dispose();
     }
 }

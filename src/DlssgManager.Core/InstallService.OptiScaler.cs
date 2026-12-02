@@ -18,9 +18,11 @@ public sealed partial class InstallService
         OptiScalerInstalledPaths.Contains(Normalize(relative), StringComparer.OrdinalIgnoreCase);
 
     private static bool IsValidOptiScalerRecord(InstallationRecord record, string actualProxy) =>
-        record.Variant == "full" && !record.ExternalOptiScaler && record.Files.Count == OptiScalerInstalledPaths.Length + 1 &&
-        record.Files.All(file => SameRelative(file.Path, actualProxy) || IsOptiScalerInstalledFile(file.Path)) &&
-        OptiScalerInstalledPaths.All(path => record.Files.Any(file => SameRelative(file.Path, path)));
+        record.Variant == "full" && !record.ExternalOptiScaler &&
+        record.Files.Count == OptiScalerInstalledPaths.Length + 1 + (record.Options.OptiPatcherEnabled ? 2 : 0) &&
+        record.Files.All(file => SameRelative(file.Path, actualProxy) || IsOptiScalerInstalledFile(file.Path) ||
+            record.Options.OptiPatcherEnabled && IsOptiPatcherInstalledFile(file.Path)) &&
+        OptiScalerInstalledPaths.All(path => record.Files.Any(file => SameRelative(file.Path, path))) && IsValidOptiPatcherRecord(record);
 
     private static void ValidateOptiScalerOptions(ModOptions options)
     {
@@ -35,6 +37,9 @@ public sealed partial class InstallService
             options.OptiFgInput == "nukems" && options.OptiFgOutput != "nukems" ||
             options.OptiSpoofing is not ("auto" or "true" or "false"))
             throw new ArgumentException("One or more OptiScaler options are invalid or unsupported.", nameof(options));
+        ValidateOptiScalerAdvancedOptions(options);
+        if (options.OptiPatcherEnabled && options.OptiSpoofing == "true")
+            throw new ArgumentException("OptiPatcher requires GPU spoofing to remain Auto or Off.", nameof(options));
     }
 
     private static void ValidateOptiScalerScan(GameScan scan, ModOptions options)
@@ -77,7 +82,7 @@ public sealed partial class InstallService
             _ = GetIniValue(text, section, key);
             text = SetIniValue(text, section, key, value);
         }
-        return text;
+        return ConfigureOptiPatcherIni(ConfigureOptiScalerAdvancedIni(text, options), options.OptiPatcherEnabled);
     }
 
     private static async Task<bool> OptiScalerConfigurationMatchesAsync(string directory, ModOptions options, CancellationToken token)
@@ -115,6 +120,7 @@ public sealed partial class InstallService
                         throw new InvalidDataException("The installed OptiScaler configuration is missing or too large.");
                     text = await File.ReadAllTextAsync(existing, token);
                 }
+                text = ConfigureOptiPatcherIni(text, options.OptiPatcherEnabled, previous?.Options.OptiPatcherEnabled == true);
                 await File.WriteAllTextAsync(target, ConfigureOptiScalerIni(text, options), new UTF8Encoding(false), token);
             }
             else if (SameRelative(nativePath, "fakenvapi.ini") && previous?.Provider == ModProvider.OptiScaler)

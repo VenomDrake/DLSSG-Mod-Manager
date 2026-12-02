@@ -26,6 +26,9 @@ jobs:
       - name: Test
         shell: pwsh
         run: ./scripts/test.ps1
+      - name: Verify reviewed OptiPatcher transactions with official payload as data
+        shell: pwsh
+        run: dotnet run --project tests/OptiPatcherTransactionTests/OptiPatcherTransactionTests.csproj --configuration Release -- --live-reviewed-payload
       - name: Build portable and installer
         shell: pwsh
         run: ./scripts/build.ps1

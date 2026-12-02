@@ -14,7 +14,7 @@ public partial class MainWindow
     { ModProvider.Anr => "anr_log_scope", ModProvider.OptiScaler => "opti_log_scope", _ => "log_scope" });
 
     private IReadOnlyList<CheckResult> OptionChecks() => _provider == ModProvider.OptiScaler
-        ? OptiScalerSupport.EvaluateOptions(_hardware, GetOptions(), _scan) : [];
+        ? OptiScalerSupport.EvaluateOptions(_hardware, GetOptions(), _scan).Concat(OptiPatcherChecks()).ToArray() : [];
 
     private void InitializeProvider()
     {
@@ -42,6 +42,7 @@ public partial class MainWindow
         AnrSettingsHint.Visibility = anr ? Visibility.Visible : Visibility.Collapsed;
         AnrGameHelp.Visibility = anr ? Visibility.Visible : Visibility.Collapsed;
         OptiOptionsPanel.Visibility = opti ? Visibility.Visible : Visibility.Collapsed;
+        OptiAdvancedPanel.Visibility = opti ? Visibility.Visible : Visibility.Collapsed;
         OptiSettingsHint.Visibility = opti ? Visibility.Visible : Visibility.Collapsed;
         RecommendedText.Text = Localization.Get(opti ? "opti_recommended" : "recommended");
         VerificationScopeText.Text = ProviderLogScope();
@@ -74,6 +75,7 @@ public partial class MainWindow
                 proxy = new[] { "dxgi.dll", "winmm.dll", "version.dll" }.FirstOrDefault(p => File.Exists(Path.Combine(directory, p)));
             if (proxy is not null) Select(ProxyPicker, proxy);
         }
+        RefreshOptiAdvancedUi();
     }
 
     private async void Provider_Changed(object sender, SelectionChangedEventArgs e)
@@ -127,5 +129,6 @@ public partial class MainWindow
         { "auto" => "hud_auto", "true" => "opti_on", _ => "opti_off" }))), "auto");
         Fill(OptiLogPicker, new[] { "opti_log_trace", "opti_log_debug", "opti_log_info", "opti_log_warning", "opti_log_error" }
             .Select((key, i) => new Choice(i.ToString(), Localization.Get(key))), "2");
+        FillOptiAdvancedChoices();
     }
 }

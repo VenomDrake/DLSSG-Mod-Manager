@@ -40,9 +40,11 @@ public sealed record LogVerification(bool ModLoaded, bool FrameGenerationCreated
     public string? LogPath { get; init; }
     public DateTimeOffset? LogTimestamp { get; init; }
     public bool PartialLog { get; init; }
+    public bool OptiPatcherLoaded { get; init; }
+    public bool OptiPatcherPatched { get; init; }
 }
 
-public sealed record ModOptions
+public sealed partial record ModOptions
 {
     public ModProvider Provider { get; init; } = ModProvider.Sm86;
     public string AnrPath { get; init; } = "auto";

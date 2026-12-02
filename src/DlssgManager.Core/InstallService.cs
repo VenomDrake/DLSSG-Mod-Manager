@@ -24,6 +24,7 @@ public sealed record InstallationRecord
     public long ReleaseId { get; init; }
     public long AssetId { get; init; }
     public string PackageSha256 { get; init; } = "";
+    public ReleaseInfo? OptiPatcherRelease { get; init; }
     public string GameDirectory { get; init; } = "";
     public string RenderingExe { get; init; } = "";
     public string Proxy { get; init; } = "version.dll";
@@ -51,7 +52,8 @@ public sealed partial class InstallService
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, WriteIndented = true };
 
     public async Task<InstallOutcome> InstallAsync(GameScan scan, ReleasePackage package, ModOptions options,
-        IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default)
+        IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default,
+        OptiPatcherPackage? optiPatcher = null)
     {
         if (!scan.CanInstall || scan.RenderingDirectory is null || scan.RenderingExe is null)
             throw new InvalidOperationException("Preliminary checks must pass before installation.");
@@ -61,6 +63,7 @@ public sealed partial class InstallService
         if (package.Provider != options.Provider || scan.Provider != options.Provider)
             throw new InvalidOperationException("The selected provider changed after analysis. Scan the game again.");
         ValidateOptiScalerScan(scan, options);
+        await ValidateOptiPatcherRequestAsync(scan, options, optiPatcher, cancellationToken);
         var directory = ValidateGameDirectory(scan.RenderingDirectory);
         var exe = Path.GetFullPath(scan.RenderingExe);
         if (!SamePath(Path.GetDirectoryName(exe)!, directory) || !File.Exists(exe) || !IsX64Executable(exe))
@@ -82,9 +85,11 @@ public sealed partial class InstallService
                 throw new InvalidOperationException("A newer version is installed. Restore its backup before downgrading.");
         }
         await ValidateCollisionsAsync(directory, scan, package, previous, cancellationToken);
+        ValidateOptiPatcherCollisions(directory, options, previous);
         var samePackage = previous is not null && previous.State == "Installed" && previous.Provider == package.Provider && previous.Variant == package.Variant &&
             previous.ReleaseId == package.Release.ReleaseId && previous.AssetId == package.Release.AssetId &&
-            string.Equals(previous.PackageSha256, package.Release.Sha256, StringComparison.OrdinalIgnoreCase);
+            string.Equals(previous.PackageSha256, package.Release.Sha256, StringComparison.OrdinalIgnoreCase) &&
+            OptiPatcherIdentityMatches(previous, options, optiPatcher);
         if (samePackage && previous!.Options == options &&
             (options.Provider != ModProvider.Anr || await AnrConfigurationMatchesAsync(directory, options, cancellationToken)) &&
             (options.Provider != ModProvider.OptiScaler || await OptiScalerConfigurationMatchesAsync(directory, options, cancellationToken)))
@@ -102,7 +107,10 @@ public sealed partial class InstallService
                 ModProvider.OptiScaler => await StageOptiScalerPackageAsync(package, stage, options, directory, previous, cancellationToken),
                 _ => await StageSm86PackageAsync(package, stage, options, directory, previous, cancellationToken)
             };
+            if (options.OptiPatcherEnabled)
+                stagedFiles.AddRange(await StageOptiPatcherAsync(optiPatcher!, stage, cancellationToken));
             var roots = InstallationRoots(previous, options.Proxy, package.Provider)
+                .Union(options.OptiPatcherEnabled ? OptiPatcherInstalledPaths : [], StringComparer.OrdinalIgnoreCase)
                 .Union(ProxyNames.Where(p => File.Exists(Child(directory, p))), StringComparer.OrdinalIgnoreCase).ToArray();
             var packageBytes = stagedFiles.Sum(f => f.Size);
             EnsureDiskSpace(directory, checked(packageBytes + EstimateRootsBytes(directory, roots) * 2 + 16L * 1024 * 1024));
@@ -120,7 +128,8 @@ public sealed partial class InstallService
                 ExternalProxy = previous?.ExternalProxy, ExternalProxySha256 = previous?.ExternalProxySha256,
                 ExternalProxySize = previous?.ExternalProxySize ?? 0,
                 ExternalLoaderBackupDirectory = previous?.ExternalLoaderBackupDirectory,
-                OriginalFgInput = previous?.OriginalFgInput, OriginalFgReplacement = previous?.OriginalFgReplacement
+                OriginalFgInput = previous?.OriginalFgInput, OriginalFgReplacement = previous?.OriginalFgReplacement,
+                OptiPatcherRelease = options.OptiPatcherEnabled ? optiPatcher!.Release : null
             };
             if (package.Provider == ModProvider.Anr && package.Variant == "addon" && previous?.ExternalOptiScaler != true)
                 record = await BindExternalOptiScalerAsync(directory, record, cancellationToken);
@@ -130,6 +139,8 @@ public sealed partial class InstallService
             await VerifySnapshotSourceAsync(directory, snapshot, cancellationToken);
             if (previous is not null) await VerifyInstalledFilesAsync(directory, previous, cancellationToken);
             await ValidateCollisionsAsync(directory, scan, package, previous, cancellationToken);
+            ValidateOptiPatcherCollisions(directory, options, previous);
+            await ValidateOptiPatcherRequestAsync(scan, options, optiPatcher, cancellationToken);
             ValidateOptiScalerScan(scan, options);
             await WriteJournalAsync(directory, snapshot, stageRelative, cancellationToken, exe);
             try
@@ -140,6 +151,7 @@ public sealed partial class InstallService
                 // transaction can only take its original path, never load a half-replaced mod.
                 foreach (var proxy in roots.Where(IsProxyFile)) DeletePlannedRoot(directory, proxy);
                 progress?.Report(new("install_commit", 75));
+                ValidateOptiPatcherCollisions(directory, options, previous);
                 foreach (var root in roots.Where(r => !ProxyNames.Contains(r, StringComparer.OrdinalIgnoreCase)))
                     DeletePlannedRoot(directory, root);
                 foreach (var dataRoot in roots.Where(r => !IsProxyFile(r) && !SameRelative(r, RecordName)))
@@ -151,6 +163,8 @@ public sealed partial class InstallService
                     if (Directory.Exists(stagedRoot)) Directory.Move(stagedRoot, destination); else File.Move(stagedRoot, destination);
                 }
                 EnsureGameClosed(exe, directory);
+                if (options.OptiPatcherEnabled)
+                    await ValidateOptiPatcherActivationAsync(directory, stagedFiles, CancellationToken.None);
                 File.Move(Child(stage, options.Proxy), Child(directory, options.Proxy));
                 File.Move(Child(stage, RecordName), Child(directory, RecordName));
                 await VerifyInstalledFilesAsync(directory, record, CancellationToken.None);
@@ -178,12 +192,22 @@ public sealed partial class InstallService
         EnsureGameClosed(record.RenderingExe, directory);
         await VerifyInstalledFilesAsync(directory, record, cancellationToken);
         var original = await LoadSnapshotAsync(directory, record.BackupDirectory, cancellationToken);
+        if (SnapshotHasOptiPatcher(original))
+        {
+            ValidateOptiPatcherCollisions(directory, new ModOptions { Provider = ModProvider.OptiScaler, OptiPatcherEnabled = true }, record);
+            await ValidateSnapshotOptiPatcherAsync(directory, original, cancellationToken);
+        }
         var roots = original.Roots.Select(r => r.Path).Union(InstallationRoots(record, record.Proxy, record.Provider), StringComparer.OrdinalIgnoreCase).ToArray();
         ValidateUnexpectedProxyRoots(directory, roots, record);
         progress?.Report(new("restore_backup", 10));
         EnsureDiskSpace(directory, checked(EstimateRootsBytes(directory, roots) * 2 + original.Files.Sum(f => f.Size) + 16L * 1024 * 1024));
         var undo = await CreateSnapshotAsync(directory, roots, cancellationToken);
         await VerifySnapshotSourceAsync(directory, undo, cancellationToken);
+        if (SnapshotHasOptiPatcher(original))
+        {
+            ValidateOptiPatcherCollisions(directory, new ModOptions { Provider = ModProvider.OptiScaler, OptiPatcherEnabled = true }, record);
+            await ValidateSnapshotOptiPatcherAsync(directory, original, cancellationToken);
+        }
         await WriteJournalAsync(directory, undo, null, cancellationToken, record.RenderingExe);
         try
         {
@@ -216,7 +240,13 @@ public sealed partial class InstallService
             return await DisableAnrAddonAsync(directory, record, cancellationToken);
         var disabled = record.Proxy + ".disabled";
         if (Exists(Child(directory, disabled))) throw new IOException("A disabled proxy already exists. No file was overwritten.");
-        var snapshot = await CreateSnapshotAsync(directory, [record.Proxy, disabled, RecordName], cancellationToken);
+        var disableRoots = new List<string> { record.Proxy, disabled, RecordName };
+        if (record.Options.OptiPatcherEnabled)
+        {
+            disableRoots.Add("OptiScaler.ini");
+            disableRoots.AddRange(OptiPatcherInstalledPaths);
+        }
+        var snapshot = await CreateSnapshotAsync(directory, disableRoots, cancellationToken);
         await VerifySnapshotSourceAsync(directory, snapshot, cancellationToken);
         await WriteJournalAsync(directory, snapshot, null, cancellationToken, record.RenderingExe);
         try
@@ -265,6 +295,8 @@ public sealed partial class InstallService
         try { ValidateOptions(record.Options); }
         catch (ArgumentException error) { throw new InvalidDataException("The installation record contains invalid mod options.", error); }
         if (!SameRelative(record.Options.Proxy, record.Proxy)) throw new InvalidDataException("The recorded mod options refer to a different proxy.");
+        if (record.Provider != ModProvider.OptiScaler && (record.OptiPatcherRelease is not null || record.Files.Any(file => file is not null && !string.IsNullOrWhiteSpace(file.Path) && IsOptiPatcherInstalledFile(file.Path))))
+            throw new InvalidDataException("An addon is associated with an incompatible provider.");
         if (!SamePath(Path.GetDirectoryName(Path.GetFullPath(record.RenderingExe))!, directory))
             throw new InvalidDataException("The recorded executable is outside the game directory.");
         var duplicates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -295,6 +327,8 @@ public sealed partial class InstallService
     {
         ArgumentNullException.ThrowIfNull(options);
         if (!Enum.IsDefined(options.Provider)) throw new ArgumentException("Unknown frame generation provider.", nameof(options));
+        if (options.OptiPatcherEnabled && options.Provider != ModProvider.OptiScaler)
+            throw new ArgumentException("OptiPatcher requires standalone OptiScaler.", nameof(options));
         if (options.Provider == ModProvider.OptiScaler)
         {
             ValidateOptiScalerOptions(options);
@@ -442,6 +476,8 @@ public sealed partial class InstallService
         }
         if (provider == ModProvider.OptiScaler || previous?.Provider == ModProvider.OptiScaler)
             roots.UnionWith(OptiScalerInstalledPaths);
+        if (previous?.Files.Any(file => IsOptiPatcherInstalledFile(file.Path)) == true)
+            roots.UnionWith(OptiPatcherInstalledPaths);
         if (previous is not null) roots.Add(previous.State == "Disabled" && !(previous.Provider == ModProvider.Anr && previous.ExternalOptiScaler) ? previous.Proxy + ".disabled" : previous.Proxy);
         // Recognized manual installations may have selected a different proxy.
         return roots.Order(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -592,6 +628,7 @@ public sealed partial class InstallService
     private static async Task ApplySnapshotAsync(string directory, Snapshot snapshot, string archiveRelative, CancellationToken token,
         IEnumerable<string>? additionalDisplacedRoots = null)
     {
+        await ValidateSnapshotOptiPatcherAsync(directory, snapshot, token);
         // Archive the displaced installation rather than deleting it, including new logs and extra user files.
         var archive = Child(directory, archiveRelative + "/displaced-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(archive);
@@ -611,6 +648,9 @@ public sealed partial class InstallService
         // Restore the previous proxy last, and the previous manager record after all its files.
         foreach (var file in snapshot.Files.OrderBy(f => IsProxyFile(f.Path) ? 1 : SameRelative(f.Path, RecordName) ? 2 : 0))
         {
+            if (IsProxyFile(file.Path) && SnapshotHasOptiPatcher(snapshot))
+                await ValidateOptiPatcherActivationAsync(directory,
+                    snapshot.Files.Select(item => new InstalledFile(item.Path, item.Size, item.Sha256)), token);
             var target = Child(directory, file.Path);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             await CopyFileAsync(Child(backup, "original/" + file.Path), target, token);
@@ -837,7 +877,7 @@ public sealed partial class InstallService
     }
     private static void ValidatePlannedRoot(string root)
     {
-        if (root is not ("dlssg_sm86" or "dlssg_sm86.ini" or RecordName or "OptiScaler.ini") && !SameRelative(root, AnrProviderRoot) && !IsProxyFile(root) && !IsOptiScalerInstalledFile(root))
+        if (root is not ("dlssg_sm86" or "dlssg_sm86.ini" or RecordName or "OptiScaler.ini") && !SameRelative(root, AnrProviderRoot) && !IsProxyFile(root) && !IsOptiScalerInstalledFile(root) && !IsOptiPatcherInstalledFile(root))
             throw new InvalidDataException("An operation tried to modify an unexpected game file.");
     }
     private static void ValidateInstalledRelative(string relative, string proxy)
@@ -845,7 +885,7 @@ public sealed partial class InstallService
         var normalized = Normalize(relative);
         if (!SameRelative(normalized, proxy) && !SameRelative(normalized, proxy + ".disabled") &&
             !SameRelative(normalized, "dlssg_sm86.ini") && !normalized.StartsWith("dlssg_sm86/", StringComparison.OrdinalIgnoreCase) &&
-            !SameRelative(normalized, "OptiScaler.ini") && !normalized.StartsWith(AnrProviderRoot + "/", StringComparison.OrdinalIgnoreCase) && !IsOptiScalerInstalledFile(normalized))
+            !SameRelative(normalized, "OptiScaler.ini") && !normalized.StartsWith(AnrProviderRoot + "/", StringComparison.OrdinalIgnoreCase) && !IsOptiScalerInstalledFile(normalized) && !IsOptiPatcherInstalledFile(normalized))
             throw new InvalidDataException("The installed file inventory refers to an unexpected file.");
     }
     private static void DeletePlannedRoot(string directory, string relative)

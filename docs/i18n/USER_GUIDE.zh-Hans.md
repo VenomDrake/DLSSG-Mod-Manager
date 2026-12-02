@@ -2,7 +2,7 @@
 
 **语言：** [English](../USER_GUIDE.md) · [Italiano](USER_GUIDE.it.md) · **简体中文** · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-适用于 **Windows 10/11 x64** 上的 **管理器 0.5.2**。你可以在应用右上角选择界面语言。本管理器是原始项目的独立配套工具，不是 NVIDIA、AMD、Intel、ANR 或 OptiScaler 的官方应用。
+适用于 **Windows 10/11 x64** 上的 **管理器 0.6.0**。你可以在应用右上角选择界面语言。本管理器是原始项目的独立配套工具，不是 NVIDIA、AMD、Intel、ANR 或 OptiScaler 的官方应用。
 
 **目录：** [快速开始](#start) · [安全须知](#safety) · [下载](#install) · [选择技术](#choose-provider) · [界面与按钮](#screen) · [首次安装](#first-install) · [检查结果](#checks) · [SM86 设置](#sm86) · [ANR 设置](#anr) · [OptiScaler 设置](#optiscaler) · [游戏内设置](#in-game) · [验证结果](#verify) · [更新](#updates) · [禁用与还原](#backup) · [故障排查](#troubleshooting) · [文件与求助](#files) · [术语表](#glossary) · [参考资料](#sources)
 
@@ -58,7 +58,7 @@
 
 HAGS 和 NVIDIA R580 **不是自动套用于 ANR 或 OptiScaler 的统一要求**。OptiScaler 的原生 **DLSS 输出**仍需要 NVIDIA RTX 和游戏的 DLSS 运行库。OptiScaler 并不能让所有后端在所有显卡上工作。
 
-管理器 0.5.2 已审核的安装方案为 **SM86 0.4.1/0.4.2**、**ANR FG-V.B15/B17**、**OptiScaler 0.9.5**。上游新包的要求尚未审核时，即使下载完成也可能不能安装。
+管理器 0.6.0 已审核的安装方案为 **SM86 0.4.1/0.4.2**、**ANR FG-V.B15/B17**、**OptiScaler 0.9.5**。上游新包的要求尚未审核时，即使下载完成也可能不能安装。
 
 管理器会记住所选提供程序，**不会根据显卡自动选择最佳方案**。看到显卡检查失败时，请先确认是否选了适合的技术。
 
@@ -204,7 +204,7 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 | **Intel XeSS Frame Generation** (`xefg`) | 需要后端要求的 GPU 能力，包括适合的 DP4a 支持，以及对应的游戏/显示条件。仅识别为 Intel、AMD 或 NVIDIA 并不代表能够启用。多帧生成还有上游限制。 |
 | **Nukem · FSR 3** (`nukems`) | 使用已审核并随包提供的 DLSSG-to-FSR3 路径；选择 Nukem 输入时必须用这个输出。 |
 
-管理器 0.5.2 会在检测到 **DX11** 路径时阻止所选 FG。检测到 **Vulkan** 时，已审核允许的 FG 配对是 **Nukem → Nukem**。其他列出的 FG 路径需要 DX12；API 不明确时仍须在游戏内确认。这些控件不能让本来不支持的游戏集成变得兼容。
+管理器 0.6.0 会在检测到 **DX11** 路径时阻止所选 FG。检测到 **Vulkan** 时，已审核允许的 FG 配对是 **Nukem → Nukem**。其他列出的 FG 路径需要 DX12；API 不明确时仍须在游戏内确认。这些控件不能让本来不支持的游戏集成变得兼容。
 
 ### 其他控件与高级设置
 
@@ -213,6 +213,30 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 | **DXGI GPU 身份模拟：Auto / 开启 / 关闭** | 为兼容性而改变通过 DXGI 报告的 GPU 身份，不会升级真实显卡，也不保证性能提高。先用 Auto。这不是反作弊保护，只能在离线游戏中使用模组。 |
 | **日志详细程度** | **0 跟踪**、**1 调试**、**2 信息（推荐）**、**3 警告**、**4 错误**。与 SM86 不同，**0 不表示关闭日志**。管理器会启用文件日志用于诊断。 |
 | **加载器 DLL** | `dxgi.dll`、`winmm.dll`、`version.dll`、`d3d12.dll`、`dbghelp.dll`、`wininet.dll`、`winhttp.dll`。先用 `dxgi.dll`；需要修改时关闭游戏，通过管理器更换。 |
+
+### FSR / XeSS 与图像设置
+
+新的高级控件初始为 **Auto**，即采用上游默认值。Auto **并不总是表示关闭**：实际值可能取决于后端、GPU 和游戏。首次测试请保留 Auto；之后关闭游戏，一次只改一个字段。
+
+| 设置 | 含义 |
+|---|---|
+| **升级为 FSR4** · `[FSR] Fsr4Update` | **自动（推荐） / 开启 / 关闭**. 允许受支持的 FSR 3.x 输出升级为 FSR4。取决于实际后端、硬件、驱动与运行库；不会让所有 GPU 都支持 FSR4。 |
+| **FSR4 计算模型** · `Fsr4ForceEnableInt8` | Auto 或 **1 · INT8**、**2 · INT8 RDNA2**、**3 · INT8 Lite**。这是强制计算模型覆盖，不是画质级别。手动选项仅提供给已识别的 AMD 系列；请阅读下方检查说明。 |
+| **FSR4 内部预设** · `Fsr4Preset` | Auto 或 **0 原生 AA**、**1 质量**、**2 平衡**、**3 性能**、**4 DRS**、**5 超高性能**。改变的是 FSR4 的**内部预设**，不是游戏画质模式、渲染分辨率或帧生成倍率。 |
+| **预构建 XeSS 管线** · `[XeSS] BuildPipelines` | **自动（推荐） / 开启 / 关闭**. 预先构建 XeSS 处理管线。可能以更长的启动时间换取后续更少的工作；不保证游戏一定更流畅。 |
+| **XeSS 专用内存堆** · `CreateHeaps` | **自动（推荐） / 开启 / 关闭**. 请求 XeSS 专用内存堆。会改变内存分配，并可能增加内存占用；并非所有情况都能提升性能。 |
+| **OptiScaler 锐化 (CAS/DA)** · `[CAS] Enabled` | **自动（推荐） / 开启 / 关闭**. 控制 OptiScaler 的 CAS/DA 锐化，与游戏锐化滑块分开。Auto 取决于后端；强制启用可能增加开销或出现锐化伪影。 |
+| **锐度覆盖** · `[Sharpness] OverrideSharpness` | 接受 **auto** 或 **0–1.3**，使用小数点，例如 **0.3**。有效范围取决于后端；**XeSS 需要启用 CAS 锐化**才能使用此覆盖。数值过高可能加重边缘与光晕。 |
+| **OptiFG HUD 修正** · `[OptiFG] HUDFix` | **自动（推荐） / 开启 / 关闭**. 明确开启需要 **upscaler/OptiFG 输入**、**FSR FG 或 XeSS FG 输出**，以及经过审查的 **DX12** 路径。可能帮助分离 HUD，也可能引入伪影；并非所有游戏的通用修复。 |
+| **OptiPatcher · 可选兼容性插件** · `[Plugins] LoadAsiPlugins` | 初始关闭。仅在 EXE 与安装包检查允许时勾选**为此游戏启用 OptiPatcher**，然后通过正常的应用/安装确认。仅勾选不会安装插件。 |
+
+手动 FSR4 模型会绕过部分上游选择逻辑。管理器仅为已识别的 RDNA3/RDNA4 候选显卡提供 **1**，RDNA2 提供 **2**，已识别的 AMD APU 提供 **3**；未知或混合系列显卡可能使列表只剩 Auto。即使提供了模型选项，仍需在游戏中手动确认**实际 GPU、驱动和 FSR4 运行库**。Windows 驱动名称不能证明满足 Adrenalin 要求。不支持原生 DX11 FSR4；请使用兼容且经过审查的 API/后端路径。明确关闭 FSR4 升级却同时强制模型或预设会被阻止。
+
+![OptiPatcher · 可选兼容性插件](../settings-optipatcher.png)
+
+**OptiPatcher 是可选插件，不是另一种技术提供程序。** 它适用于独立 OptiScaler，且渲染 EXE 文件名必须精确匹配已审查列表。文件名匹配**不代表**补丁特征适用于当前游戏版本：版本警告仍会保留，必须离线测试。已审查的 **v0.42** 安装包与单独审查的 **2026-11-29 rolling 构建**身份和游戏列表不同。管理器检查官方安装包及固定的 SHA-256；之后未经审查的下载仍会被阻止。GPU 伪装应保持 **Auto 或关闭**。仅在线游玩或带有反作弊的游戏仍不适合使用。
+
+用户明确请求后，管理器仅安装**自己拥有的** `OptiScaler/plugins/OptiPatcher.asi` 和 `OptiScaler/plugins/OptiPatcher.LICENSE.txt`，并启用 `[Plugins] LoadAsiPlugins`。加载器会加载**插件目录中的每个 ASI**，因此外来 ASI 或插件文件冲突会阻止启用，也包括会重新启用它的还原操作。初始关闭会保留用户已有的其他 ASI 配置；从**由管理器启用 → 关闭**会禁用 ASI 加载器并移除管理器的两个插件文件。安装、更新、移除、切换技术和还原使用同一套已验证备份与事务日志。应用前请关闭游戏、审阅摘要并确认。请保留备份和记录文件。
 
 在游戏内按 **Insert**，打开完整的 OptiScaler 覆盖界面，查看高级设置和实际后端信息。大量高级控件属于 OptiScaler；管理器提供的是上面已审核的常用选项。保留能工作的初始方案，每次只改一个参数；管理器以外的功能请参阅[官方说明](https://github.com/optiscaler/OptiScaler/wiki)。稳定版 0.9.5 与 v10 nightly 的说明不能混用。
 
@@ -239,6 +263,8 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 | **SM86** | 查找匹配的记录会话中是否成功创建 FG 功能并首次执行。仅加载模组或发现 SR 功能不足以确认。还要阅读错误及运行时 HAGS/GPU 信息。 |
 | **ANR** | 区分加载、初始化和真正生成帧的执行。FG 确认需要完整会话、正数的生成执行计数和零生成错误。计数及记录倍率有助排查。 |
 | **OptiScaler** | 报告加载和当前会话中的日志错误。DLL 加载或交换链创建**不能证明 SR、FG 成功或性能提高**。请在游戏覆盖界面中查看实际后端、帧统计和视觉结果。 |
+
+对于当前已启用且由管理器安装的 **OptiPatcher**，**读取游戏日志**会区分 ASI 模块加载与匹配的补丁成功消息。确认时使用不早于当前安装时间的完整记录会话；旧日志、无关 ASI、错误或不完整会话都不能确认新补丁。**OptiPatcher 已加载**、**报告补丁成功**与**超分辨率/帧生成已验证**是不同结果：超分辨率和帧生成仍应在游戏和叠加面板中检查。
 
 不完整、尚未写完或过大的日志不能确认整个会话完全成功。**没有错误**只表示读取器理解的那部分没有发现错误，不代表性能或 FG 已获验证。核对会话时间，避免把旧测试当作当前结果。多显卡电脑还要确认游戏实际使用哪块显卡。
 
@@ -328,6 +354,7 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 - [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86)，作者 sdli1995 及贡献者；[SM75 适配](https://github.com/Coldwood1026)，作者 Coldwood1026。
 - [Apex Neural Rendering](https://github.com/apex-compute/ANR)，作者 Apex Compute 及贡献者。
 - [OptiScaler](https://github.com/optiscaler/OptiScaler) 和[官方 wiki](https://github.com/optiscaler/OptiScaler/wiki)，由项目贡献者维护。
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher) 由其贡献者开发，采用 **MIT 许可证**。原许可证会保存在可选插件旁。
 - [管理器概览](README.zh-Hans.md)与[第三方声明](../../THIRD_PARTY_NOTICES.md)。
 
-本教程说明的是**管理器 0.5.2 提供的控件**及其已审核的技术安装方案，不是所有游戏兼容的保证、性能基准测试，或上游覆盖界面全部高级功能的完整手册。只在上游中提供的高级功能，请使用对应版本的原始文档。
+本教程说明的是**管理器 0.6.0 提供的控件**及其已审核的技术安装方案，不是所有游戏兼容的保证、性能基准测试，或上游覆盖界面全部高级功能的完整手册。只在上游中提供的高级功能，请使用对应版本的原始文档。

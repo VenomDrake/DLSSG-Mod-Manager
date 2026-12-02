@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Italiano](i18n/USER_GUIDE.it.md) · [简体中文](i18n/USER_GUIDE.zh-Hans.md) · [हिन्दी](i18n/USER_GUIDE.hi.md) · [Español](i18n/USER_GUIDE.es.md) · [Français](i18n/USER_GUIDE.fr.md) · [العربية](i18n/USER_GUIDE.ar.md) · [বাংলা](i18n/USER_GUIDE.bn.md) · [Português](i18n/USER_GUIDE.pt.md) · [Русский](i18n/USER_GUIDE.ru.md) · [اردو](i18n/USER_GUIDE.ur.md)
 
-For **manager 0.5.2** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
+For **manager 0.6.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
 
 **Contents:** [Quick start](#start) · [Safety](#safety) · [Download](#install) · [Choose a technology](#choose-provider) · [Screen and buttons](#screen) · [First installation](#first-install) · [Checks](#checks) · [SM86 settings](#sm86) · [ANR settings](#anr) · [OptiScaler settings](#optiscaler) · [In-game settings](#in-game) · [Verification](#verify) · [Updates](#updates) · [Disable and restore](#backup) · [Troubleshooting](#troubleshooting) · [Files and support](#files) · [Glossary](#glossary) · [Sources](#sources)
 
@@ -58,7 +58,7 @@ Choose under **Upscaling and frame generation**. A technology is also called a *
 
 HAGS and NVIDIA R580 are **not universal requirements** inherited by ANR or OptiScaler. Native DLSS **output** in OptiScaler still requires NVIDIA RTX and the game's DLSS runtime. OptiScaler does not make every backend work on every GPU.
 
-The recipes reviewed by manager 0.5.2 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
+The recipes reviewed by manager 0.6.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
 
 The manager remembers the selected provider; it does **not** automatically choose the best provider for your GPU. Select a suitable technology before interpreting a GPU failure.
 
@@ -204,7 +204,7 @@ For an upscaling-only first test, keep **both fields Off**. To enable FG later, 
 | **Intel XeSS Frame Generation** (`xefg`) | Requires the backend's GPU capabilities, including suitable DP4a support and game/display conditions. It is not enabled for every Intel, AMD or NVIDIA device just because its vendor is detected. Multi-frame support has further upstream limits. |
 | **Nukem · FSR 3** (`nukems`) | Uses the reviewed bundled DLSSG-to-FSR3 path. Required when the selected input is Nukem. |
 
-Manager 0.5.2 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
+Manager 0.6.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
 
 ### Remaining controls and advanced settings
 
@@ -213,6 +213,30 @@ Manager 0.5.2 blocks selected FG on a detected **DX11** path. For a detected **V
 | **DXGI GPU spoofing: Auto / On / Off** | Changes the GPU identity reported through DXGI for compatibility. It does not upgrade the real GPU or guarantee performance. Keep Auto initially. It is not anti-cheat protection; use mods offline only. |
 | **Log detail** | **0 Trace**, **1 Debug**, **2 Information (recommended)**, **3 Warning**, **4 Error**. Unlike SM86, **0 does not mean logging off**. The manager enables file logging for diagnostics. |
 | **Loader DLL** | `dxgi.dll`, `winmm.dll`, `version.dll`, `d3d12.dll`, `dbghelp.dll`, `wininet.dll`, `winhttp.dll`. Start with `dxgi.dll`; change through the manager if needed, with the game closed. |
+
+### FSR / XeSS and image settings
+
+The new advanced controls start at **Auto**, which delegates to the original project's defaults. Auto does **not** mean universally Off: the effective value can depend on the backend, GPU and game. Keep Auto for a first test, then change one field at a time with the game closed.
+
+| Setting | Meaning |
+|---|---|
+| **FSR4 upgrade** · `[FSR] Fsr4Update` | **Auto (recommended) / On / Off**. Allows a supported FSR 3.x output to upgrade to FSR4. This is conditional on the actual backend, hardware, driver and runtime; it does not add FSR4 support to every GPU. |
+| **FSR4 compute model** · `Fsr4ForceEnableInt8` | Auto or **1 · INT8**, **2 · INT8 RDNA2**, **3 · INT8 Lite**. These are forced compute-model overrides, not quality levels. Manual choices are restricted to recognized AMD families; see the checks below. |
+| **FSR4 internal preset** · `Fsr4Preset` | Auto or **0 Native AA**, **1 Quality**, **2 Balanced**, **3 Performance**, **4 DRS**, **5 Ultra Performance**. This changes FSR4's **internal preset**, not the game's quality mode, render resolution or FG multiplier. |
+| **XeSS pipeline prebuilding** · `[XeSS] BuildPipelines` | **Auto (recommended) / On / Off**. Prebuilds XeSS processing pipelines. It can trade a longer startup for less work later; it does not guarantee smoother gameplay. |
+| **XeSS dedicated memory heaps** · `CreateHeaps` | **Auto (recommended) / On / Off**. Requests dedicated XeSS memory heaps. It changes memory allocation and can increase memory use; it is not a universal performance improvement. |
+| **OptiScaler sharpening (CAS/DA)** · `[CAS] Enabled` | **Auto (recommended) / On / Off**. Controls OptiScaler's CAS/DA sharpening, separate from a game's sharpening slider. Auto is backend-dependent; forcing it can add cost or visible sharpening artifacts. |
+| **Sharpness override** · `[Sharpness] OverrideSharpness` | Accepts **auto** or **0–1.3**, using a decimal point, for example **0.3**. The effective range depends on the backend; **XeSS needs CAS sharpening active** for this override. Higher values can exaggerate edges and halos. |
+| **OptiFG HUD correction** · `[OptiFG] HUDFix` | **Auto (recommended) / On / Off**. An explicit On requires **OptiFG/upscaler input**, **FSR FG or XeSS FG output**, and the reviewed **DX12** route. It may help separate the HUD, but can introduce artifacts; it is not a general fix for every game. |
+| **OptiPatcher · optional compatibility plugin** · `[Plugins] LoadAsiPlugins` | Initially Off. Tick **Enable OptiPatcher for this game** only when the executable and package checks allow it, then use the normal apply/install confirmation. Checking the box alone does not install the plugin. |
+
+Manual FSR4 models bypass part of the upstream selection logic. The manager only offers **1** for recognized RDNA3/RDNA4 candidates, **2** for RDNA2, and **3** for recognized AMD APUs; unknown or mixed candidate adapters can restrict the list to Auto. Even an offered model still needs manual confirmation of the **active GPU, driver and FSR4 runtime** in the game. A Windows driver name is not proof of an Adrenalin prerequisite. Native DX11 FSR4 is not supported; use a compatible reviewed API/backend route. Turning FSR4 upgrade explicitly Off while forcing a model or preset is blocked.
+
+![OptiPatcher · optional compatibility plugin](settings-optipatcher.png)
+
+**OptiPatcher is an optional plugin, not another provider.** It is for standalone OptiScaler and a reviewed exact rendering-EXE filename. Matching the filename does **not** prove that the patch patterns match the current game version: the version warning remains and you must test offline. The reviewed **v0.42** package and the separately reviewed **rolling build dated 2026-11-29** have different identities and game lists. The manager checks the official package and its pinned SHA-256; a later unreviewed download stays blocked. Keep GPU spoofing **Auto or Off**. Online-only or anti-cheat-protected games remain unsuitable.
+
+On an explicit request, the manager installs **only its own** `OptiScaler/plugins/OptiPatcher.asi` and `OptiScaler/plugins/OptiPatcher.LICENSE.txt` and enables `[Plugins] LoadAsiPlugins`. That loader would load **every ASI in the plugin folder**, so foreign ASI files and conflicting plugin files block activation, including a restore that would turn it back on. Initial Off preserves an unrelated user's ASI configuration; changing a **managed On → Off** disables the ASI loader and removes the manager's two plugin files. Install, update, removal, provider switching and restore use the same verified backup and transaction journal. Close the game, review the summary and confirm before applying. Keep the backup/record files.
 
 Press **Insert** inside the game for OptiScaler's complete upstream overlay, advanced settings and active-backend information. Its many advanced controls are owned by OptiScaler; the manager exposes the reviewed common choices above. Keep a working baseline, change one thing at a time and use the [official manual](https://github.com/optiscaler/OptiScaler/wiki) for controls outside this manager. Stable 0.9.5 and v10 nightly instructions are not interchangeable.
 
@@ -239,6 +263,8 @@ In **Diagnostics**, choose **Read game log** after a short test. Launching throu
 | **SM86** | Looks at the matching recorded session for successful FG feature creation and its first evaluation. Merely loading the mod or seeing an SR feature is insufficient. Read any errors and runtime HAGS/GPU information. |
 | **ANR** | Distinguishes loading and initialization from actual generated evaluations. A complete session with positive generated-evaluation counts and no generation errors is required for FG confirmation. Counts and recorded multiplier help diagnosis. |
 | **OptiScaler** | Reports loading and current-session log errors. A loaded DLL or created swapchain is **not proof of successful SR, FG or increased performance**. Verify the active backend, frame statistics and visual result in the game's overlay. |
+
+For a currently enabled managed **OptiPatcher** installation, **Read game log** distinguishes loading its ASI module from a matching successful patch message. Confirmation uses a complete recorded session no older than the current installation; an old log, unrelated ASI, error or partial session cannot confirm the new patch. **OptiPatcher loaded**, **patching reported successful** and **upscaling/frame generation verified** are separate results: check the latter in the game and overlay.
 
 A partial, unfinished or oversized log cannot establish a full successful session. **No errors** means no errors were found in the portion understood by the reader, not that performance or FG has been certified. Check the displayed session time so you do not confuse an older test with the current one. In a multi-GPU PC, confirm which adapter the game actually uses.
 
@@ -328,6 +354,7 @@ Reports are saved locally, not sent automatically. There is no account or teleme
 - [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86), by sdli1995 and contributors; [SM75 adaptation](https://github.com/Coldwood1026), by Coldwood1026.
 - [Apex Neural Rendering](https://github.com/apex-compute/ANR), by Apex Compute and contributors.
 - [OptiScaler](https://github.com/optiscaler/OptiScaler) and its [official wiki](https://github.com/optiscaler/OptiScaler/wiki), by its contributors.
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - [Manager overview](../README.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-This guide describes the **controls exposed by manager 0.5.2** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.
+This guide describes the **controls exposed by manager 0.6.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.

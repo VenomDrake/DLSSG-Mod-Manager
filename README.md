@@ -10,15 +10,18 @@ A Windows desktop companion for [DLSSG for SM86](https://github.com/sdli1995/dls
 
 - **Original mod:** [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86), by [sdli1995](https://github.com/sdli1995) and the project's contributors.
 - **RTX 20 / SM75 adaptation:** [Coldwood1026](https://github.com/Coldwood1026), credited in the [upstream notices](https://github.com/sdli1995/dlssg_for_sm86/blob/main/THIRD_PARTY_NOTICES.txt).
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - **This manager:** an independent installation and diagnostics interface. Credit for the original mod remains with its authors; the manager does not claim their work or official endorsement.
 
-## Stable manager 0.5.2
+## Stable manager 0.6.0
 
-[Download stable v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
+[Download stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
 
 Version **0.5.1** adds standalone OptiScaler alongside SM86 and ANR.
 
 Version **0.5.2** adds an integrated offline interactive **Tutorial** with search, an eight-step first-installation tour, **?** beside every setting and contextual **F1** help.
+
+Version **0.6.0** adds reviewed advanced **FSR / XeSS and image settings**, plus **OptiPatcher as an optional compatibility plugin** for standalone OptiScaler. Existing choices stay unchanged until you apply settings; no plugin is enabled automatically.
 
 ### SM86 and ANR requirements
 
@@ -34,9 +37,9 @@ In the game, enable **NVIDIA DLSS Frame Generation**. A grey or locked **2×** s
 
 ## Standalone OptiScaler
 
-**Stable manager 0.5.2 includes the standalone OptiScaler integration.**
+**Stable manager 0.6.0 includes the standalone OptiScaler integration.**
 
-[Download stable v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[Download stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 Manager 0.4.3 and later check for updates automatically and show an update notice; downloading and installing the manager update requires your consent. Version 0.4.2 and earlier may need one manual update because the repository was renamed. Manager updates do not modify game mods.
 
@@ -52,6 +55,12 @@ Choose **OptiScaler · Upscaling / FG** for the independent integration of [offi
 The OptiScaler log is diagnostic evidence of loading, **not proof of generated frames or a performance gain**. Check the active backend, frame statistics and image quality in-game. Use mods only in **offline single-player games**; anti-cheat can issue bans.
 
 ![OptiScaler settings](docs/settings-optiscaler.png)
+
+Advanced FSR/XeSS controls now cover FSR4 upgrade/model/internal preset, XeSS pipeline and memory options, CAS/DA sharpening, sharpness override and OptiFG HUD correction. Defaults remain Auto; manual models and HUD fixes have additional checks. OptiPatcher is separately optional, downloaded from its original repository and installed only after review, confirmation and backup. A matching EXE is a candidate, not a gameplay guarantee.
+
+**OptiPatcher is an optional plugin, not another provider.** It is for standalone OptiScaler and a reviewed exact rendering-EXE filename. Matching the filename does **not** prove that the patch patterns match the current game version: the version warning remains and you must test offline. The reviewed **v0.42** package and the separately reviewed **rolling build dated 2026-11-29** have different identities and game lists. The manager checks the official package and its pinned SHA-256; a later unreviewed download stays blocked. Keep GPU spoofing **Auto or Off**. Online-only or anti-cheat-protected games remain unsuitable.
+
+![OptiPatcher · optional compatibility plugin](docs/settings-optipatcher.png)
 
 ![Application preview](docs/screenshot.png)
 
@@ -83,7 +92,7 @@ The OptiScaler log is diagnostic evidence of loading, **not proof of generated f
 
 ## Download and use
 
-[Download stable v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[Download stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 Use `DLSSGModManager.exe` from the portable package, or run the per-user `DLSSGModManager-Setup.msi`. No separate .NET, Python or CUDA Toolkit installation is needed for the published binaries.
 
@@ -168,6 +177,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publish your fork
 
-Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.5.2` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
+Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.6.0` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This independent manager is MIT-licensed; upstream mod material has its own terms.

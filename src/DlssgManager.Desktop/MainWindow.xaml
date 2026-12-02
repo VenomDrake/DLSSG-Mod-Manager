@@ -163,6 +163,29 @@
        <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,20"><TextBlock Text="{DynamicResource opti_spoofing}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiSpoofingPicker" SelectionChanged="OptiOption_Changed"/></StackPanel>
        <StackPanel Grid.Row="2"><TextBlock Text="{DynamicResource log_level}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiLogPicker"/></StackPanel>
       </Grid>
+      <StackPanel x:Name="OptiAdvancedPanel" Visibility="Collapsed" Margin="0,22,0,0">
+       <Border Background="{StaticResource PanelRaised}" CornerRadius="10" Padding="16"><StackPanel>
+        <TextBlock Text="{DynamicResource opti_advanced_title}" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Text="{DynamicResource opti_advanced_hint}" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,7,0,18"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+         <StackPanel Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_fsr4_upgrade}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiFsr4UpgradePicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Column="2" Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_fsr4_model}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiFsr4ModelPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Column="4" Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_fsr4_preset}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiFsr4PresetPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Row="1" Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_xess_pipelines}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiXeSSPipelinesPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_xess_heaps}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiXeSSHeapsPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,18"><TextBlock Text="{DynamicResource opti_hudfix}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiHudFixPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Row="2"><TextBlock Text="{DynamicResource opti_cas}" Style="{StaticResource Caption}"/><ComboBox x:Name="OptiCasPicker" SelectionChanged="OptiAdvanced_Changed"/></StackPanel>
+         <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3"><TextBlock Text="{DynamicResource opti_sharpness}" Style="{StaticResource Caption}"/><TextBox x:Name="OptiSharpnessInput" Text="auto" MaxLength="8" FlowDirection="LeftToRight" TextChanged="OptiSharpness_Changed" ToolTip="{DynamicResource opti_sharpness_hint}"/></StackPanel>
+        </Grid>
+       </StackPanel></Border>
+       <Border Background="#142B27" BorderBrush="#2B5F4D" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,16,0,0"><StackPanel>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{DynamicResource opti_patcher_title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/><Button x:Name="OptiPatcherRefreshButton" Grid.Column="1" Content="↻" Click="OptiPatcherRefresh_Click" Style="{StaticResource IconButton}" ToolTip="{DynamicResource check_update}" AutomationProperties.Name="{DynamicResource check_update}"/></Grid>
+        <CheckBox x:Name="OptiPatcherCheck" Content="{DynamicResource opti_patcher_enable}" Checked="OptiPatcher_Changed" Unchecked="OptiPatcher_Changed" Margin="0,14,0,8"/>
+        <TextBlock x:Name="OptiPatcherPackageText" Foreground="{StaticResource Accent}" FontSize="13" FlowDirection="LeftToRight"/>
+        <TextBlock x:Name="OptiPatcherStatusText" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="{DynamicResource opti_patcher_hint}" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,10,0,0"/>
+       </StackPanel></Border>
+      </StackPanel>
       <Border x:Name="Sm86OptionsHelp" Background="#111E2B" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,22,0,0"><StackPanel><TextBlock Text="{DynamicResource option_help}" Foreground="{StaticResource Muted}" FontSize="13"/><TextBlock Text="{DynamicResource sr_help}" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,9,0,0"/></StackPanel></Border>
      </StackPanel></Border>
     </ScrollViewer>

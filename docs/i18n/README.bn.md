@@ -10,15 +10,18 @@
 
 - **মূল মড:** [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86), [sdli1995](https://github.com/sdli1995) ও প্রকল্পের অবদানকারীদের তৈরি।
 - **RTX 20 / SM75 অভিযোজন:** [Coldwood1026](https://github.com/Coldwood1026), যাঁর অবদানের উল্লেখ [মূল প্রকল্পের বিজ্ঞপ্তিতে](https://github.com/sdli1995/dlssg_for_sm86/blob/main/THIRD_PARTY_NOTICES.txt) রয়েছে।
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher), এর অবদানকারীদের তৈরি, **MIT লাইসেন্সযুক্ত**। মূল লাইসেন্স ঐচ্ছিক প্লাগইনের পাশে রাখা হয়।
 - **এই ম্যানেজার:** ইনস্টলেশন ও ত্রুটি নির্ণয়ের জন্য একটি স্বতন্ত্র ইন্টারফেস। মূল মডের কৃতিত্ব তার লেখকদেরই; এই ম্যানেজার তাঁদের কাজকে নিজের বলে দাবি করে না এবং কোনো আনুষ্ঠানিক অনুমোদনের দাবিও করে না।
 
-## স্থিতিশীল ম্যানেজার 0.5.2
+## স্থিতিশীল ম্যানেজার 0.6.0
 
-[স্থিতিশীল v0.5.2 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi). ম্যানেজারটি স্থিতিশীল রিলিজ। **ANR নিজে এখনও মূল প্রকল্পের বিটা FG-V.B17**; বিটা লেবেলটি প্রযুক্তির জন্য, ম্যানেজারের এই সংস্করণের জন্য নয়।
+[স্থিতিশীল v0.6.0 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). ম্যানেজারটি স্থিতিশীল রিলিজ। **ANR নিজে এখনও মূল প্রকল্পের বিটা FG-V.B17**; বিটা লেবেলটি প্রযুক্তির জন্য, ম্যানেজারের এই সংস্করণের জন্য নয়।
 
 **0.5.1** সংস্করণে SM86 ও ANR-এর পাশাপাশি স্বাধীন OptiScaler যোগ হয়েছে।
 
 **0.5.2** সংস্করণে অ্যাপের ভেতরে অফলাইন ইন্টার‌্যাকটিভ **টিউটোরিয়াল** যোগ হয়েছে। এতে অনুসন্ধান, প্রথম ইনস্টলেশনের জন্য আট ধাপের ট্যুর, প্রতিটি সেটিংয়ের পাশে **?** এবং **F1** দিয়ে প্রসঙ্গ অনুযায়ী সহায়তা আছে।
+
+**0.6.0** সংস্করণে পর্যালোচিত **FSR / XeSS ও ছবির উন্নত সেটিংস**, এবং স্বাধীন OptiScaler-এর জন্য **ঐচ্ছিক সামঞ্জস্য প্লাগইন OptiPatcher** যোগ হয়েছে। সেটিংস প্রয়োগ না করা পর্যন্ত আগের পছন্দ বদলায় না; কোনো প্লাগইন নিজে থেকে চালু হয় না।
 
 ### SM86 ও ANR-এর প্রয়োজনীয়তা
 
@@ -34,9 +37,9 @@
 
 ## স্বাধীন OptiScaler
 
-**স্থিতিশীল ম্যানেজার 0.5.2-এ স্বাধীন OptiScaler সংযোজন রয়েছে।**
+**স্থিতিশীল ম্যানেজার 0.6.0-এ স্বাধীন OptiScaler সংযোজন রয়েছে।**
 
-[স্থিতিশীল সংস্করণ ডাউনলোড করুন v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[স্থিতিশীল সংস্করণ ডাউনলোড করুন v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 ম্যানেজার 0.4.3 ও নতুন সংস্করণ স্বয়ংক্রিয়ভাবে আপডেট খোঁজে এবং বিজ্ঞপ্তি দেখায়; ম্যানেজার আপডেট নামানো ও ইনস্টলে আপনার সম্মতি প্রয়োজন। রিপোজিটরির নাম বদলের কারণে 0.4.2 ও পুরোনো সংস্করণে প্রথমে একবার ম্যানুয়াল আপডেট লাগতে পারে। ম্যানেজার আপডেট গেমের মড বদলায় না।
 
@@ -52,6 +55,12 @@
 OptiScaler লগ ডায়াগনস্টিক লোডিং দেখায়, **তৈরি ফ্রেম বা উন্নত পারফরম্যান্সের প্রমাণ নয়**। গেমে সক্রিয় ব্যাকএন্ড, পরিসংখ্যান ও ছবির মান দেখুন। শুধু **অফলাইন একক খেলোয়াড়ের গেমে** মড ব্যবহার করুন; অ্যান্টিচিট নিষেধাজ্ঞা দিতে পারে।
 
 ![OptiScaler সেটিং](../settings-optiscaler.png)
+
+উন্নত FSR/XeSS নিয়ন্ত্রণে FSR4 আপগ্রেড, মডেল ও অভ্যন্তরীণ প্রিসেট, XeSS পাইপলাইন ও মেমোরি, CAS/DA শার্পেনিং, শার্পনেস ওভাররাইড ও OptiFG HUD সংশোধন আছে। ডিফল্ট Auto থাকে; ম্যানুয়াল মডেল ও HUD সংশোধনের অতিরিক্ত পরীক্ষা আছে। OptiPatcher আলাদা ও ঐচ্ছিক, মূল প্রকল্প থেকে ডাউনলোড হয় এবং পর্যালোচনা, নিশ্চিতকরণ ও ব্যাকআপের পরেই ইনস্টল হয়। শনাক্ত EXE একটি সম্ভাব্য প্রার্থী, গেমে কাজের নিশ্চয়তা নয়।
+
+**OptiPatcher ঐচ্ছিক প্লাগইন, আরেকটি প্রদানকারী নয়।** এটি স্বাধীন OptiScaler এবং পর্যালোচিত তালিকার সঙ্গে হুবহু মেলা রেন্ডারিং EXE নামের জন্য। নাম মিলে যাওয়া **প্রমাণ করে না** যে প্যাচের প্যাটার্ন বর্তমান গেম সংস্করণে কাজ করবে: সংস্করণের সতর্কতা থাকে এবং অফলাইনে পরীক্ষা দরকার। পর্যালোচিত **v0.42** প্যাকেজ ও আলাদাভাবে পর্যালোচিত **2026-11-29 তারিখের rolling বিল্ডের** পরিচয় ও গেম তালিকা আলাদা। ম্যানেজার অফিশিয়াল প্যাকেজ ও নির্দিষ্ট SHA-256 পরীক্ষা করে; পরের অজানা প্যাকেজ অবরুদ্ধ থাকে। GPU স্পুফিং **Auto বা বন্ধ** রাখুন। কেবল অনলাইন বা anti-cheat সুরক্ষিত গেম এখনও উপযুক্ত নয়।
+
+![OptiPatcher · ঐচ্ছিক সামঞ্জস্য প্লাগইন](../settings-optipatcher.png)
 
 ![অ্যাপের পূর্বরূপ](../screenshot.png)
 
@@ -77,7 +86,7 @@ OptiScaler লগ ডায়াগনস্টিক লোডিং দেখ
 
 ## ডাউনলোড ও ব্যবহার
 
-[স্থিতিশীল v0.5.2 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[স্থিতিশীল v0.6.0 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 পোর্টেবল প্যাকেজের `DLSSGModManager.exe` চালান, অথবা শুধু বর্তমান ব্যবহারকারীর জন্য ইনস্টল হওয়া `DLSSGModManager-Setup.msi` চালান। প্রকাশিত বাইনারি চালাতে আলাদাভাবে .NET, Python বা CUDA Toolkit ইনস্টল করতে হয় না।
 
@@ -168,7 +177,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## নিজের ফোর্ক প্রকাশ করুন
 
-একটি প্রকাশ্য GitHub রিপোজিটরি তৈরি করে এই source tree push করুন। সঙ্গে থাকা Windows workflow pull request এবং মূল branch-এ push-এর সময় বিল্ড ও পরীক্ষা চালায়। `v0.5.2`-এর মতো tag দিলে একই রিপোজিটরির Actions token ব্যবহার করে বাইনারিগুলো GitHub release হিসেবেও প্রকাশ করা হয়। source-এ কোনো token সংরক্ষণ করা হয় না এবং শেষ ব্যবহারকারীর token প্রয়োজন হয় না।
+একটি প্রকাশ্য GitHub রিপোজিটরি তৈরি করে এই source tree push করুন। সঙ্গে থাকা Windows workflow pull request এবং মূল branch-এ push-এর সময় বিল্ড ও পরীক্ষা চালায়। `v0.6.0`-এর মতো tag দিলে একই রিপোজিটরির Actions token ব্যবহার করে বাইনারিগুলো GitHub release হিসেবেও প্রকাশ করা হয়। source-এ কোনো token সংরক্ষণ করা হয় না এবং শেষ ব্যবহারকারীর token প্রয়োজন হয় না।
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) এবং [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) দেখুন। এই স্বতন্ত্র ম্যানেজার MIT লাইসেন্সে প্রকাশিত; মূল প্রকল্পের মড উপকরণের নিজস্ব শর্ত প্রযোজ্য।
 

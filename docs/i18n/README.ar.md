@@ -12,15 +12,18 @@
 
 - **التعديل الأصلي:** [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86)، من تطوير [sdli1995](https://github.com/sdli1995) والمساهمين في المشروع.
 - **التكييف لبطاقات RTX 20 / SM75:** [Coldwood1026](https://github.com/Coldwood1026)، المذكور في [إشعارات المشروع الأصلي](https://github.com/sdli1995/dlssg_for_sm86/blob/main/THIRD_PARTY_NOTICES.txt).
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher)، من مساهميه، مرخّص وفق **MIT**. تُحفظ رخصته الأصلية بجانب الإضافة الاختيارية.
 - **هذا المدير:** واجهة مستقلة للتثبيت والتشخيص. يظل الفضل في التعديل الأصلي لمؤلفيه؛ ولا ينسب المدير أعمالهم إلى نفسه أو يدّعي تأييدًا رسميًا منهم.
 
-## المدير المستقر 0.5.2
+## المدير المستقر 0.6.0
 
-[تنزيل الإصدار المستقر v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
+[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
 
 يضيف الإصدار **0.5.1** OptiScaler المستقل إلى جانب SM86 وANR.
 
 يضيف الإصدار **0.5.2** **دليل استخدام** تفاعليًا مدمجًا يعمل دون اتصال، مع بحث وجولة من ثماني خطوات لأول تثبيت، وعلامة **?** بجانب كل إعداد، ومساعدة سياقية عبر **F1**.
+
+يضيف الإصدار **0.6.0** **إعدادات FSR / XeSS والصورة المتقدمة** المراجعة، مع **OptiPatcher كإضافة توافق اختيارية** لـ OptiScaler المستقل. تبقى الخيارات الحالية كما هي حتى تطبّق الإعدادات؛ ولا تُفعّل أي إضافة تلقائيًا.
 
 ### متطلبات SM86 وANR
 
@@ -36,9 +39,9 @@
 
 ## OptiScaler المستقل
 
-**يتضمن المدير المستقر 0.5.2 دمج OptiScaler المستقل.**
+**يتضمن المدير المستقر 0.6.0 دمج OptiScaler المستقل.**
 
-[تنزيل الإصدار المستقر v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 يفحص المدير 0.4.3 والإصدارات الأحدث التحديثات تلقائيًا ويعرض إشعارًا؛ يتطلب تنزيل تحديث المدير وتثبيته موافقتك. قد تحتاج الإصدارات 0.4.2 والأقدم إلى تحديث يدوي أولي بسبب إعادة تسمية المستودع. تحديثات المدير لا تغيّر تعديلات الألعاب.
 
@@ -54,6 +57,12 @@
 سجل OptiScaler يثبت التحميل التشخيصي، **ولا يثبت إطارات مولدة أو تحسن الأداء**. تحقق من المحرك والإحصاءات والصورة داخل اللعبة. استخدم التعديلات فقط في **ألعاب اللاعب الواحد دون اتصال**؛ قد تؤدي أنظمة مكافحة الغش إلى الحظر.
 
 ![إعدادات OptiScaler](../settings-optiscaler.png)
+
+تشمل أدوات FSR/XeSS المتقدمة ترقية FSR4 ونموذجه وإعداده الداخلي، ومسارات XeSS وذاكرته، وحدّة CAS/DA وتجاوز الحدة وتصحيح HUD في OptiFG. تبقى القيم الأولية Auto؛ وللنماذج اليدوية وتصحيح HUD فحوص إضافية. OptiPatcher اختياري ومنفصل ويُنزّل من مشروعه الأصلي، ولا يُثبّت إلا بعد الفحص والتأكيد والنسخ الاحتياطي. EXE المعروف مرشح وليس ضمانًا للعمل في اللعبة.
+
+**OptiPatcher إضافة اختيارية، وليس موفّرًا آخر.** هو لـ OptiScaler المستقل ولاسم EXE الرسم المطابق تمامًا للقائمة المراجعة. تطابق الاسم **لا يثبت** ملاءمة أنماط التصحيح لإصدار اللعبة الحالي: يبقى تحذير الإصدار ويجب الاختبار دون اتصال. للحزمة المراجعة **v0.42** و**بناء rolling بتاريخ 2026-11-29** المراجع منفصلًا هويات وقوائم ألعاب مختلفة. يفحص المدير الحزمة الرسمية وقيمة SHA-256 المثبتة؛ ويبقى التنزيل المستقبلي غير المراجع محظورًا. أبقِ انتحال GPU على **Auto أو إيقاف**. تبقى الألعاب المتاحة عبر الإنترنت فقط أو المحمية بمكافحة الغش غير مناسبة.
+
+![OptiPatcher · إضافة توافق اختيارية](../settings-optipatcher.png)
 
 ![معاينة التطبيق](../screenshot.png)
 
@@ -79,7 +88,7 @@
 
 ## التنزيل والاستخدام
 
-[تنزيل الإصدار المستقر v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 شغّل `DLSSGModManager.exe` من الحزمة المحمولة، أو شغّل `DLSSGModManager-Setup.msi` لتثبيته للمستخدم الحالي. لا تحتاج الملفات التنفيذية المنشورة إلى تثبيت .NET أو Python أو CUDA Toolkit بصورة منفصلة.
 
@@ -170,7 +179,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## نشر نسختك المتفرعة
 
-أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.5.2` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
+أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.6.0` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
 
 راجع [CONTRIBUTING.md](../../CONTRIBUTING.md) و[SECURITY.md](../../SECURITY.md) و[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). يخضع هذا المدير المستقل لترخيص MIT؛ أما مواد التعديل الأصلي فلها شروطها الخاصة.
 

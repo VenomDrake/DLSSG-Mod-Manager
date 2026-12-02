@@ -10,15 +10,18 @@
 
 - **原始模组：** [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86)，由 [sdli1995](https://github.com/sdli1995) 及该项目的贡献者开发。
 - **RTX 20 / SM75 适配：** [Coldwood1026](https://github.com/Coldwood1026)，其贡献列于[原项目声明](https://github.com/sdli1995/dlssg_for_sm86/blob/main/THIRD_PARTY_NOTICES.txt)。
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher) 由其贡献者开发，采用 **MIT 许可证**。原许可证会保存在可选插件旁。
 - **本管理器：** 独立的安装和诊断界面。原始模组的功劳归其作者所有；本管理器不将其成果归为己有，也不声称获得官方认可。
 
-## 稳定版管理器 0.5.2
+## 稳定版管理器 0.6.0
 
-[下载稳定版 v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
+[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
 
 **0.5.1** 在 SM86 和 ANR 之外新增独立 OptiScaler。
 
 **0.5.2** 新增内置离线交互式**使用教程**，提供搜索、八步首次安装引导、每项设置旁的 **?** 帮助，以及 **F1** 上下文帮助。
+
+**0.6.0** 新增已审查的 **FSR / XeSS 与图像高级设置**，以及用于独立 OptiScaler 的**可选兼容性插件 OptiPatcher**。应用设置之前，现有选择保持不变；不会自动启用插件。
 
 ### SM86 和 ANR 的要求
 
@@ -34,9 +37,9 @@
 
 ## 独立 OptiScaler
 
-**稳定版管理器 0.5.2 包含独立 OptiScaler 集成。**
+**稳定版管理器 0.6.0 包含独立 OptiScaler 集成。**
 
-[下载稳定版 v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 管理器 0.4.3 及更新版本会自动检查更新并显示通知；下载和安装管理器更新需要你的同意。由于仓库更名，0.4.2 及更早版本可能需要先手动更新一次。管理器更新不会修改游戏模组。
 
@@ -52,6 +55,12 @@
 OptiScaler 日志只证明诊断加载，**不能证明生成帧或性能提升**。请在游戏内检查当前后端、帧统计和画面质量。仅在**离线单人游戏**中使用模组；反作弊可能导致封禁。
 
 ![OptiScaler 设置](../settings-optiscaler.png)
+
+FSR/XeSS 高级控件涵盖 FSR4 升级、模型与内部预设，XeSS 管线与内存、CAS/DA 锐化、锐度覆盖以及 OptiFG HUD 修正。默认仍为 Auto；手动模型和 HUD 修正有额外检查。OptiPatcher 是单独可选插件，从原项目下载，仅在检查、确认与备份后安装。识别 EXE 只是候选条件，不保证实际游戏兼容。
+
+**OptiPatcher 是可选插件，不是另一种技术提供程序。** 它适用于独立 OptiScaler，且渲染 EXE 文件名必须精确匹配已审查列表。文件名匹配**不代表**补丁特征适用于当前游戏版本：版本警告仍会保留，必须离线测试。已审查的 **v0.42** 安装包与单独审查的 **2026-11-29 rolling 构建**身份和游戏列表不同。管理器检查官方安装包及固定的 SHA-256；之后未经审查的下载仍会被阻止。GPU 伪装应保持 **Auto 或关闭**。仅在线游玩或带有反作弊的游戏仍不适合使用。
+
+![OptiPatcher · 可选兼容性插件](../settings-optipatcher.png)
 
 ![应用预览](../screenshot.png)
 
@@ -77,7 +86,7 @@ OptiScaler 日志只证明诊断加载，**不能证明生成帧或性能提升*
 
 ## 下载与使用
 
-[下载稳定版 v0.5.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.5.2): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.5.2/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
 
 运行便携包中的 `DLSSGModManager.exe`，或使用仅为当前用户安装的 `DLSSGModManager-Setup.msi`。发布的二进制程序无需单独安装 .NET、Python 或 CUDA Toolkit。
 
@@ -168,7 +177,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## 发布自己的分支
 
-创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.5.2` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
+创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.6.0` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
 
 参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md)、[SECURITY.md](../../SECURITY.md) 和 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。此独立管理器采用 MIT 许可证；原项目模组材料遵循各自的条款。
 

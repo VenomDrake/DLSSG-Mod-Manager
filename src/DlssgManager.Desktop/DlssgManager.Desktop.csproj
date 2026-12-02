@@ -26,5 +26,6 @@
     <Resource Include="..\..\docs\settings-sm86.png" Link="TutorialImages\settings-sm86.png" />
     <Resource Include="..\..\docs\settings-anr.png" Link="TutorialImages\settings-anr.png" />
     <Resource Include="..\..\docs\settings-optiscaler.png" Link="TutorialImages\settings-optiscaler.png" />
+    <Resource Include="..\..\docs\settings-optipatcher.png" Link="TutorialImages\settings-optipatcher.png" />
   </ItemGroup>
 </Project>

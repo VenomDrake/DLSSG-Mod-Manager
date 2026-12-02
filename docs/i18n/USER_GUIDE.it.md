@@ -2,7 +2,7 @@
 
 **Lingua:** [English](../USER_GUIDE.md) · **Italiano** · [简体中文](USER_GUIDE.zh-Hans.md) · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-Per il **gestore 0.5.2** su **Windows 10/11 x64**. I nomi riportati qui corrispondono all'interfaccia italiana: puoi scegliere la lingua in alto a destra. Questo gestore affianca i progetti originali ed è indipendente: non è un'applicazione ufficiale di NVIDIA, AMD, Intel, ANR o OptiScaler.
+Per il **gestore 0.6.0** su **Windows 10/11 x64**. I nomi riportati qui corrispondono all'interfaccia italiana: puoi scegliere la lingua in alto a destra. Questo gestore affianca i progetti originali ed è indipendente: non è un'applicazione ufficiale di NVIDIA, AMD, Intel, ANR o OptiScaler.
 
 **Indice:** [Primo avvio](#start) · [Sicurezza](#safety) · [Download](#install) · [Scegliere la tecnologia](#choose-provider) · [Schermata e pulsanti](#screen) · [Prima installazione](#first-install) · [Controlli](#checks) · [Impostazioni SM86](#sm86) · [Impostazioni ANR](#anr) · [Impostazioni OptiScaler](#optiscaler) · [Impostazioni nel gioco](#in-game) · [Verifica](#verify) · [Aggiornamenti](#updates) · [Disattivazione e ripristino](#backup) · [Problemi comuni](#troubleshooting) · [File e assistenza](#files) · [Glossario](#glossary) · [Fonti](#sources)
 
@@ -58,7 +58,7 @@ Scegli nel menu **Upscaling e generazione dei fotogrammi**. In questa guida la t
 
 HAGS e il driver NVIDIA R580 **non sono requisiti universali** ereditati da ANR o OptiScaler. L'**uscita DLSS** nativa di OptiScaler richiede comunque NVIDIA RTX e il runtime DLSS del gioco. OptiScaler non rende ogni motore utilizzabile con qualsiasi GPU.
 
-Le procedure verificate dal gestore 0.5.2 sono **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Un nuovo pacchetto scaricato dal progetto originale può restare bloccato finché i suoi requisiti modificati non vengono verificati.
+Le procedure verificate dal gestore 0.6.0 sono **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Un nuovo pacchetto scaricato dal progetto originale può restare bloccato finché i suoi requisiti modificati non vengono verificati.
 
 Il gestore ricorda la tecnologia selezionata: **non sceglie automaticamente quella migliore per la tua GPU**. Seleziona una tecnologia adatta prima di interpretare un messaggio di GPU non supportata.
 
@@ -204,7 +204,7 @@ Per la prima prova con il solo upscaling, lascia **entrambi i campi Disattivati*
 | **Intel XeSS Frame Generation** (`xefg`) | Richiede le capacità GPU previste dal motore, compreso un supporto DP4a adatto, e condizioni compatibili del gioco e della visualizzazione. Non è abilitata su ogni dispositivo Intel, AMD o NVIDIA soltanto perché ne è stata riconosciuta la marca. Il supporto multi-frame ha ulteriori limiti nel progetto originale. |
 | **Nukem · FSR 3** (`nukems`) | Usa il percorso DLSSG-to-FSR3 incluso e verificato. È obbligatoria quando l'ingresso selezionato è Nukem. |
 
-Il gestore 0.5.2 blocca la FG selezionata quando rileva un percorso **DX11**. Per un percorso **Vulkan** rilevato, la coppia FG ammessa dalla procedura verificata è **Nukem → Nukem**. Gli altri percorsi FG proposti richiedono DX12; se l'API è sconosciuta serve comunque una conferma nel gioco. Questi controlli non rendono compatibile un'integrazione del gioco non supportata.
+Il gestore 0.6.0 blocca la FG selezionata quando rileva un percorso **DX11**. Per un percorso **Vulkan** rilevato, la coppia FG ammessa dalla procedura verificata è **Nukem → Nukem**. Gli altri percorsi FG proposti richiedono DX12; se l'API è sconosciuta serve comunque una conferma nel gioco. Questi controlli non rendono compatibile un'integrazione del gioco non supportata.
 
 ### Altri controlli e impostazioni avanzate
 
@@ -213,6 +213,30 @@ Il gestore 0.5.2 blocca la FG selezionata quando rileva un percorso **DX11**. Pe
 | **Identità GPU simulata in DXGI: Automatico / Attivato / Disattivato** | Cambia l'identità GPU comunicata tramite DXGI per compatibilità. Non migliora l'hardware reale e non garantisce prestazioni. Inizia con Automatico. Non protegge dagli anti-cheat: usa le mod soltanto offline. |
 | **Dettaglio del log** | **0 Tracce**, **1 Debug**, **2 Informazioni (consigliato)**, **3 Avvisi**, **4 Errori**. Diversamente da SM86, **0 non disattiva il log**. Il gestore abilita la registrazione su file per la diagnostica. |
 | **DLL di caricamento** | `dxgi.dll`, `winmm.dll`, `version.dll`, `d3d12.dll`, `dbghelp.dll`, `wininet.dll`, `winhttp.dll`. Inizia con `dxgi.dll`; se serve cambiala dal gestore, con il gioco chiuso. |
+
+### FSR / XeSS e impostazioni dell’immagine
+
+I nuovi controlli avanzati partono da **Auto**, che usa i valori del progetto originale. Auto **non** significa sempre Disattivato: il valore effettivo può dipendere da backend, GPU e gioco. Mantieni Auto per la prima prova, poi cambia un campo alla volta con il gioco chiuso.
+
+| Impostazione | Significato |
+|---|---|
+| **Aggiornamento a FSR4** · `[FSR] Fsr4Update` | **Automatico (consigliato) / Attivato / Disattivato**. Permette a un’uscita FSR 3.x supportata di passare a FSR4. Dipende da backend, hardware, driver e runtime effettivi: non rende FSR4 disponibile su tutte le GPU. |
+| **Modello di calcolo FSR4** · `Fsr4ForceEnableInt8` | Auto oppure **1 · INT8**, **2 · INT8 RDNA2**, **3 · INT8 Lite**. Sono sostituzioni forzate del modello di calcolo, non livelli di qualità. Le scelte manuali sono limitate alle famiglie AMD riconosciute; leggi i controlli sotto. |
+| **Preimpostazione interna FSR4** · `Fsr4Preset` | Auto oppure **0 AA nativo**, **1 Qualità**, **2 Bilanciata**, **3 Prestazioni**, **4 DRS**, **5 Prestazioni ultra**. Cambia la **preimpostazione interna** di FSR4, non la modalità qualità del gioco, la risoluzione di rendering o il moltiplicatore FG. |
+| **Precompilazione delle pipeline XeSS** · `[XeSS] BuildPipelines` | **Automatico (consigliato) / Attivato / Disattivato**. Precompila le pipeline di elaborazione XeSS. Può allungare l’avvio per ridurre il lavoro successivo; non garantisce maggiore fluidità durante il gioco. |
+| **Heap di memoria dedicati XeSS** · `CreateHeaps` | **Automatico (consigliato) / Attivato / Disattivato**. Richiede heap di memoria dedicati a XeSS. Cambia l’allocazione e può aumentare l’uso della memoria; non migliora universalmente le prestazioni. |
+| **Nitidezza OptiScaler (CAS/DA)** · `[CAS] Enabled` | **Automatico (consigliato) / Attivato / Disattivato**. Controlla la nitidezza CAS/DA di OptiScaler, separata dal cursore del gioco. Auto dipende dal backend; forzarla può aggiungere lavoro o artefatti di nitidezza. |
+| **Sostituzione della nitidezza** · `[Sharpness] OverrideSharpness` | Accetta **auto** oppure **0–1.3**, con il punto decimale, ad esempio **0.3**. L’intervallo effettivo dipende dal backend; **XeSS richiede la nitidezza CAS attiva** per questa sostituzione. Valori alti possono accentuare bordi e aloni. |
+| **Correzione HUD OptiFG** · `[OptiFG] HUDFix` | **Automatico (consigliato) / Attivato / Disattivato**. Attivato esplicito richiede **ingresso upscaler/OptiFG**, **uscita FSR FG o XeSS FG** e il percorso **DX12** verificato. Può aiutare a separare l’HUD, ma può creare artefatti; non è una correzione universale. |
+| **OptiPatcher · plugin di compatibilità facoltativo** · `[Plugins] LoadAsiPlugins` | Inizialmente Disattivato. Spunta **Abilita OptiPatcher per questo gioco** solo se i controlli su EXE e pacchetto lo consentono, poi usa la normale conferma di applicazione/installazione. La sola spunta non installa il plugin. |
+
+I modelli FSR4 manuali aggirano parte della selezione del progetto originale. Il gestore propone **1** solo per GPU riconosciute RDNA3/RDNA4, **2** per RDNA2 e **3** per APU AMD riconosciute; adattatori sconosciuti o di famiglie diverse possono limitare l’elenco ad Auto. Anche un modello proposto richiede la conferma manuale di **GPU attiva, driver e runtime FSR4** nel gioco. Il nome del driver Windows non prova un requisito di Adrenalin. FSR4 nativo su DX11 non è supportato: serve un percorso API/backend compatibile e verificato. Disattivare esplicitamente l’aggiornamento FSR4 mentre si forza un modello o una preimpostazione viene bloccato.
+
+![OptiPatcher · plugin di compatibilità facoltativo](../settings-optipatcher.png)
+
+**OptiPatcher è un plugin facoltativo, non un altro provider.** È destinato a OptiScaler autonomo e a nomi esatti di EXE di rendering verificati. Il nome corrispondente **non** prova che le patch riconoscano questa versione del gioco: l’avviso di versione rimane e devi provare offline. Il pacchetto verificato **v0.42** e la **build rolling del 2026-11-29**, verificata separatamente, hanno identità ed elenchi giochi diversi. Il gestore controlla il pacchetto ufficiale e il suo SHA-256 previsto; un download futuro non verificato resta bloccato. Mantieni lo spoofing GPU su **Auto o Disattivato**. I giochi esclusivamente online o protetti da anti-cheat restano inadatti.
+
+Su richiesta esplicita, il gestore installa **solo i propri** `OptiScaler/plugins/OptiPatcher.asi` e `OptiScaler/plugins/OptiPatcher.LICENSE.txt` e abilita `[Plugins] LoadAsiPlugins`. Il loader caricherebbe **ogni ASI nella cartella plugin**: ASI estranei e file plugin in conflitto bloccano l’attivazione, anche durante un ripristino che la riattiverebbe. Disattivato iniziale conserva la configurazione ASI di un altro intervento dell’utente; il passaggio **Attivato gestito → Disattivato** disabilita il loader ASI e rimuove i due file del plugin posseduti dal gestore. Installazione, aggiornamento, rimozione, cambio provider e ripristino usano gli stessi backup verificati e registro delle transazioni. Chiudi il gioco, esamina il riepilogo e conferma prima di applicare. Conserva backup e file di registrazione.
 
 Premi **Ins/Insert** nel gioco per aprire l'overlay completo di OptiScaler, le impostazioni avanzate e le informazioni sul motore attivo. I numerosi controlli avanzati appartengono a OptiScaler; il gestore espone le scelte comuni verificate descritte qui sopra. Conserva una configurazione funzionante, modifica una cosa alla volta e usa il [manuale ufficiale](https://github.com/optiscaler/OptiScaler/wiki) per i controlli esterni a questo gestore. Le istruzioni per la stabile 0.9.5 e per la nightly v10 non sono intercambiabili.
 
@@ -239,6 +263,8 @@ In **Diagnostica**, premi **Leggi log del gioco** dopo una breve prova. L'avvio 
 | **SM86** | Cerca nella sessione registrata corrispondente la creazione riuscita della funzione FG e la sua prima elaborazione. Non bastano il caricamento della mod o una funzione SR. Leggi gli errori e le informazioni su HAGS/GPU durante l'esecuzione. |
 | **ANR** | Distingue caricamento e inizializzazione dalle elaborazioni con fotogrammi realmente generati. La conferma FG richiede una sessione completa con conteggi positivi di elaborazioni generate e nessun errore di generazione. Conteggi e moltiplicatore registrato aiutano la diagnosi. |
 | **OptiScaler** | Segnala il caricamento e gli errori del log della sessione corrente. Una DLL caricata o una swapchain creata **non provano il successo di SR, FG o un aumento delle prestazioni**. Verifica motore attivo, statistiche dei fotogrammi e risultato visivo nell'overlay del gioco. |
+
+Per un’installazione **OptiPatcher** gestita e attualmente abilitata, **Leggi log del gioco** distingue il caricamento del modulo ASI da un messaggio corrispondente di patch riuscita. La conferma usa una sessione registrata completa non precedente all’installazione attuale: un log vecchio, un ASI diverso, un errore o una sessione parziale non confermano la nuova patch. **OptiPatcher caricato**, **patch segnalata come riuscita** e **upscaling/generazione dei fotogrammi verificati** sono risultati separati: controlla gli ultimi nel gioco e nel pannello overlay.
 
 Un log parziale, incompleto o troppo grande non permette di stabilire che l'intera sessione sia riuscita. **Nessun errore** significa che non sono stati trovati errori nella parte compresa dal lettore, non che prestazioni o FG siano certificate. Controlla l'ora della sessione per non confondere una prova precedente con quella attuale. Se il PC ha più GPU, verifica quale utilizza realmente il gioco.
 
@@ -328,6 +354,7 @@ I report vengono salvati localmente e non inviati automaticamente. Non ci sono a
 - [DLSSG for SM86](https://github.com/sdli1995/dlssg_for_sm86), di sdli1995 e collaboratori; [adattamento SM75](https://github.com/Coldwood1026), di Coldwood1026.
 - [Apex Neural Rendering](https://github.com/apex-compute/ANR), di Apex Compute e collaboratori.
 - [OptiScaler](https://github.com/optiscaler/OptiScaler) e la sua [wiki ufficiale](https://github.com/optiscaler/OptiScaler/wiki), dei relativi collaboratori.
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher), dei suoi autori, usa la **licenza MIT**. La licenza originale viene conservata accanto al plugin facoltativo.
 - [Panoramica del gestore](README.it.md) e [note dei componenti di terze parti](../../THIRD_PARTY_NOTICES.md).
 
-Questa guida descrive i **controlli esposti dal gestore 0.5.2** e le procedure dei provider che ha verificato. Non garantisce la compatibilità di ogni gioco, non è un benchmark e non è un manuale completo di tutte le opzioni degli overlay originali. Per le funzioni avanzate disponibili soltanto nei progetti originali usa la documentazione della versione corrispondente.
+Questa guida descrive i **controlli esposti dal gestore 0.6.0** e le procedure dei provider che ha verificato. Non garantisce la compatibilità di ogni gioco, non è un benchmark e non è un manuale completo di tutte le opzioni degli overlay originali. Per le funzioni avanzate disponibili soltanto nei progetti originali usa la documentazione della versione corrispondente.

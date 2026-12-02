@@ -38,7 +38,14 @@ public static class OptiScalerSupport
         bool inputOff = options.OptiFgInput == "nofg", outputOff = options.OptiFgOutput == "nofg";
         bool pairValid = inputOff == outputOff && (options.OptiFgInput != "nukems" || options.OptiFgOutput == "nukems");
         checks.Add(new("opti_fg_pair", pairValid ? CheckLevel.Pass : CheckLevel.Blocked));
-        bool dlssOutput = new[] { options.OptiDx11Upscaler, options.OptiDx12Upscaler, options.OptiVulkanUpscaler }.Contains("dlss");
+        var selectedUpscalers = scan?.GraphicsApi switch
+        {
+            "DX11" => new[] { options.OptiDx11Upscaler },
+            "DX12" => new[] { options.OptiDx12Upscaler },
+            "Vulkan" => new[] { options.OptiVulkanUpscaler },
+            _ => new[] { options.OptiDx11Upscaler, options.OptiDx12Upscaler, options.OptiVulkanUpscaler }
+        };
+        bool dlssOutput = selectedUpscalers.Contains("dlss");
         if (hardware is not null && dlssOutput)
         {
             bool rtx = hardware.Gpus.Any(g => g.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)
@@ -48,7 +55,7 @@ public static class OptiScalerSupport
         if (scan is not null && dlssOutput)
             checks.Add(new("opti_dlss_runtime", scan.DlssUpscalerPath is { } dlss && DetectionPaths.IsWithin(dlss, scan.Root)
                 && !DetectionPaths.HasReparsePoint(dlss, scan.Root) && IsX64File(dlss) ? CheckLevel.Pass : CheckLevel.Blocked));
-        if (hardware is not null && options.OptiDx11Upscaler == "xess")
+        if (hardware is not null && options.OptiDx11Upscaler == "xess" && (scan is null || scan.GraphicsApi is "Unknown" or "DX11"))
             checks.Add(new("opti_xess_dx11_gpu", hardware.Gpus.Any(g => g.Name.Contains("Intel", StringComparison.OrdinalIgnoreCase)
                 && Regex.IsMatch(g.Name, @"\bArc\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) ? CheckLevel.Pass : CheckLevel.Blocked));
         if (!inputOff && !outputOff)
@@ -66,6 +73,8 @@ public static class OptiScalerSupport
             if (options.OptiFgOutput == "xefg") checks.Add(new("opti_xefg_gpu", CheckLevel.Warning));
             if (options.OptiFgInput is "fsrfg" or "fsrfg30") checks.Add(new("opti_fsr_fg_input", CheckLevel.Warning));
         }
+        checks.AddRange(OptiScalerAdvancedSupport.EvaluateOptions(hardware, options, scan));
+        if (options.OptiPatcherEnabled && options.OptiSpoofing == "true") checks.Add(new("opti_patcher_spoof", CheckLevel.Blocked));
         return checks;
     }
 

@@ -19,7 +19,7 @@ public partial class TutorialView : UserControl
     private string? _contextText;
     private FrameworkContentElement? _contextTarget;
     private bool _contextRowMatched;
-    private static readonly HashSet<string> Images = ["screenshot.png", "settings-sm86.png", "settings-anr.png", "settings-optiscaler.png"];
+    private static readonly HashSet<string> Images = ["screenshot.png", "settings-sm86.png", "settings-anr.png", "settings-optiscaler.png", "settings-optipatcher.png"];
     private static readonly Regex InlinePattern = new(@"(!?\[[^\]]*\]\([^\)]+\)|\*\*.+?\*\*|`[^`]+`)", RegexOptions.CultureInvariant);
 
     public IReadOnlyList<TutorialSection> Sections => _sections;
@@ -253,6 +253,15 @@ public partial class TutorialView : UserControl
             ("optiscaler", "opti_spoofing") => new(3, 1),
             ("optiscaler", "log_level") => new(3, 2),
             ("optiscaler", "proxy") => new(3, 3),
+            ("optiscaler", "opti_fsr4_upgrade") => new(4, 1),
+            ("optiscaler", "opti_fsr4_model") => new(4, 2),
+            ("optiscaler", "opti_fsr4_preset") => new(4, 3),
+            ("optiscaler", "opti_xess_pipelines") => new(4, 4),
+            ("optiscaler", "opti_xess_heaps") => new(4, 5),
+            ("optiscaler", "opti_cas") => new(4, 6),
+            ("optiscaler", "opti_sharpness") => new(4, 7),
+            ("optiscaler", "opti_hudfix") => new(4, 8),
+            ("optiscaler", "opti_patcher_enable") => new(4, 9),
             _ => null
         };
     }
