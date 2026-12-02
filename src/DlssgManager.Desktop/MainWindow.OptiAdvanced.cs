@@ -13,6 +13,7 @@ public partial class MainWindow
     private readonly OptiPatcherReleaseService _optiPatcherReleases = new(Path.Combine(App.DataDirectory, "optipatcher-cache"));
     private OptiPatcherPackage? _optiPatcherPackage;
     private UpdateState? _optiPatcherState;
+    private PackageIssue _optiPatcherIssue;
     private bool _optiAdvancedReady;
 
     private void InitializeOptiAdvanced()
@@ -76,11 +77,13 @@ public partial class MainWindow
             var result = await _optiPatcherReleases.EnsureLatestAsync(Progress(), token);
             _optiPatcherPackage = result.Package;
             _optiPatcherState = result.State;
+            _optiPatcherIssue = result.Issue;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception error) when (error is IOException or InvalidDataException or HttpRequestException or JsonException or
             UnauthorizedAccessException or InvalidOperationException or KeyNotFoundException)
         {
+            _optiPatcherIssue = UpdateResult.ClassifyFailure(error);
             _optiPatcherPackage = await _optiPatcherReleases.LoadCachedAsync(token);
             _optiPatcherState = _optiPatcherPackage is null ? UpdateState.Failed : UpdateState.OfflineCache;
             SaveError(error);

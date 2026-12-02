@@ -72,7 +72,7 @@ public sealed class ReleaseService : IDisposable
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
             {
-                return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error));
+                return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable };
             }
 
             if (cached is not null && SameAsset(cached.Release, release))
@@ -94,7 +94,7 @@ public sealed class ReleaseService : IDisposable
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
                 {
-                    return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error));
+                    return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable };
                 }
             }
             progress?.Report(new("verifying_package", null, release.Version));
@@ -136,7 +136,7 @@ public sealed class ReleaseService : IDisposable
             or JsonException or CryptographicException or InvalidOperationException or ArgumentException
             or KeyNotFoundException or FormatException)
         {
-            return new(UpdateState.Failed, cached, SafeError(error));
+            return new(UpdateState.Failed, cached, SafeError(error)) { Issue = UpdateResult.ClassifyFailure(error) };
         }
         finally
         {

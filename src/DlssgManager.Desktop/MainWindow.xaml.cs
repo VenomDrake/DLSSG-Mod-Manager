@@ -134,6 +134,7 @@ public partial class MainWindow : Window
         };
         _package = result.Package;
         _updateState = result.State;
+        _packageIssue = result.Issue;
         if (_provider == ModProvider.OptiScaler) await UpdateOptiPatcherPackageAsync(token);
         RefreshSummaries();
         SetStatus(result.State switch
@@ -192,7 +193,7 @@ public partial class MainWindow : Window
                 {
                     _anrVariant = variant;
                     var result = await _anrReleases.EnsureLatestAsync(variant, Progress(), token);
-                    _package = result.Package; _updateState = result.State;
+                    _package = result.Package; _updateState = result.State; _packageIssue = result.Issue;
                     scan = await _scanner.ScanAsync(FolderPath.Text.Trim().Trim('"'), _package, _selectedExe, token, _provider);
                 }
             }
@@ -262,13 +263,8 @@ public partial class MainWindow : Window
         CheckCountsText.Text = string.Join(" · ", new[] { CheckLevel.Pass, CheckLevel.Warning, CheckLevel.Blocked }
             .Select(level => (level, count: checks.Count(c => c.Level == level))).Where(x => x.count > 0)
             .Select(x => x.count + " " + Localization.Get(x.level.ToString().ToLowerInvariant())));
-        var rows = (CheckList.ItemsSource as IEnumerable<CheckRow>)?.ToList() ?? [];
-        var showMainChecks = _scan is not null && GameSupportAssessment.Evaluate(_scan).State
-            is GameSupportState.RequirementsDetected or GameSupportState.InstallationBlocked;
-        ImportantChecksList.ItemsSource = checks.Zip(rows)
-            .Where(_ => showMainChecks)
-            .Where(pair => pair.First.Level == CheckLevel.Blocked)
-            .DistinctBy(pair => pair.First.Code).Take(3).Select(pair => pair.Second).ToList();
+        BindBlockerGuidance(checks);
+        var showMainChecks = _scan is not null;
         QuickSummaryText.Text = _scan is null ? "" : string.Join(" · ", new[] { CheckLevel.Pass, CheckLevel.Blocked }
             .Select(level => (level, count: checks.Count(c => c.Level == level))).Where(x => x.count > 0)
             .Select(x => x.count + " " + Localization.Get(x.level.ToString().ToLowerInvariant())));
@@ -280,6 +276,7 @@ public partial class MainWindow : Window
         if (UpdateButton is null) return;
         var idle = _operation is null;
         foreach (var button in new[] { UpdateButton, HardwareButton, FolderButton, ExeButton, AnalyzeButton, SteamButton }) button.IsEnabled = idle;
+        ImportantChecksList.IsEnabled = idle;
         FolderPath.IsEnabled = idle;
         SteamPicker.IsEnabled = idle;
         ExePicker.IsEnabled = idle;
@@ -288,9 +285,7 @@ public partial class MainWindow : Window
         OptiOptionsPanel.IsEnabled = idle;
         OptiAdvancedPanel.IsEnabled = idle;
         OptionsGrid.IsEnabled = idle;
-        var blockedHardware = _hardware is null || _hardware.Checks.Any(c => c.Level == CheckLevel.Blocked)
-            || OptionChecks().Any(c => c.Level == CheckLevel.Blocked);
-        InstallButton.IsEnabled = idle && !_readOnly && !blockedHardware && _package is { SupportedLayout: true } && _scan?.CanInstall == true;
+        InstallButton.IsEnabled = idle && !_readOnly && !PrechecksBlocked();
         InstallButton.Content = _record is not null && _record.Provider != _provider ? Localization.Get("switch_provider") : Localization.Get(_scan?.ModState switch
         {
             ModState.Managed or ModState.RecognizedManual => IsGameCurrent() ? "apply_options" : "update_game",
@@ -302,6 +297,7 @@ public partial class MainWindow : Window
         ReadLogButton.IsEnabled = idle && _scan?.RenderingDirectory is not null;
         RefreshManagerUpdateUi();
         RefreshPreviewDashboard();
+        RefreshRecommendation();
         RefreshTutorialUi();
     }
 
@@ -313,7 +309,8 @@ public partial class MainWindow : Window
         return _record is not null && _record.Provider == _provider && _record.ReleaseId == _package.Release.ReleaseId && _record.AssetId == _package.Release.AssetId
             && string.Equals(_record.PackageSha256, _package.Release.Sha256, StringComparison.OrdinalIgnoreCase);
     }
-    private bool PrechecksBlocked() => _scan?.CanInstall != true || _package is not { SupportedLayout: true }
+    private bool PrechecksBlocked() => _scan?.CanInstall != true || _scan.Provider != _provider
+        || _package is not { SupportedLayout: true } || _package.Provider != _provider || _package.Checks.Any(c => c.Level == CheckLevel.Blocked)
         || _hardware is null || _hardware.Checks.Any(c => c.Level == CheckLevel.Blocked)
         || OptionChecks().Any(c => c.Level == CheckLevel.Blocked);
 

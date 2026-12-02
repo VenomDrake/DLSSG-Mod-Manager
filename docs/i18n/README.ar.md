@@ -15,15 +15,17 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher)، من مساهميه، مرخّص وفق **MIT**. تُحفظ رخصته الأصلية بجانب الإضافة الاختيارية.
 - **هذا المدير:** واجهة مستقلة للتثبيت والتشخيص. يظل الفضل في التعديل الأصلي لمؤلفيه؛ ولا ينسب المدير أعمالهم إلى نفسه أو يدّعي تأييدًا رسميًا منهم.
 
-## المدير المستقر 0.6.0
+## المدير المستقر 0.7.0
 
-[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
+[تنزيل الإصدار المستقر v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
 
 يضيف الإصدار **0.5.1** OptiScaler المستقل إلى جانب SM86 وANR.
 
 يضيف الإصدار **0.5.2** **دليل استخدام** تفاعليًا مدمجًا يعمل دون اتصال، مع بحث وجولة من ثماني خطوات لأول تثبيت، وعلامة **?** بجانب كل إعداد، ومساعدة سياقية عبر **F1**.
 
 يضيف الإصدار **0.6.0** **إعدادات FSR / XeSS والصورة المتقدمة** المراجعة، مع **OptiPatcher كإضافة توافق اختيارية** لـ OptiScaler المستقل. تبقى الخيارات الحالية كما هي حتى تطبّق الإعدادات؛ ولا تُفعّل أي إضافة تلقائيًا.
+
+**0.7.0** · بعد اختيار اللعبة، يقترح زر «**اقترح لي**» تقنية تناسب معالجك الرسومي وهدفك. وتوضح الفحوص التي تمنع التثبيت ما يمكنك فعله للمتابعة.
 
 ### متطلبات SM86 وANR
 
@@ -39,9 +41,9 @@
 
 ## OptiScaler المستقل
 
-**يتضمن المدير المستقر 0.6.0 دمج OptiScaler المستقل.**
+**يتضمن المدير المستقر 0.7.0 دمج OptiScaler المستقل.**
 
-[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 يفحص المدير 0.4.3 والإصدارات الأحدث التحديثات تلقائيًا ويعرض إشعارًا؛ يتطلب تنزيل تحديث المدير وتثبيته موافقتك. قد تحتاج الإصدارات 0.4.2 والأقدم إلى تحديث يدوي أولي بسبب إعادة تسمية المستودع. تحديثات المدير لا تغيّر تعديلات الألعاب.
 
@@ -88,7 +90,7 @@
 
 ## التنزيل والاستخدام
 
-[تنزيل الإصدار المستقر v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 شغّل `DLSSGModManager.exe` من الحزمة المحمولة، أو شغّل `DLSSGModManager-Setup.msi` لتثبيته للمستخدم الحالي. لا تحتاج الملفات التنفيذية المنشورة إلى تثبيت .NET أو Python أو CUDA Toolkit بصورة منفصلة.
 
@@ -179,7 +181,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## نشر نسختك المتفرعة
 
-أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.6.0` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
+أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.7.0` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
 
 راجع [CONTRIBUTING.md](../../CONTRIBUTING.md) و[SECURITY.md](../../SECURITY.md) و[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). يخضع هذا المدير المستقل لترخيص MIT؛ أما مواد التعديل الأصلي فلها شروطها الخاصة.
 

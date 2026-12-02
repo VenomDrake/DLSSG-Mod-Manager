@@ -13,15 +13,17 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher) 由其贡献者开发，采用 **MIT 许可证**。原许可证会保存在可选插件旁。
 - **本管理器：** 独立的安装和诊断界面。原始模组的功劳归其作者所有；本管理器不将其成果归为己有，也不声称获得官方认可。
 
-## 稳定版管理器 0.6.0
+## 稳定版管理器 0.7.0
 
-[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
+[下载稳定版 v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
 
 **0.5.1** 在 SM86 和 ANR 之外新增独立 OptiScaler。
 
 **0.5.2** 新增内置离线交互式**使用教程**，提供搜索、八步首次安装引导、每项设置旁的 **?** 帮助，以及 **F1** 上下文帮助。
 
 **0.6.0** 新增已审查的 **FSR / XeSS 与图像高级设置**，以及用于独立 OptiScaler 的**可选兼容性插件 OptiPatcher**。应用设置之前，现有选择保持不变；不会自动启用插件。
+
+**0.7.0** · 选择游戏后，可点击“**帮我推荐**”，按你的显卡和目标获取技术建议。若安装受阻，管理器将说明原因和下一步操作。
 
 ### SM86 和 ANR 的要求
 
@@ -37,9 +39,9 @@
 
 ## 独立 OptiScaler
 
-**稳定版管理器 0.6.0 包含独立 OptiScaler 集成。**
+**稳定版管理器 0.7.0 包含独立 OptiScaler 集成。**
 
-[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 管理器 0.4.3 及更新版本会自动检查更新并显示通知；下载和安装管理器更新需要你的同意。由于仓库更名，0.4.2 及更早版本可能需要先手动更新一次。管理器更新不会修改游戏模组。
 
@@ -86,7 +88,7 @@ FSR/XeSS 高级控件涵盖 FSR4 升级、模型与内部预设，XeSS 管线与
 
 ## 下载与使用
 
-[下载稳定版 v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 运行便携包中的 `DLSSGModManager.exe`，或使用仅为当前用户安装的 `DLSSGModManager-Setup.msi`。发布的二进制程序无需单独安装 .NET、Python 或 CUDA Toolkit。
 
@@ -177,7 +179,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## 发布自己的分支
 
-创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.6.0` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
+创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.7.0` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
 
 参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md)、[SECURITY.md](../../SECURITY.md) 和 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。此独立管理器采用 MIT 许可证；原项目模组材料遵循各自的条款。
 

@@ -18,8 +18,8 @@ public partial class MainWindow
     private AdornerLayer? _tutorialAdornerLayer;
     private TutorialFocusAdorner? _tutorialAdorner;
     private int _tutorialHighlightGeneration;
-    private static readonly string[] TourNames = ["start", "game", "checks", "options", "install", "play", "logs", "backup"];
-    private static readonly string[] TourSections = ["choose-provider", "first-install", "checks", "sm86", "first-install", "in-game", "verify", "backup"];
+    private static readonly string[] TourNames = ["game", "start", "checks", "options", "install", "play", "logs", "backup"];
+    private static readonly string[] TourSections = ["first-install", "choose-provider", "checks", "sm86", "first-install", "in-game", "verify", "backup"];
 
     private string ProviderTutorialSection() => _provider switch
     { ModProvider.Anr => "anr", ModProvider.OptiScaler => "optiscaler", _ => "sm86" };
@@ -47,6 +47,8 @@ public partial class MainWindow
             RegisterTutorialTarget(control, ProviderTutorialSection, key);
             AddSettingHelp(control, key);
         }
+        RegisterTutorialTarget(GameRecommendation, () => "choose-provider", "provider_title");
+        RegisterTutorialTarget(ImportantChecksList, () => "checks", "checks_title");
         RegisterTutorialTarget(ProviderPicker, () => "choose-provider", "provider_title");
         foreach (var control in new FrameworkElement[] { SteamPicker, FolderButton, ExeButton, FolderPath, AnalyzeButton, ExePicker })
             RegisterTutorialTarget(control, () => "first-install", "ui_choose_step");
@@ -177,8 +179,8 @@ public partial class MainWindow
     {
         var (tab, target) = _tutorialTourStep switch
         {
-            0 => (WorkspaceTab, (FrameworkElement)ProviderPicker),
-            1 => (WorkspaceTab, SteamPicker),
+            0 => (WorkspaceTab, (FrameworkElement)SteamPicker),
+            1 => (WorkspaceTab, ProviderPicker),
             2 => (DiagnosticsTab, CheckCountsText),
             3 => (SettingsTab, RecommendedText),
             4 => (WorkspaceTab, InstallButton),

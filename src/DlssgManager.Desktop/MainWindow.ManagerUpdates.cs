@@ -16,6 +16,7 @@ public partial class MainWindow
     private ManagerUpdateInfo? _availableManagerUpdate;
     private string? _dismissedManagerVersion;
     private bool _managerCheckInProgress;
+    private bool _managerCheckFeedback;
     private bool _managerPreparing;
     private bool _windowClosed;
 
@@ -26,21 +27,33 @@ public partial class MainWindow
         RefreshManagerUpdateUi();
     }
 
-    private async Task CheckManagerUpdatesAsync()
+    private async Task CheckManagerUpdatesAsync(bool showFeedback = false)
     {
-        if (_readOnly || _managerCheckInProgress || _windowClosed) return;
+        if (_readOnly || _windowClosed) return;
+        _managerCheckFeedback |= showFeedback;
+        if (_managerCheckInProgress) return;
         _managerCheckInProgress = true;
         try
         {
             await Task.Run(() => _managerUpdates.PruneCompletedUpdates(App.Version), _windowLifetime.Token);
-            var update = await _managerUpdates.CheckAsync(App.Version, _windowLifetime.Token);
+            var check = await _managerUpdates.CheckStatusAsync(App.Version, _windowLifetime.Token);
             if (_windowClosed) return;
-            _availableManagerUpdate = update;
+            _availableManagerUpdate = check.Available;
+            if (_managerCheckFeedback)
+            {
+                _dismissedManagerVersion = null;
+                if (check.Available is null) SetStatus(check.IsCurrent ? "block_manager_current" : "block_manager_unavailable");
+                else SetStatus("idle");
+            }
             RefreshManagerUpdateUi();
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) { SaveError(error); }
-        finally { _managerCheckInProgress = false; }
+        catch (Exception error)
+        {
+            SaveError(error);
+            if (_managerCheckFeedback && !_windowClosed) SetStatus("block_manager_unavailable");
+        }
+        finally { _managerCheckInProgress = false; _managerCheckFeedback = false; }
     }
 
     private void RefreshManagerUpdateUi()

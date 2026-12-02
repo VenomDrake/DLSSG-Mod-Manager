@@ -61,7 +61,7 @@ public sealed class AnrReleaseService : IDisposable
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
-            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)); }
+            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
             if (cached is not null && ReleaseService.SameAsset(cached.Release, release)) return new(UpdateState.UpToDate, cached);
             stage = Path.Combine(variantRoot, ".staging-" + Guid.NewGuid().ToString("N"));
             EnsureSafeDirectory(stage);
@@ -72,7 +72,7 @@ public sealed class AnrReleaseService : IDisposable
                 try { await DownloadAsync(release, archive, progress, timeout.Token).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
-                { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)); }
+                { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
             }
             if (!(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The ANR archive SHA-256 does not match GitHub metadata.");
@@ -99,7 +99,7 @@ public sealed class AnrReleaseService : IDisposable
             return new(UpdateState.Downloaded, package with { Directory = Path.Combine(destination, "package") });
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, SafeError(error)); }
+        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, SafeError(error)) { Issue = UpdateResult.ClassifyFailure(error) }; }
         finally { if (stage is not null) TryDeleteStage(stage); _operationLock.Release(); }
     }
 

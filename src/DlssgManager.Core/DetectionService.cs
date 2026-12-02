@@ -137,6 +137,9 @@ internal static class DetectionProcess
 public sealed class GameScanner
 {
     private static readonly string[] Proxies = ["version.dll", "winmm.dll", "dbghelp.dll", "dinput8.dll", "dxgi.dll", "d3d12.dll", "wininet.dll", "winhttp.dll"];
+    private static readonly HashSet<string> TemporalInputs = new(StringComparer.OrdinalIgnoreCase)
+    { "nvngx_dlss.dll", "libxess.dll", "libxess_dx11.dll", "ffx_fsr2_api_x64.dll", "ffx_fsr2_api_dx12_x64.dll",
+      "ffx_fsr2_api_vk_x64.dll", "ffx_fsr3_x64.dll", "ffx_fsr3upscaler_x64.dll", "amd_fidelityfx_dx12.dll", "amd_fidelityfx_vk.dll" };
     private const int MaxEntries = 50000;
     private const int MaxDepth = 24;
 
@@ -240,18 +243,16 @@ public sealed class GameScanner
         var runtime = runtimes.OrderByDescending(r => r.Path.Contains("Streamline", StringComparison.OrdinalIgnoreCase)).ThenByDescending(r => r.Version?.StartsWith("310.", StringComparison.Ordinal) == true).FirstOrDefault();
         bool nativeRuntime = runtime.Path is not null;
         string? nativeFrameGenerationPath = nativeRuntime && IsX64Runtime(runtime.Path!) ? runtime.Path : null;
-        string? dlssUpscalerPath = null;
+        var nativeFrameGenerationVersion = nativeFrameGenerationPath is null ? null : runtime.Version;
+        // Keep the game evidence independent of the currently selected package, including before a provider switch.
+        var inputs = files.Where(p => TemporalInputs.Contains(Path.GetFileName(p)) && IsX64Runtime(p)).ToArray();
+        var dlssUpscalerPath = inputs.FirstOrDefault(p => Path.GetFileName(p).Equals("nvngx_dlss.dll", StringComparison.OrdinalIgnoreCase));
+        var inputRuntime = dlssUpscalerPath ?? inputs.FirstOrDefault();
         if (provider == ModProvider.OptiScaler) nativeRuntime = nativeFrameGenerationPath is not null;
         checks.Add(new("game_dlssg", nativeRuntime ? CheckLevel.Pass : provider == ModProvider.OptiScaler ? CheckLevel.Info : CheckLevel.Blocked, runtime.Path ?? ""));
         if (provider == ModProvider.OptiScaler)
         {
             // Standalone OptiScaler replaces temporal upscalers. Native DLSS-G is optional.
-            var inputNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "nvngx_dlss.dll", "libxess.dll", "libxess_dx11.dll", "ffx_fsr2_api_x64.dll", "ffx_fsr2_api_dx12_x64.dll",
-              "ffx_fsr2_api_vk_x64.dll", "ffx_fsr3_x64.dll", "ffx_fsr3upscaler_x64.dll", "amd_fidelityfx_dx12.dll", "amd_fidelityfx_vk.dll" };
-            var inputs = files.Where(p => inputNames.Contains(Path.GetFileName(p)) && IsX64Runtime(p)).ToArray();
-            string? inputRuntime = inputs.OrderByDescending(p => Path.GetFileName(p).Equals("nvngx_dlss.dll", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
-            dlssUpscalerPath = inputs.FirstOrDefault(p => Path.GetFileName(p).Equals("nvngx_dlss.dll", StringComparison.OrdinalIgnoreCase));
             checks.Add(new(inputRuntime is null ? "opti_input_unverified" : "opti_input", inputRuntime is null ? CheckLevel.Blocked : CheckLevel.Pass,
                 inputRuntime ?? "Temporal upscaler may be embedded; confirm the game's input before installation."));
             runtime = (inputRuntime!, inputRuntime is null ? null : ReadVersion(inputRuntime));
@@ -305,7 +306,8 @@ public sealed class GameScanner
         if (package is null) checks.Add(new("package_ready", CheckLevel.Blocked));
         else checks.Add(new("package_ready", package.SupportedLayout && package.Provider == provider ? CheckLevel.Pass : CheckLevel.Blocked, package.Release.Version));
         return new(root, exe, candidates, runtime.Path, runtime.Version, state, installedVersion, checks)
-        { GraphicsApi = graphicsApi, NativeFrameGenerationPath = nativeFrameGenerationPath, DlssUpscalerPath = dlssUpscalerPath };
+        { GraphicsApi = graphicsApi, NativeFrameGenerationPath = nativeFrameGenerationPath, NativeFrameGenerationVersion = nativeFrameGenerationVersion,
+          TemporalUpscalerPath = inputRuntime, DlssUpscalerPath = dlssUpscalerPath };
     }
 
     private static GameScan Empty(string root, string code, List<CheckResult> checks)

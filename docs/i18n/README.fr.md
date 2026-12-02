@@ -13,15 +13,17 @@ Une application de bureau Windows qui accompagne [DLSSG for SM86](https://github
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), par ses contributeurs, est sous **licence MIT**. Sa licence d’origine est conservée à côté du module facultatif.
 - **Ce gestionnaire :** une interface indépendante d'installation et de diagnostic. Le mérite du mod d'origine revient à ses auteurs ; le gestionnaire ne s'attribue pas leur travail et ne prétend pas bénéficier de leur approbation officielle.
 
-## Gestionnaire stable 0.6.0
+## Gestionnaire stable 0.7.0
 
-[Télécharger la version stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
+[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
 
 La version **0.5.1** ajoute OptiScaler autonome aux côtés de SM86 et ANR.
 
 La version **0.5.2** ajoute un **Tutoriel** interactif intégré et disponible hors ligne, avec recherche, une visite en huit étapes pour la première installation, **?** à côté de chaque réglage et une aide contextuelle avec **F1**.
 
 La version **0.6.0** ajoute des **réglages avancés FSR / XeSS et d’image** vérifiés, ainsi qu’**OptiPatcher comme module de compatibilité facultatif** pour OptiScaler autonome. Les choix existants restent inchangés jusqu’à leur application ; aucun module n’est activé automatiquement.
+
+**0.7.0** · Après le choix du jeu, **Me conseiller** propose une technologie adaptée à votre GPU et à votre objectif. Les vérifications qui bloquent l’installation indiquent la marche à suivre.
 
 ### Conditions requises pour SM86 et ANR
 
@@ -37,9 +39,9 @@ Activez **NVIDIA DLSS Frame Generation** dans le jeu. Le sélecteur **2×** gris
 
 ## OptiScaler autonome
 
-**Le gestionnaire stable 0.6.0 inclut l’intégration autonome d’OptiScaler.**
+**Le gestionnaire stable 0.7.0 inclut l’intégration autonome d’OptiScaler.**
 
-[Télécharger la version stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 Le gestionnaire 0.4.3 et les versions suivantes recherchent automatiquement les mises à jour et affichent un avis ; le téléchargement et l’installation nécessitent votre accord. Les versions 0.4.2 et antérieures peuvent nécessiter une première mise à jour manuelle à cause du changement de nom du dépôt. Mettre à jour le gestionnaire ne modifie pas les mods des jeux.
 
@@ -92,7 +94,7 @@ Les réglages avancés FSR/XeSS couvrent passage à FSR4, modèle et préréglag
 
 ## Téléchargement et utilisation
 
-[Télécharger la version stable v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 Utilisez `DLSSGModManager.exe` depuis le paquet portable ou exécutez `DLSSGModManager-Setup.msi`, qui installe l'application pour l'utilisateur actuel. Les binaires publiés ne nécessitent pas d'installation séparée de .NET, Python ou CUDA Toolkit.
 
@@ -177,6 +179,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publier votre fork
 
-Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.6.0` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
+Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.7.0` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
 
 Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) et [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Ce gestionnaire indépendant est distribué sous licence MIT ; le matériel du mod d'origine conserve ses propres conditions.

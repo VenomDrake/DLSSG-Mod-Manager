@@ -7,7 +7,10 @@ namespace DlssgManager.Core;
 
 public sealed record OptiPatcherPackage(ReleaseInfo Release, string Directory, IReadOnlyList<PackageFile> Files,
     bool SupportedLayout, IReadOnlyList<CheckResult> Checks);
-public sealed record OptiPatcherUpdateResult(UpdateState State, OptiPatcherPackage? Package, string Detail = "");
+public sealed record OptiPatcherUpdateResult(UpdateState State, OptiPatcherPackage? Package, string Detail = "")
+{
+    public PackageIssue Issue { get; init; }
+}
 
 /// <summary>Downloads reviewed ASI files as inert data. No plugin, script, game or installer is executed.</summary>
 public sealed class OptiPatcherReleaseService : IDisposable
@@ -64,7 +67,7 @@ public sealed class OptiPatcherReleaseService : IDisposable
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
-            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, error.GetType().Name); }
+            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, error.GetType().Name) { Issue = PackageIssue.Unavailable }; }
             if (cached is not null && ReleaseService.SameAsset(cached.Release, release)) return new(UpdateState.UpToDate, cached);
             stage = Path.Combine(_cacheRoot, ".staging-" + Guid.NewGuid().ToString("N"));
             EnsureDirectory(stage);
@@ -104,7 +107,7 @@ public sealed class OptiPatcherReleaseService : IDisposable
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, error.GetType().Name + ": " + error.Message); }
+        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, error.GetType().Name + ": " + error.Message) { Issue = UpdateResult.ClassifyFailure(error) }; }
         finally
         {
             if (stage is not null) DeleteOwnStage(stage);

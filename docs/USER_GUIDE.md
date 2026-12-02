@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Italiano](i18n/USER_GUIDE.it.md) · [简体中文](i18n/USER_GUIDE.zh-Hans.md) · [हिन्दी](i18n/USER_GUIDE.hi.md) · [Español](i18n/USER_GUIDE.es.md) · [Français](i18n/USER_GUIDE.fr.md) · [العربية](i18n/USER_GUIDE.ar.md) · [বাংলা](i18n/USER_GUIDE.bn.md) · [Português](i18n/USER_GUIDE.pt.md) · [Русский](i18n/USER_GUIDE.ru.md) · [اردو](i18n/USER_GUIDE.ur.md)
 
-For **manager 0.6.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
+For **manager 0.7.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
 
 **Contents:** [Quick start](#start) · [Safety](#safety) · [Download](#install) · [Choose a technology](#choose-provider) · [Screen and buttons](#screen) · [First installation](#first-install) · [Checks](#checks) · [SM86 settings](#sm86) · [ANR settings](#anr) · [OptiScaler settings](#optiscaler) · [In-game settings](#in-game) · [Verification](#verify) · [Updates](#updates) · [Disable and restore](#backup) · [Troubleshooting](#troubleshooting) · [Files and support](#files) · [Glossary](#glossary) · [Sources](#sources)
 
@@ -13,8 +13,8 @@ Inside the app, open **Tutorial** and choose **Start guided tour** for eight pra
 
 1. Close the game. Choose an **offline single-player game**.
 2. Open the manager and let the selected technology's package check finish.
-3. Choose the technology, then select the game from Steam or choose its folder/EXE. Let the manager analyse it.
-4. Read **2 · Review the result**. Open **Diagnostics** for the full list. Resolve every **Blocked** check; read warnings before proceeding.
+3. Choose an offline single-player game from Steam, or select its folder or rendering EXE. Wait for the analysis to finish.
+4. Choose **Recommend for me** for help with upscaling or frame generation. You can also select a technology yourself. Read the cause and next step under each blocked check. Open Diagnostics for details.
 5. In **Mod settings**, keep the first-test defaults: **SM86: DLSS, 2×**; **ANR: Auto, 2×**; **OptiScaler: automatic upscaling, FG input Off and output Off**.
 6. Return to **Game management**. Choose **Install mod**, check the target and settings in the confirmation, then confirm. Wait for completion.
 7. Launch the game and follow the [provider-specific in-game steps](#in-game). Play briefly, checking motion, the HUD and responsiveness.
@@ -58,9 +58,11 @@ Choose under **Upscaling and frame generation**. A technology is also called a *
 
 HAGS and NVIDIA R580 are **not universal requirements** inherited by ANR or OptiScaler. Native DLSS **output** in OptiScaler still requires NVIDIA RTX and the game's DLSS runtime. OptiScaler does not make every backend work on every GPU.
 
-The recipes reviewed by manager 0.6.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
+The recipes reviewed by manager 0.7.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
 
-The manager remembers the selected provider; it does **not** automatically choose the best provider for your GPU. Select a suitable technology before interpreting a GPU failure.
+Choose **Recommend for me** for help with upscaling or frame generation. You can also select a technology yourself. Choose your goal. If several GPUs are listed, select the one the game uses. Read the reason and select the suggested technology to run its checks. The manager still asks you to confirm installation.
+
+If the game already offers native frame generation on your GPU, the manager may suggest using the in-game setting. If a requirement is missing or unclear, read the reason before choosing a technology.
 
 <a id="screen"></a>
 ## 5. Understand the screen and every main button
@@ -118,6 +120,8 @@ For a managed installation, switching provider uses the same backup/history syst
 Typical checks cover: Windows/x64, GPU and driver, HAGS where required, Visual C++/Vulkan components, package identity and supported layout, scan completeness/permissions, correct EXE, native input/runtime, graphics API evidence, anti-cheat indicators, existing or modified loaders, a running game, read-only targets and free disk space. Backups and staging need space beyond the final mod size.
 
 **Unsupported** identifies a detected technical mismatch. **Needs review** means evidence is incomplete, an EXE is ambiguous, or an input may be embedded. **Installation blocked** may mean a conflict or package problem rather than an unsupported game. Static file scans cannot prove the absence of anti-cheat or guarantee a working game.
+
+If a package fails verification, retry the official download. If the manager has not reviewed that package version yet, check for a manager update instead. With the latest manager, wait for a release that supports that package.
 
 <a id="sm86"></a>
 ## 8. SM86: every manager setting
@@ -204,7 +208,7 @@ For an upscaling-only first test, keep **both fields Off**. To enable FG later, 
 | **Intel XeSS Frame Generation** (`xefg`) | Requires the backend's GPU capabilities, including suitable DP4a support and game/display conditions. It is not enabled for every Intel, AMD or NVIDIA device just because its vendor is detected. Multi-frame support has further upstream limits. |
 | **Nukem · FSR 3** (`nukems`) | Uses the reviewed bundled DLSSG-to-FSR3 path. Required when the selected input is Nukem. |
 
-Manager 0.6.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
+Manager 0.7.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
 
 ### Remaining controls and advanced settings
 
@@ -301,7 +305,7 @@ Earlier installation records can lead to earlier backups, so additional restores
 |---|---|
 | **Install is disabled** | Wait for the current operation, select the real EXE and inspect Blocked checks in Diagnostics. A read-only/UI-preview build cannot install. Resolve causes rather than copying files manually. |
 | **GPU unsupported** | Check the selected provider first. The manager remembers/defaults to a provider; it does not automatically pick the best one for your GPU. ANR and OptiScaler have different requirements from SM86. |
-| **Game unsupported / Needs review** | Read the precise reason. Missing native FG matters for SM86/ANR; OptiScaler can instead need evidence of a temporal SR input. Embedded FSR inputs may be inconclusive. Check the game's API and EXE. |
+| **Game not supported by the selected technology / Game needs review** | Read the precise reason. Missing native FG matters for SM86/ANR; OptiScaler can instead need evidence of a temporal SR input. Embedded FSR inputs may be inconclusive. Check the game's API and EXE. |
 | **Latest package, but installation blocked** | Integrity/latest-version status is separate from a reviewed recipe, hardware or game compatibility. A newer unknown recipe requires a manager update/review. |
 | **Steam list empty or game missing** | Refresh Steam libraries; otherwise choose the game's folder or actual rendering EXE manually. |
 | **Multiple EXEs** | Prefer the actual renderer. For Unreal, inspect `Binaries\Win64` and the `Shipping.exe` candidate. Do not choose a launcher or crash reporter just to bypass ambiguity. |
@@ -357,4 +361,4 @@ Reports are saved locally, not sent automatically. There is no account or teleme
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - [Manager overview](../README.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-This guide describes the **controls exposed by manager 0.6.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.
+This guide describes the **controls exposed by manager 0.7.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.

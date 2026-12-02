@@ -13,15 +13,17 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), उसके योगदानकर्ताओं का काम, **MIT लाइसेंस** के अंतर्गत है। उसका मूल लाइसेंस वैकल्पिक प्लगइन के साथ रखा जाता है।
 - **यह मैनेजर:** इंस्टॉलेशन और निदान के लिए स्वतंत्र इंटरफ़ेस है। मूल मॉड का श्रेय उसके लेखकों को ही जाता है; यह मैनेजर उनके कार्य पर अपना अधिकार या किसी आधिकारिक समर्थन का दावा नहीं करता।
 
-## स्थिर मैनेजर 0.6.0
+## स्थिर मैनेजर 0.7.0
 
-[स्थिर v0.6.0 डाउनलोड करें](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [पोर्टेबल ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows इंस्टॉलर](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). मैनेजर अब स्थिर रिलीज़ है। **ANR स्वयं मूल परियोजना का बीटा FG-V.B17 है**; बीटा लेबल उस तकनीक के लिए है, मैनेजर की इस रिलीज़ के लिए नहीं।
+[स्थिर v0.7.0 डाउनलोड करें](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [पोर्टेबल ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows इंस्टॉलर](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). मैनेजर अब स्थिर रिलीज़ है। **ANR स्वयं मूल परियोजना का बीटा FG-V.B17 है**; बीटा लेबल उस तकनीक के लिए है, मैनेजर की इस रिलीज़ के लिए नहीं।
 
 संस्करण **0.5.1** में SM86 और ANR के साथ स्वतंत्र OptiScaler जोड़ा गया है।
 
 संस्करण **0.5.2** में ऐप के अंदर ऑफ़लाइन इंटरैक्टिव **ट्यूटोरियल** जोड़ा गया है, जिसमें खोज, पहली स्थापना के लिए आठ चरणों का टूर, हर सेटिंग के पास **?** और **F1** से संदर्भ के अनुसार मदद मिलती है।
 
 संस्करण **0.6.0** में जाँची गई **FSR / XeSS और चित्र की उन्नत सेटिंग्स**, तथा स्वतंत्र OptiScaler के लिए **वैकल्पिक संगतता प्लगइन OptiPatcher** जोड़ा गया है। सेटिंग्स लागू करने तक मौजूदा विकल्प नहीं बदलते; कोई प्लगइन अपने आप चालू नहीं होता।
+
+**0.7.0** · गेम चुनने के बाद “**मेरे लिए सुझाव दें**” आपके GPU और लक्ष्य के आधार पर तकनीक सुझाता है। इंस्टॉलेशन रोकने वाली जाँचें अब बताती हैं कि आप आगे क्या कर सकते हैं।
 
 ### SM86 और ANR की आवश्यकताएँ
 
@@ -37,9 +39,9 @@
 
 ## स्वतंत्र OptiScaler
 
-**स्थिर मैनेजर 0.6.0 में स्वतंत्र OptiScaler एकीकरण शामिल है।**
+**स्थिर मैनेजर 0.7.0 में स्वतंत्र OptiScaler एकीकरण शामिल है।**
 
-[स्थिर संस्करण डाउनलोड करें v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[स्थिर संस्करण डाउनलोड करें v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 मैनेजर 0.4.3 और नए संस्करण अपडेट अपने आप जाँचते हैं और सूचना दिखाते हैं; मैनेजर अपडेट डाउनलोड और इंस्टॉल करने के लिए आपकी सहमति चाहिए। रिपॉज़िटरी का नाम बदलने के कारण 0.4.2 और पुराने संस्करणों को पहले एक मैन्युअल अपडेट चाहिए हो सकता है। मैनेजर अपडेट गेम के मॉड नहीं बदलता।
 
@@ -86,7 +88,7 @@ OptiScaler लॉग डायग्नोस्टिक लोडिंग द
 
 ## डाउनलोड और उपयोग
 
-[स्थिर v0.6.0 डाउनलोड करें](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [पोर्टेबल ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows इंस्टॉलर](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[स्थिर v0.7.0 डाउनलोड करें](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [पोर्टेबल ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows इंस्टॉलर](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 पोर्टेबल पैकेज से `DLSSGModManager.exe` चलाएँ या केवल वर्तमान उपयोगकर्ता के लिए इंस्टॉल होने वाला `DLSSGModManager-Setup.msi` चलाएँ। प्रकाशित बाइनरी चलाने के लिए अलग से .NET, Python या CUDA Toolkit इंस्टॉल करने की आवश्यकता नहीं है।
 
@@ -177,7 +179,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## अपना फ़ोर्क प्रकाशित करें
 
-एक सार्वजनिक GitHub रिपॉज़िटरी बनाएँ और इस स्रोत ट्री को पुश करें। शामिल Windows वर्कफ़्लो पुल रिक्वेस्ट और मुख्य ब्रांच पर पुश के लिए बिल्ड तथा परीक्षण करता है। `v0.6.0` जैसा टैग उसी रिपॉज़िटरी के Actions टोकन से बाइनरी को GitHub रिलीज़ के रूप में भी प्रकाशित करता है। स्रोत में कोई टोकन संग्रहीत नहीं होता और अंतिम उपयोगकर्ताओं को टोकन नहीं देना पड़ता।
+एक सार्वजनिक GitHub रिपॉज़िटरी बनाएँ और इस स्रोत ट्री को पुश करें। शामिल Windows वर्कफ़्लो पुल रिक्वेस्ट और मुख्य ब्रांच पर पुश के लिए बिल्ड तथा परीक्षण करता है। `v0.7.0` जैसा टैग उसी रिपॉज़िटरी के Actions टोकन से बाइनरी को GitHub रिलीज़ के रूप में भी प्रकाशित करता है। स्रोत में कोई टोकन संग्रहीत नहीं होता और अंतिम उपयोगकर्ताओं को टोकन नहीं देना पड़ता।
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) और [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) देखें। यह स्वतंत्र मैनेजर MIT लाइसेंस के अंतर्गत है; मूल परियोजना की मॉड सामग्री पर उसकी अपनी शर्तें लागू होती हैं।
 

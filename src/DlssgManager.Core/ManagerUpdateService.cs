@@ -9,6 +9,8 @@ using Microsoft.Win32;
 
 namespace DlssgManager.Core;
 
+public sealed record ManagerUpdateCheck(bool IsCurrent, ManagerUpdateInfo? Available = null);
+
 /// <summary>Checks this manager's own releases; downloaded code is never started by this service.</summary>
 public sealed class ManagerUpdateService : IDisposable
 {
@@ -43,7 +45,10 @@ public sealed class ManagerUpdateService : IDisposable
     public void PruneCompletedUpdates(string currentVersion) => ManagerUpdateCleanup.Prune(_cacheRoot, currentVersion);
 
     /// <summary>Returns null on network/metadata failure or when no newer stable version exists.</summary>
-    public async Task<ManagerUpdateInfo?> CheckAsync(string currentVersion, CancellationToken cancellationToken = default)
+    public async Task<ManagerUpdateInfo?> CheckAsync(string currentVersion, CancellationToken cancellationToken = default) =>
+        (await CheckStatusAsync(currentVersion, cancellationToken).ConfigureAwait(false)).Available;
+
+    public async Task<ManagerUpdateCheck> CheckStatusAsync(string currentVersion, CancellationToken cancellationToken = default)
     {
         if (!TryVersion(currentVersion, out _)) throw new ArgumentException("Invalid current manager version.", nameof(currentVersion));
         try
@@ -51,27 +56,32 @@ public sealed class ManagerUpdateService : IDisposable
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(15));
             using var response = await SendAsync(new Uri(LatestReleaseUrl), timeout.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode) return new(false);
             var raw = await ReadBoundedAsync(response.Content, 2 * 1024 * 1024, timeout.Token).ConfigureAwait(false);
-            return ParseRelease(raw, currentVersion);
+            return ParseReleaseStatus(raw, currentVersion);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or JsonException or FormatException
             or InvalidOperationException or OperationCanceledException or KeyNotFoundException or OverflowException)
-        { return null; }
+        { return new(false); }
     }
 
-    public static ManagerUpdateInfo? ParseRelease(ReadOnlyMemory<byte> bytes, string currentVersion)
+    public static ManagerUpdateInfo? ParseRelease(ReadOnlyMemory<byte> bytes, string currentVersion) =>
+        ParseReleaseStatus(bytes, currentVersion).Available;
+
+    private static ManagerUpdateCheck ParseReleaseStatus(ReadOnlyMemory<byte> bytes, string currentVersion)
     {
         if (!TryVersion(currentVersion, out var current)) throw new ArgumentException("Invalid current manager version.");
         using var document = JsonDocument.Parse(bytes);
         var root = document.RootElement;
-        if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean()) return null;
+        if (root.GetProperty("draft").GetBoolean() || root.GetProperty("prerelease").GetBoolean()) return new(false);
         var tag = root.GetProperty("tag_name").GetString() ?? "";
         if (!Regex.IsMatch(tag, @"^v?\d+\.\d+\.\d+$", RegexOptions.CultureInvariant)
-            || !TryVersion(tag, out var next) || next <= current) return null;
-        var releaseUrl = root.GetProperty("html_url").GetString() ?? "";
-        if (!ValidRepositoryUrl(releaseUrl, "/releases/tag/" + tag)) return null;
+            || !TryVersion(tag, out var next)) return new(false);
+        if (!root.TryGetProperty("html_url", out var urlField) || urlField.ValueKind != JsonValueKind.String) return new(false);
+        var releaseUrl = urlField.GetString() ?? "";
+        if (!ValidRepositoryUrl(releaseUrl, "/releases/tag/" + tag)) return new(false);
+        if (next <= current) return new(true);
         var assets = root.GetProperty("assets").EnumerateArray().ToArray();
         ManagerUpdateAsset? Asset(string name)
         {
@@ -87,7 +97,7 @@ public sealed class ManagerUpdateService : IDisposable
         }
         var portable = Asset(PortableAssetName);
         var installer = Asset(InstallerAssetName);
-        return portable is null || installer is null ? null : new(next.ToString(3), tag, releaseUrl, portable, installer);
+        return portable is null || installer is null ? new(false) : new(false, new(next.ToString(3), tag, releaseUrl, portable, installer));
     }
 
     public async Task<ManagerUpdatePlan> PrepareAsync(ManagerUpdateInfo info, string currentExe, string dataDirectory,

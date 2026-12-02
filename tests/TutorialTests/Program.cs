@@ -73,6 +73,8 @@ internal static class Program
                 var document = Element<FlowDocumentScrollViewer>(view, "Reader").Document;
                 var text = new TextRange(document.ContentStart, document.ContentEnd).Text;
                 Require(text.Length > 30, language.Code + "/" + section.Id + " full rendered topic");
+                if (section.Id is "start" or "choose-provider")
+                    Require(text.Contains(Localization.Get("rec_open"), StringComparison.Ordinal), language.Code + " guide names the recommendation button");
                 foreach (Match code in Regex.Matches(section.Markdown, "`([^`]+)`")) Require(text.Contains(code.Groups[1].Value, StringComparison.Ordinal), "retained code/setting token " + code.Groups[1].Value);
                 var rows = section.Markdown.Split('\n').Select(l => l.Trim()).Count(l => l.StartsWith('|') && !l.Trim('|').Split('|').All(c => Regex.IsMatch(c.Trim(), @"^:?-+:?$")));
                 Require(Descendants(document).OfType<TableRow>().Count() == rows, "retained complete option tables");
@@ -156,6 +158,11 @@ internal static class Program
         for (var index = 0; index < 8; index++)
         {
             Require((int)step.GetValue(window)! == index && Element<TabItem>(window, tabs[index]).IsSelected, "guided tour route " + index);
+            if (index < 2)
+            {
+                var expectedTitle = Localization.Get(index == 0 ? "tutorial_tour_game_title" : "tutorial_tour_start_title");
+                Require(Element<TextBlock>(window, "TutorialTourTitle").Text == expectedTitle, "game selection precedes technology in tour");
+            }
             foreach (var field in new[] { "_package", "_scan", "_record", "_operation" }) Require(typeof(MainWindow).GetField(field, PrivateInstance)!.GetValue(window) == null, "tour must not start work " + field);
             Require(!Element<Button>(window, "InstallButton").IsEnabled && !Element<Button>(window, "LaunchButton").IsEnabled, "tour preserves read-only guards");
             Click(Element<Button>(window, "TutorialTourNextButton"));

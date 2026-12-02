@@ -15,15 +15,17 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher)، اس کے معاونین کا کام، **MIT لائسنس** کے تحت ہے۔ اصل لائسنس اختیاری پلگ اِن کے ساتھ رکھا جاتا ہے۔
 - **یہ مینیجر:** تنصیب اور تشخیص کے لیے ایک آزاد انٹرفیس ہے۔ اصل موڈ کا سہرا اس کے مصنفین کو جاتا ہے؛ مینیجر ان کے کام کی ملکیت یا کسی سرکاری توثیق کا دعویٰ نہیں کرتا۔
 
-## مستحکم مینیجر 0.6.0
+## مستحکم مینیجر 0.7.0
 
-[مستحکم v0.6.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi). مینیجر ایک مستحکم ریلیز ہے۔ **ANR خود اب بھی اصل پروجیکٹ کا بیٹا FG-V.B17 ہے**؛ بیٹا کا لیبل اس ٹیکنالوجی کے لیے ہے، مینیجر کی اس ریلیز کے لیے نہیں۔
+[مستحکم v0.7.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). مینیجر ایک مستحکم ریلیز ہے۔ **ANR خود اب بھی اصل پروجیکٹ کا بیٹا FG-V.B17 ہے**؛ بیٹا کا لیبل اس ٹیکنالوجی کے لیے ہے، مینیجر کی اس ریلیز کے لیے نہیں۔
 
 ورژن **0.5.1** میں SM86 اور ANR کے ساتھ آزاد OptiScaler شامل کیا گیا ہے۔
 
 ورژن **0.5.2** میں ایپ کے اندر آف لائن انٹرایکٹو **رہنما** شامل کیا گیا ہے، جس میں تلاش، پہلی تنصیب کے لیے آٹھ مراحل کا دورہ، ہر ترتیب کے پاس **?** اور **F1** سے متعلقہ مدد دستیاب ہے۔
 
 ورژن **0.6.0** میں جائزہ شدہ **FSR / XeSS اور تصویر کی جدید ترتیبات**، اور آزاد OptiScaler کے لیے **اختیاری مطابقت پلگ اِن OptiPatcher** شامل ہے۔ ترتیبات لاگو کرنے تک پرانے انتخاب نہیں بدلتے؛ کوئی پلگ اِن خودکار طور پر فعال نہیں ہوتا۔
+
+**0.7.0** · گیم کے انتخاب کے بعد «**مجھے تجویز دیں**» آپ کے GPU اور مقصد کے مطابق ٹیکنالوجی تجویز کرتا ہے۔ انسٹالیشن روکنے والی جانچ اب آگے بڑھنے کا طریقہ بتاتی ہے۔
 
 ### SM86 اور ANR کی ضروریات
 
@@ -39,9 +41,9 @@
 
 ## آزاد OptiScaler
 
-**مستحکم مینیجر 0.6.0 میں آزاد OptiScaler انضمام شامل ہے۔**
+**مستحکم مینیجر 0.7.0 میں آزاد OptiScaler انضمام شامل ہے۔**
 
-[مستحکم ورژن ڈاؤن لوڈ کریں v0.6.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[مستحکم ورژن ڈاؤن لوڈ کریں v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 مینیجر 0.4.3 اور نئے ورژن اپ ڈیٹ خودکار طور پر جانچتے اور اطلاع دکھاتے ہیں؛ مینیجر اپ ڈیٹ ڈاؤن لوڈ اور نصب کرنے کے لیے آپ کی رضامندی چاہیے۔ ریپوزٹری کا نام بدلنے کی وجہ سے 0.4.2 اور پرانے ورژن کو پہلے ایک دستی اپ ڈیٹ درکار ہو سکتا ہے۔ مینیجر اپ ڈیٹ گیم کے موڈ نہیں بدلتا۔
 
@@ -88,7 +90,7 @@ OptiScaler لاگ تشخیصی لوڈنگ دکھاتا ہے، **بنائے گئ�
 
 ## ڈاؤن لوڈ اور استعمال
 
-[مستحکم v0.6.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.6.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.6.0/DLSSGModManager-Setup.msi).
+[مستحکم v0.7.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
 
 پورٹیبل پیکیج سے `DLSSGModManager.exe` چلائیں یا صرف موجودہ صارف کے لیے نصب ہونے والا `DLSSGModManager-Setup.msi` چلائیں۔ شائع شدہ بائنریز کے لیے الگ سے .NET، Python یا CUDA Toolkit نصب کرنے کی ضرورت نہیں ہے۔
 
@@ -179,7 +181,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## اپنا فورک شائع کریں
 
-ایک عوامی GitHub repository بنائیں اور اس source tree کو push کریں۔ شامل Windows workflow، pull requests اور مرکزی branch پر pushes کے لیے بلڈ اور ٹیسٹ کرتا ہے۔ `v0.6.0` جیسا tag اسی repository کے Actions token سے بائنریز کو GitHub release کے طور پر بھی شائع کرتا ہے۔ source میں کوئی token محفوظ نہیں ہوتا اور آخری صارفین کو token درکار نہیں ہے۔
+ایک عوامی GitHub repository بنائیں اور اس source tree کو push کریں۔ شامل Windows workflow، pull requests اور مرکزی branch پر pushes کے لیے بلڈ اور ٹیسٹ کرتا ہے۔ `v0.7.0` جیسا tag اسی repository کے Actions token سے بائنریز کو GitHub release کے طور پر بھی شائع کرتا ہے۔ source میں کوئی token محفوظ نہیں ہوتا اور آخری صارفین کو token درکار نہیں ہے۔
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md)، [SECURITY.md](../../SECURITY.md) اور [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) دیکھیں۔ یہ آزاد مینیجر MIT لائسنس کے تحت ہے؛ اصل منصوبے کے موڈ مواد پر اس کی اپنی شرائط لاگو ہوتی ہیں۔
 

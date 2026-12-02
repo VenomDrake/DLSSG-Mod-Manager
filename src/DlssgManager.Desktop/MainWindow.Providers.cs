@@ -84,7 +84,7 @@ public partial class MainWindow
         var provider = selected.Value switch { "Anr" => ModProvider.Anr, "OptiScaler" => ModProvider.OptiScaler, _ => ModProvider.Sm86 };
         if (provider == _provider) return;
         _provider = provider;
-        _package = null; _updateState = null; _anrVariant = "full";
+        _package = null; _packageIssue = PackageIssue.None; _updateState = null; _anrVariant = "full";
         ResetGameAnalysis(false);
         RebuildChoices();
         Select(ProxyPicker, provider == ModProvider.Sm86 ? "version.dll" : "dxgi.dll");

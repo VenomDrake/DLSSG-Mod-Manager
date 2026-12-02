@@ -2,7 +2,7 @@
 
 **Idioma:** [English](../USER_GUIDE.md) · [Italiano](USER_GUIDE.it.md) · [简体中文](USER_GUIDE.zh-Hans.md) · [हिन्दी](USER_GUIDE.hi.md) · **Español** · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-Para el **gestor 0.6.0** en **Windows 10/11 x64**. Los nombres que se indican a continuación se basan en la interfaz en inglés y aquí se presentan traducidos; puedes elegir el idioma en la esquina superior derecha de la aplicación. Este es un gestor independiente de los proyectos originales, no una aplicación oficial de NVIDIA, AMD, Intel, ANR u OptiScaler.
+Para el **gestor 0.7.0** en **Windows 10/11 x64**. Los nombres que se indican a continuación se basan en la interfaz en inglés y aquí se presentan traducidos; puedes elegir el idioma en la esquina superior derecha de la aplicación. Este es un gestor independiente de los proyectos originales, no una aplicación oficial de NVIDIA, AMD, Intel, ANR u OptiScaler.
 
 **Contenido:** [Inicio rápido](#start) · [Seguridad](#safety) · [Descarga](#install) · [Elegir una tecnología](#choose-provider) · [Pantalla y botones](#screen) · [Primera instalación](#first-install) · [Comprobaciones](#checks) · [Ajustes de SM86](#sm86) · [Ajustes de ANR](#anr) · [Ajustes de OptiScaler](#optiscaler) · [Ajustes del juego](#in-game) · [Verificación](#verify) · [Actualizaciones](#updates) · [Desactivar y restaurar](#backup) · [Solución de problemas](#troubleshooting) · [Archivos y ayuda](#files) · [Glosario](#glossary) · [Fuentes](#sources)
 
@@ -13,8 +13,8 @@ Dentro de la aplicación, abre **Tutorial** y selecciona **Iniciar recorrido gui
 
 1. Cierra el juego. Elige un **juego de un jugador sin conexión**.
 2. Abre el gestor y deja que termine la comprobación del paquete de la tecnología seleccionada.
-3. Elige la tecnología y después selecciona el juego en Steam o elige su carpeta/EXE. Deja que el gestor lo analice.
-4. Lee **2 · Revisa el resultado**. Abre **Diagnóstico** para ver la lista completa. Resuelve todas las comprobaciones **Bloqueadas**; lee las advertencias antes de continuar.
+3. Elige en Steam un juego para un jugador que puedas usar sin conexión o selecciona su carpeta o EXE de renderizado. Espera a que termine el análisis.
+4. Pulsa **Aconséjame** para elegir una tecnología de reescalado o generación de fotogramas. También puedes seleccionarla a mano. Debajo de cada comprobación bloqueada verás el motivo y el siguiente paso. Abre Diagnóstico para ver los detalles.
 5. En **Ajustes del mod**, conserva los valores de la primera prueba: **SM86: DLSS, 2×**; **ANR: Auto, 2×**; **OptiScaler: reescalado automático, entrada FG desactivada y salida FG desactivada**.
 6. Vuelve a **Gestión de juegos**. Elige **Instalar mod**, comprueba el destino y los ajustes en la confirmación y confirma. Espera a que termine.
 7. Inicia el juego y sigue los [pasos dentro del juego específicos de cada proveedor](#in-game). Juega un momento y comprueba el movimiento, el HUD y la respuesta a los controles.
@@ -58,9 +58,11 @@ Elige en **Reescalado y generación de fotogramas**. En esta guía también se l
 
 HAGS y NVIDIA R580 **no son requisitos universales** que hereden ANR u OptiScaler. La **salida** DLSS nativa de OptiScaler sigue necesitando NVIDIA RTX y el entorno de ejecución DLSS del juego. OptiScaler no permite que todos los motores funcionen en todas las GPU.
 
-Los procedimientos revisados por el gestor 0.6.0 son **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** y **OptiScaler 0.9.5**. Una descarga más reciente del proyecto original puede seguir bloqueada hasta que se revisen sus requisitos modificados.
+Los procedimientos revisados por el gestor 0.7.0 son **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** y **OptiScaler 0.9.5**. Una descarga más reciente del proyecto original puede seguir bloqueada hasta que se revisen sus requisitos modificados.
 
-El gestor recuerda el proveedor seleccionado; **no** elige automáticamente el mejor para tu GPU. Selecciona una tecnología adecuada antes de interpretar un fallo de GPU.
+Pulsa **Aconséjame** para elegir una tecnología de reescalado o generación de fotogramas. También puedes seleccionarla a mano. Elige tu objetivo. Si aparecen varias GPU, selecciona la que usa el juego. Lee el motivo de la recomendación y selecciona la tecnología propuesta para repetir las comprobaciones. El gestor te pedirá confirmación antes de instalar.
+
+Si tu GPU admite la generación de fotogramas nativa del juego, el gestor puede recomendar activarla en el propio juego. Si falta un requisito o hay dudas, lee el motivo antes de elegir una tecnología.
 
 <a id="screen"></a>
 ## 5. Entiende la pantalla y todos los botones principales
@@ -118,6 +120,8 @@ En una instalación gestionada, el cambio de proveedor usa el mismo sistema de c
 Las comprobaciones habituales abarcan Windows/x64, GPU y controlador, HAGS cuando se necesita, componentes Visual C++/Vulkan, identidad y estructura admitida del paquete, análisis completo/permisos, EXE correcto, entrada/entorno de ejecución nativo, indicios de API gráfica, indicadores de anti-cheat, cargadores existentes o modificados, juego en ejecución, destinos de solo lectura y espacio libre en disco. Las copias de seguridad y la preparación necesitan más espacio que el tamaño final del mod.
 
 **No compatible** indica una incompatibilidad técnica detectada. **Requiere revisión** significa que los indicios están incompletos, que hay dudas sobre el EXE o que una entrada puede estar integrada en el juego. **Instalación bloqueada** puede indicar un conflicto o un problema del paquete, en lugar de un juego incompatible. Un análisis estático de archivos no puede demostrar la ausencia de anti-cheat ni garantizar que el juego funcione.
+
+Si el paquete no supera la verificación, repite la descarga oficial. Si el gestor todavía no ha revisado esa versión del paquete, busca una actualización del gestor. Si ya está actualizado, espera a una versión compatible.
 
 <a id="sm86"></a>
 ## 8. SM86: todos los ajustes del gestor
@@ -204,7 +208,7 @@ Para una primera prueba solo de reescalado, mantén **ambos campos desactivados 
 | **Intel XeSS Frame Generation** (`xefg`) | Requiere las funciones de GPU del motor, incluido soporte DP4a adecuado y condiciones apropiadas del juego/pantalla. No se activa para cualquier dispositivo Intel, AMD o NVIDIA solo porque se detecte su fabricante. El soporte de varios fotogramas tiene otros límites del proyecto original. |
 | **Nukem · FSR 3** (`nukems`) | Usa la ruta DLSSG-to-FSR3 incluida y revisada. Es obligatoria cuando la entrada seleccionada es Nukem. |
 
-El gestor 0.6.0 bloquea la FG seleccionada cuando detecta una ruta **DX11**. Para una ruta **Vulkan** detectada, la combinación FG permitida y revisada es **Nukem → Nukem**. Las demás rutas FG ofrecidas requieren DX12; si no se puede determinar la API, sigue siendo necesaria la confirmación dentro del juego. Estos controles no vuelven compatible una integración de juego no admitida.
+El gestor 0.7.0 bloquea la FG seleccionada cuando detecta una ruta **DX11**. Para una ruta **Vulkan** detectada, la combinación FG permitida y revisada es **Nukem → Nukem**. Las demás rutas FG ofrecidas requieren DX12; si no se puede determinar la API, sigue siendo necesaria la confirmación dentro del juego. Estos controles no vuelven compatible una integración de juego no admitida.
 
 ### Otros controles y ajustes avanzados
 
@@ -301,7 +305,7 @@ Los registros de instalaciones anteriores pueden conducir a copias anteriores; p
 |---|---|
 | **Instalar está desactivado** | Espera a que termine la operación actual, selecciona el EXE real y examina las comprobaciones Bloqueadas en Diagnóstico. Una compilación de solo lectura/vista previa de la interfaz no puede instalar. Resuelve las causas en lugar de copiar archivos manualmente. |
 | **GPU no compatible** | Comprueba primero el proveedor seleccionado. El gestor recuerda un proveedor o usa uno predeterminado; no elige automáticamente el mejor para tu GPU. ANR y OptiScaler tienen requisitos diferentes de SM86. |
-| **Juego no compatible / Requiere revisión** | Lee el motivo exacto. La falta de FG nativa es relevante para SM86/ANR; OptiScaler puede necesitar en cambio indicios de una entrada SR temporal. Las entradas FSR integradas pueden dar resultados inconclusos. Comprueba la API y el EXE del juego. |
+| **Juego no compatible con la tecnología seleccionada / El juego requiere revisión** | Lee el motivo exacto. La falta de FG nativa es relevante para SM86/ANR; OptiScaler puede necesitar en cambio indicios de una entrada SR temporal. Las entradas FSR integradas pueden dar resultados inconclusos. Comprueba la API y el EXE del juego. |
 | **Último paquete, pero instalación bloqueada** | La integridad/el estado de última versión es independiente de un procedimiento revisado, del hardware o de la compatibilidad del juego. Un procedimiento nuevo desconocido requiere actualizar/revisar el gestor. |
 | **Lista de Steam vacía o falta el juego** | Actualiza las bibliotecas de Steam; si no aparece, elige manualmente la carpeta del juego o su EXE de renderizado real. |
 | **Varios EXE** | Da prioridad al renderizador real. Para Unreal, examina `Binaries\Win64` y el candidato `Shipping.exe`. No elijas un lanzador ni un programa de informes de fallos solo para evitar la ambigüedad. |
@@ -357,4 +361,4 @@ Los informes se guardan localmente y no se envían automáticamente. No hay cuen
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), de sus colaboradores, tiene **licencia MIT**. Su licencia original se conserva junto al complemento opcional.
 - [Descripción general del gestor](README.es.md) y [avisos de terceros](../../THIRD_PARTY_NOTICES.md).
 
-Esta guía describe los **controles expuestos por el gestor 0.6.0** y sus procedimientos de proveedor revisados. No es una garantía de compatibilidad de todos los juegos, una prueba de rendimiento ni un manual completo de cada opción de las superposiciones de los proyectos originales. Para funciones avanzadas exclusivas de esos proyectos, usa la documentación original de la versión correspondiente.
+Esta guía describe los **controles expuestos por el gestor 0.7.0** y sus procedimientos de proveedor revisados. No es una garantía de compatibilidad de todos los juegos, una prueba de rendimiento ni un manual completo de cada opción de las superposiciones de los proyectos originales. Para funciones avanzadas exclusivas de esos proyectos, usa la documentación original de la versión correspondiente.

@@ -2,7 +2,7 @@
 
 **Lingua:** [English](../USER_GUIDE.md) · **Italiano** · [简体中文](USER_GUIDE.zh-Hans.md) · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-Per il **gestore 0.6.0** su **Windows 10/11 x64**. I nomi riportati qui corrispondono all'interfaccia italiana: puoi scegliere la lingua in alto a destra. Questo gestore affianca i progetti originali ed è indipendente: non è un'applicazione ufficiale di NVIDIA, AMD, Intel, ANR o OptiScaler.
+Per il **gestore 0.7.0** su **Windows 10/11 x64**. I nomi riportati qui corrispondono all'interfaccia italiana: puoi scegliere la lingua in alto a destra. Questo gestore affianca i progetti originali ed è indipendente: non è un'applicazione ufficiale di NVIDIA, AMD, Intel, ANR o OptiScaler.
 
 **Indice:** [Primo avvio](#start) · [Sicurezza](#safety) · [Download](#install) · [Scegliere la tecnologia](#choose-provider) · [Schermata e pulsanti](#screen) · [Prima installazione](#first-install) · [Controlli](#checks) · [Impostazioni SM86](#sm86) · [Impostazioni ANR](#anr) · [Impostazioni OptiScaler](#optiscaler) · [Impostazioni nel gioco](#in-game) · [Verifica](#verify) · [Aggiornamenti](#updates) · [Disattivazione e ripristino](#backup) · [Problemi comuni](#troubleshooting) · [File e assistenza](#files) · [Glossario](#glossary) · [Fonti](#sources)
 
@@ -13,8 +13,8 @@ Nell'app apri **Tutorial** e scegli **Avvia visita guidata** per seguire otto pa
 
 1. Chiudi il gioco. Scegli un **gioco per giocatore singolo offline**.
 2. Apri il gestore e attendi il completamento del controllo del pacchetto della tecnologia selezionata.
-3. Scegli la tecnologia, poi seleziona il gioco da Steam oppure indica la sua cartella o il suo EXE. Attendi l'analisi.
-4. Leggi **2 · Esamina il risultato**. Apri **Diagnostica** per l'elenco completo. Risolvi tutti i controlli **Bloccati** e leggi gli avvisi prima di procedere.
+3. Scegli da Steam un gioco per giocatore singolo da usare offline, oppure seleziona la cartella o l’EXE di rendering. Attendi la fine dell’analisi.
+4. Premi **Consigliami** per scegliere una tecnologia per l’upscaling o la generazione dei fotogrammi. Puoi anche selezionarla manualmente. Sotto ogni controllo bloccato trovi il motivo e cosa puoi fare. Apri Diagnostica per i dettagli.
 5. In **Impostazioni della mod**, mantieni i valori consigliati per la prima prova: **SM86: DLSS, 2×**; **ANR: Auto, 2×**; **OptiScaler: upscaling automatico, ingresso e uscita della generazione dei fotogrammi entrambi Disattivati**.
 6. Torna in **Gestione giochi**. Premi **Installa mod**, controlla destinazione e impostazioni nella conferma, poi conferma. Attendi la fine dell'operazione.
 7. Avvia il gioco e segui le [istruzioni specifiche per la tecnologia](#in-game). Gioca brevemente, osservando movimento, interfaccia e risposta ai comandi.
@@ -58,9 +58,11 @@ Scegli nel menu **Upscaling e generazione dei fotogrammi**. In questa guida la t
 
 HAGS e il driver NVIDIA R580 **non sono requisiti universali** ereditati da ANR o OptiScaler. L'**uscita DLSS** nativa di OptiScaler richiede comunque NVIDIA RTX e il runtime DLSS del gioco. OptiScaler non rende ogni motore utilizzabile con qualsiasi GPU.
 
-Le procedure verificate dal gestore 0.6.0 sono **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Un nuovo pacchetto scaricato dal progetto originale può restare bloccato finché i suoi requisiti modificati non vengono verificati.
+Le procedure verificate dal gestore 0.7.0 sono **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Un nuovo pacchetto scaricato dal progetto originale può restare bloccato finché i suoi requisiti modificati non vengono verificati.
 
-Il gestore ricorda la tecnologia selezionata: **non sceglie automaticamente quella migliore per la tua GPU**. Seleziona una tecnologia adatta prima di interpretare un messaggio di GPU non supportata.
+Premi **Consigliami** per scegliere una tecnologia per l’upscaling o la generazione dei fotogrammi. Puoi anche selezionarla manualmente. Scegli il tuo obiettivo. Se vedi più GPU, indica quella usata dal gioco. Leggi il motivo del consiglio e seleziona la tecnologia proposta per ripetere i controlli. L’installazione richiede la tua conferma.
+
+Se la tua GPU supporta la generazione dei fotogrammi integrata nel gioco, il gestore può consigliarti di attivarla dal gioco stesso. Se manca un requisito o i dati sono incerti, leggi il motivo prima di scegliere una tecnologia.
 
 <a id="screen"></a>
 ## 5. Capire la schermata e tutti i pulsanti principali
@@ -118,6 +120,8 @@ Per un'installazione gestita, il cambio di provider usa lo stesso sistema di bac
 I controlli normalmente riguardano: Windows e x64, GPU e driver, HAGS quando richiesto, componenti Visual C++/Vulkan, identità e struttura supportata del pacchetto, completezza e permessi della scansione, EXE corretto, ingresso o runtime nativo, indizi sull'API grafica, indicatori anti-cheat, loader esistenti o modificati, gioco aperto, destinazioni di sola lettura e spazio libero. Backup e preparazione richiedono più spazio della dimensione finale della mod.
 
 **Non supportato** indica un'incompatibilità tecnica rilevata. **Da verificare** significa che le informazioni sono incomplete, l'EXE è ambiguo o un ingresso potrebbe essere incorporato nel gioco. **Installazione bloccata** può indicare un conflitto o un problema del pacchetto, non necessariamente un gioco non supportato. Una scansione statica dei file non può dimostrare l'assenza di anti-cheat o garantire che il gioco funzioni.
+
+Se il pacchetto non supera la verifica, riprova il download ufficiale. Se invece il gestore non conosce ancora quella versione del pacchetto, cerca un aggiornamento del gestore. Se è già aggiornato, attendi una versione che supporti il pacchetto.
 
 <a id="sm86"></a>
 ## 8. SM86: tutte le impostazioni del gestore
@@ -204,7 +208,7 @@ Per la prima prova con il solo upscaling, lascia **entrambi i campi Disattivati*
 | **Intel XeSS Frame Generation** (`xefg`) | Richiede le capacità GPU previste dal motore, compreso un supporto DP4a adatto, e condizioni compatibili del gioco e della visualizzazione. Non è abilitata su ogni dispositivo Intel, AMD o NVIDIA soltanto perché ne è stata riconosciuta la marca. Il supporto multi-frame ha ulteriori limiti nel progetto originale. |
 | **Nukem · FSR 3** (`nukems`) | Usa il percorso DLSSG-to-FSR3 incluso e verificato. È obbligatoria quando l'ingresso selezionato è Nukem. |
 
-Il gestore 0.6.0 blocca la FG selezionata quando rileva un percorso **DX11**. Per un percorso **Vulkan** rilevato, la coppia FG ammessa dalla procedura verificata è **Nukem → Nukem**. Gli altri percorsi FG proposti richiedono DX12; se l'API è sconosciuta serve comunque una conferma nel gioco. Questi controlli non rendono compatibile un'integrazione del gioco non supportata.
+Il gestore 0.7.0 blocca la FG selezionata quando rileva un percorso **DX11**. Per un percorso **Vulkan** rilevato, la coppia FG ammessa dalla procedura verificata è **Nukem → Nukem**. Gli altri percorsi FG proposti richiedono DX12; se l'API è sconosciuta serve comunque una conferma nel gioco. Questi controlli non rendono compatibile un'integrazione del gioco non supportata.
 
 ### Altri controlli e impostazioni avanzate
 
@@ -301,7 +305,7 @@ I record di installazione precedenti possono rimandare a backup precedenti: ulte
 |---|---|
 | **Installa è disabilitato** | Attendi la fine dell'operazione corrente, scegli l'EXE reale e leggi i controlli Bloccati in Diagnostica. Una versione di sola lettura/anteprima UI non può installare. Risolvi le cause invece di copiare file manualmente. |
 | **GPU non supportata** | Controlla prima la tecnologia selezionata. Il gestore ne ricorda o usa una iniziale: non sceglie automaticamente quella migliore per la GPU. ANR e OptiScaler hanno requisiti diversi da SM86. |
-| **Gioco non supportato / Da verificare** | Leggi il motivo preciso. L'assenza di FG nativa conta per SM86/ANR; OptiScaler può invece richiedere indizi di un ingresso SR temporale. Gli ingressi FSR incorporati possono rendere il controllo inconcludente. Verifica API ed EXE. |
+| **Gioco non supportato dalla tecnologia selezionata / Il gioco richiede una verifica** | Leggi il motivo preciso. L'assenza di FG nativa conta per SM86/ANR; OptiScaler può invece richiedere indizi di un ingresso SR temporale. Gli ingressi FSR incorporati possono rendere il controllo inconcludente. Verifica API ed EXE. |
 | **Ultimo pacchetto, ma installazione bloccata** | Integrità e ultima versione sono separate da procedura verificata, hardware e compatibilità del gioco. Una procedura nuova sconosciuta richiede un aggiornamento o una verifica del gestore. |
 | **Elenco Steam vuoto o gioco assente** | Aggiorna le librerie Steam; altrimenti scegli manualmente cartella del gioco o EXE di rendering reale. |
 | **Più EXE** | Preferisci il renderer effettivo. Per Unreal controlla `Binaries\Win64` e il candidato `Shipping.exe`. Non scegliere un launcher o un programma per i crash soltanto per aggirare l'ambiguità. |
@@ -357,4 +361,4 @@ I report vengono salvati localmente e non inviati automaticamente. Non ci sono a
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), dei suoi autori, usa la **licenza MIT**. La licenza originale viene conservata accanto al plugin facoltativo.
 - [Panoramica del gestore](README.it.md) e [note dei componenti di terze parti](../../THIRD_PARTY_NOTICES.md).
 
-Questa guida descrive i **controlli esposti dal gestore 0.6.0** e le procedure dei provider che ha verificato. Non garantisce la compatibilità di ogni gioco, non è un benchmark e non è un manuale completo di tutte le opzioni degli overlay originali. Per le funzioni avanzate disponibili soltanto nei progetti originali usa la documentazione della versione corrispondente.
+Questa guida descrive i **controlli esposti dal gestore 0.7.0** e le procedure dei provider che ha verificato. Non garantisce la compatibilità di ogni gioco, non è un benchmark e non è un manuale completo di tutte le opzioni degli overlay originali. Per le funzioni avanzate disponibili soltanto nei progetti originali usa la documentazione della versione corrispondente.

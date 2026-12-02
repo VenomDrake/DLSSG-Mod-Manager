@@ -13,7 +13,18 @@ public sealed record ReleasePackage(ReleaseInfo Release, string Directory, IRead
     public string Variant { get; init; } = "full";
 }
 public enum UpdateState { Downloaded, UpToDate, OfflineCache, Failed }
-public sealed record UpdateResult(UpdateState State, ReleasePackage? Package, string Detail = "");
+public enum PackageIssue { None, Unavailable, Verification, LocalAccess }
+public sealed record UpdateResult(UpdateState State, ReleasePackage? Package, string Detail = "")
+{
+    public PackageIssue Issue { get; init; }
+    public static PackageIssue ClassifyFailure(Exception error) => error switch
+    {
+        HttpRequestException or HttpIOException or OperationCanceledException => PackageIssue.Unavailable,
+        InvalidDataException or EndOfStreamException => PackageIssue.Verification,
+        UnauthorizedAccessException or IOException => PackageIssue.LocalAccess,
+        _ => PackageIssue.Verification
+    };
+}
 public sealed record GpuInfo(string Name, string DriverVersion, double? ComputeCapability, bool Eligible);
 public sealed record HardwareInfo(IReadOnlyList<GpuInfo> Gpus, bool WindowsSupported, bool? HagsConfigured,
     bool? HagsActive, IReadOnlyList<CheckResult> Checks);
@@ -27,6 +38,8 @@ public sealed record GameScan(string Root, string? RenderingExe, IReadOnlyList<E
     public string? RenderingDirectory => RenderingExe is null ? null : System.IO.Path.GetDirectoryName(RenderingExe);
     public string GraphicsApi { get; init; } = "Unknown";
     public string? NativeFrameGenerationPath { get; init; }
+    public string? NativeFrameGenerationVersion { get; init; }
+    public string? TemporalUpscalerPath { get; init; }
     public string? DlssUpscalerPath { get; init; }
     public bool CanInstall => RenderingExe is not null && Checks.All(c => c.Level != CheckLevel.Blocked);
 }
