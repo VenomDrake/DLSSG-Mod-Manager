@@ -235,7 +235,7 @@ public sealed partial class InstallService
             }
         }
         ValidateOptiScalerConfiguration(optiText);
-        optiText = SetIniValue(SetIniValue(optiText, "FrameGen", "FGInput", "nvngxfg"), "FrameGen", "FGNvngxReplacement", "Apex Neural Rendering FG");
+        optiText = ConfigureAnrRouting(optiText);
         await File.WriteAllTextAsync(Child(stage, "OptiScaler.ini"), optiText, new UTF8Encoding(false), token);
         await CopyFileAsync(loaderSource, Child(stage, options.Proxy), token);
         files.Add(await InventoryFileAsync(stage, "OptiScaler.ini", token));
@@ -244,6 +244,9 @@ public sealed partial class InstallService
             throw new InvalidDataException("The ANR inventory has duplicate paths.");
         return files;
     }
+
+    private static string ConfigureAnrRouting(string text) =>
+        SetIniValue(SetIniValue(text, "FrameGen", "FGInput", "nvngxfg"), "FrameGen", "FGNvngxReplacement", "Apex Neural Rendering FG");
 
     private static bool HasOptiScalerFiles(string directory)
     {
@@ -277,12 +280,28 @@ public sealed partial class InstallService
         if (allowed.Count > 1) throw new InvalidOperationException("More than one loader exists. Resolve the conflict before installing.");
     }
 
-    private static async Task<InstallOutcome> DisableAnrAddonAsync(string directory, InstallationRecord record, CancellationToken token)
+    private static async Task<InstallOutcome> DisableAnrAddonAsync(string directory, InstallationRecord record, CancellationToken token,
+        Func<IReadOnlyList<MaintenanceFileChange>, bool>? confirmChanges)
     {
+        var roots = new[] { "OptiScaler.ini", RecordName };
+        var approvedFiles = await ReadPreviewFilesAsync(directory, roots, token);
         var text = await ReadOptiScalerIniAsync(directory, token);
-        var snapshot = await CreateSnapshotAsync(directory, ["OptiScaler.ini", RecordName], token);
+        var restored = RestoreOptiScalerSettings(text, record);
+        if (confirmChanges is not null)
+        {
+            var bytes = Encoding.UTF8.GetBytes(restored);
+            var after = new InstalledFile("OptiScaler.ini", bytes.Length, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)));
+            if (!confirmChanges(GameFileChanges(approvedFiles, [after]))) return new(record, "canceled", false);
+        }
+        token.ThrowIfCancellationRequested();
+        EnsureGameClosed(record.RenderingExe, directory);
+        var snapshot = await CreateSnapshotAsync(directory, roots, token);
+        CheckPreviewSnapshot(snapshot, approvedFiles);
         await VerifySnapshotSourceAsync(directory, snapshot, token);
+        token.ThrowIfCancellationRequested();
+        EnsureGameClosed(record.RenderingExe, directory);
         await WriteJournalAsync(directory, snapshot, null, token, record.RenderingExe);
+        var moved = false;
         try
         {
             token.ThrowIfCancellationRequested();
@@ -293,16 +312,22 @@ public sealed partial class InstallService
             try
             {
                 var staged = Child(temporary, "OptiScaler.ini");
-                await File.WriteAllTextAsync(staged, RestoreOptiScalerSettings(text, record), new UTF8Encoding(false), token);
+                await File.WriteAllTextAsync(staged, restored, new UTF8Encoding(false), token);
                 File.Move(staged, target, true);
+                moved = true;
             }
             finally { CleanupStage(directory, Path.GetFileName(temporary)); }
             var inventory = await InventoryFileAsync(directory, "OptiScaler.ini", CancellationToken.None);
-            var updated = record with { State = "Disabled", Files = record.Files.Select(f => SameRelative(f.Path, "OptiScaler.ini") ? inventory : f).ToArray() };
+            var updated = record with { State = "Disabled", HistoryBackupDirectory = snapshot.RelativeDirectory, Operation = "disable", Files = record.Files.Select(f => SameRelative(f.Path, "OptiScaler.ini") ? inventory : f).ToArray() };
             await WriteJsonAtomicAsync(Child(directory, RecordName), updated, CancellationToken.None);
             File.Delete(Child(directory, JournalName));
             return new(updated, "disable_done", true);
         }
-        catch (Exception error) { await RollBackOrThrowAsync(directory, snapshot, error); throw; }
+        catch (Exception error)
+        {
+            if (moved) await RollBackOrThrowAsync(directory, snapshot, error);
+            else File.Delete(Child(directory, JournalName));
+            throw;
+        }
     }
 }

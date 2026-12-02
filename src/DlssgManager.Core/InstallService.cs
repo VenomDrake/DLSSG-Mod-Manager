@@ -31,6 +31,8 @@ public sealed record InstallationRecord
     public string State { get; init; } = "Installed";
     public IReadOnlyList<InstalledFile> Files { get; init; } = [];
     public string BackupDirectory { get; init; } = "";
+    public string? HistoryBackupDirectory { get; init; }
+    public string? Operation { get; init; }
     public DateTimeOffset InstalledAt { get; init; } = DateTimeOffset.UtcNow;
     public ModOptions Options { get; init; } = new();
 }
@@ -53,7 +55,7 @@ public sealed partial class InstallService
 
     public async Task<InstallOutcome> InstallAsync(GameScan scan, ReleasePackage package, ModOptions options,
         IProgress<OperationProgress>? progress = null, CancellationToken cancellationToken = default,
-        OptiPatcherPackage? optiPatcher = null)
+        OptiPatcherPackage? optiPatcher = null, Func<IReadOnlyList<MaintenanceFileChange>, bool>? confirmChanges = null)
     {
         if (!scan.CanInstall || scan.RenderingDirectory is null || scan.RenderingExe is null)
             throw new InvalidOperationException("Preliminary checks must pass before installation.");
@@ -115,8 +117,16 @@ public sealed partial class InstallService
             var packageBytes = stagedFiles.Sum(f => f.Size);
             EnsureDiskSpace(directory, checked(packageBytes + EstimateRootsBytes(directory, roots) * 2 + 16L * 1024 * 1024));
             EnsureGameClosed(exe, directory);
+            List<InstalledFile>? approvedFiles = null;
+            if (confirmChanges is not null)
+            {
+                approvedFiles = await ReadPreviewFilesAsync(directory, roots, cancellationToken);
+                if (!confirmChanges(GameFileChanges(approvedFiles, stagedFiles))) return new(previous, "canceled", false);
+                EnsureGameClosed(exe, directory);
+            }
             progress?.Report(new("install_backup", 40));
             var snapshot = await CreateSnapshotAsync(directory, roots, cancellationToken);
+            CheckPreviewSnapshot(snapshot, approvedFiles);
             var record = new InstallationRecord
             {
                 Version = package.Release.Version, ReleaseId = package.Release.ReleaseId,
@@ -226,7 +236,8 @@ public sealed partial class InstallService
         }
     }
 
-    public async Task<InstallOutcome> DisableAsync(string renderingDirectory, CancellationToken cancellationToken = default)
+    public async Task<InstallOutcome> DisableAsync(string renderingDirectory, CancellationToken cancellationToken = default,
+        Func<IReadOnlyList<MaintenanceFileChange>, bool>? confirmChanges = null)
     {
         var directory = ValidateGameDirectory(renderingDirectory);
         using var operationLock = AcquireLock(directory);
@@ -237,7 +248,7 @@ public sealed partial class InstallService
         EnsureGameClosed(record.RenderingExe, directory);
         await VerifyInstalledFilesAsync(directory, record, cancellationToken);
         if (record.Provider == ModProvider.Anr && record.ExternalOptiScaler)
-            return await DisableAnrAddonAsync(directory, record, cancellationToken);
+            return await DisableAnrAddonAsync(directory, record, cancellationToken, confirmChanges);
         var disabled = record.Proxy + ".disabled";
         if (Exists(Child(directory, disabled))) throw new IOException("A disabled proxy already exists. No file was overwritten.");
         var disableRoots = new List<string> { record.Proxy, disabled, RecordName };
@@ -246,17 +257,31 @@ public sealed partial class InstallService
             disableRoots.Add("OptiScaler.ini");
             disableRoots.AddRange(OptiPatcherInstalledPaths);
         }
+        List<InstalledFile>? approvedFiles = null;
+        if (confirmChanges is not null)
+        {
+            approvedFiles = await ReadPreviewFilesAsync(directory, disableRoots, cancellationToken);
+            var disabledFiles = approvedFiles.Select(file => SameRelative(file.Path, record.Proxy) ? file with { Path = disabled } : file);
+            if (!confirmChanges(GameFileChanges(approvedFiles, disabledFiles))) return new(record, "canceled", false);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureGameClosed(record.RenderingExe, directory);
         var snapshot = await CreateSnapshotAsync(directory, disableRoots, cancellationToken);
+        CheckPreviewSnapshot(snapshot, approvedFiles);
         await VerifySnapshotSourceAsync(directory, snapshot, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureGameClosed(record.RenderingExe, directory);
         await WriteJournalAsync(directory, snapshot, null, cancellationToken, record.RenderingExe);
+        var moved = false;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             EnsureGameClosed(record.RenderingExe, directory);
             File.Move(Child(directory, record.Proxy), Child(directory, disabled));
+            moved = true;
             var updated = record with
             {
-                State = "Disabled",
+                State = "Disabled", HistoryBackupDirectory = snapshot.RelativeDirectory, Operation = "disable",
                 Files = record.Files.Select(f => SameRelative(f.Path, record.Proxy) ? f with { Path = disabled } : f).ToArray()
             };
             await WriteJsonAtomicAsync(Child(directory, RecordName), updated, CancellationToken.None);
@@ -265,7 +290,8 @@ public sealed partial class InstallService
         }
         catch (Exception operationError)
         {
-            await RollBackOrThrowAsync(directory, snapshot, operationError);
+            if (moved) await RollBackOrThrowAsync(directory, snapshot, operationError);
+            else File.Delete(Child(directory, JournalName));
             throw;
         }
     }
@@ -275,6 +301,12 @@ public sealed partial class InstallService
         var directory = Path.GetFullPath(renderingDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var path = Child(directory, RecordName);
         if (!File.Exists(path)) return null;
+        return await ReadValidatedRecordFileAsync(directory, path, cancellationToken);
+    }
+
+    private static async Task<InstallationRecord> ReadValidatedRecordFileAsync(string directory, string path, CancellationToken cancellationToken,
+        bool inspectIndividualFiles = false)
+    {
         EnsureNoReparse(path);
         if (new FileInfo(path).Length > 2 * 1024 * 1024) throw new InvalidDataException("The installation record is too large.");
         await using var stream = File.OpenRead(path);
@@ -289,6 +321,7 @@ public sealed partial class InstallService
             string.IsNullOrWhiteSpace(record.BackupDirectory) || record.SchemaVersion != 1 || !SamePath(record.GameDirectory, directory) ||
             !ProxyNames.Contains(record.Proxy, StringComparer.OrdinalIgnoreCase) ||
             record.State is not ("Installed" or "Disabled") || !IsBackupRelative(record.BackupDirectory) ||
+            (record.HistoryBackupDirectory is not null && !IsBackupRelative(record.HistoryBackupDirectory)) ||
             record.Files.Count is < 3 or > 4096 || string.IsNullOrWhiteSpace(record.Version) || !Enum.IsDefined(record.Provider) ||
             record.Variant is not ("full" or "addon") || record.Options.Provider != record.Provider)
             throw new InvalidDataException("The installation record is not valid for this game.");
@@ -307,7 +340,9 @@ public sealed partial class InstallService
             ValidateInstalledRelative(file.Path, record.Proxy);
             if (!duplicates.Add(Normalize(file.Path)) || file.Size < 0 || !IsSha256(file.Sha256))
                 throw new InvalidDataException("The installed file inventory is invalid.");
-            _ = Child(directory, file.Path);
+            // Integrity inspection reports a linked/inaccessible file against its individual row.
+            if (inspectIndividualFiles) _ = ContainedPath(directory, file.Path);
+            else _ = Child(directory, file.Path);
         }
         var actualProxy = record.State == "Disabled" && !(record.Provider == ModProvider.Anr && record.ExternalOptiScaler) ? record.Proxy + ".disabled" : record.Proxy;
         ValidateExternalOptiScalerRecord(record);
@@ -501,7 +536,10 @@ public sealed partial class InstallService
     private sealed record SnapshotRoot(string Path, bool Existed, bool Directory);
     private sealed record SnapshotFile(string Path, long Size, string Sha256);
     private sealed record Snapshot(string RelativeDirectory, IReadOnlyList<SnapshotRoot> Roots, IReadOnlyList<SnapshotFile> Files,
-        IReadOnlyList<string> Directories);
+        IReadOnlyList<string> Directories)
+    {
+        public DateTimeOffset? CreatedAt { get; init; }
+    }
     private sealed record Journal(int SchemaVersion, string GameDirectory, string SnapshotDirectory, string? StageDirectory,
         string? RenderingExe = null);
 
@@ -552,12 +590,12 @@ public sealed partial class InstallService
                 inventory.Add(new(root, item.Size, item.Sha256));
             }
         }
-        var snapshot = new Snapshot(relative, roots, inventory, directories);
+        var snapshot = new Snapshot(relative, roots, inventory, directories) { CreatedAt = DateTimeOffset.UtcNow };
         await WriteJsonAsync(Child(backup, "snapshot.json"), snapshot, token);
         return snapshot;
     }
 
-    private static async Task<Snapshot> LoadSnapshotAsync(string directory, string relative, CancellationToken token)
+    private static async Task<Snapshot> LoadSnapshotAsync(string directory, string relative, CancellationToken token, bool verifyPayload = true)
     {
         if (!IsBackupRelative(relative)) throw new InvalidDataException("The backup path is invalid.");
         var backup = Child(directory, relative);
@@ -566,28 +604,38 @@ public sealed partial class InstallService
         if (!File.Exists(path) || new FileInfo(path).Length > 8 * 1024 * 1024) throw new InvalidDataException("The backup manifest is missing or too large.");
         await using var stream = File.OpenRead(path);
         var snapshot = await JsonSerializer.DeserializeAsync<Snapshot>(stream, Json, token) ?? throw new InvalidDataException("The backup manifest is empty.");
-        if (snapshot.Roots is null || snapshot.Files is null || !SameRelative(snapshot.RelativeDirectory, relative) ||
+        if (snapshot.Roots is null || snapshot.Files is null || string.IsNullOrWhiteSpace(snapshot.RelativeDirectory) || !SameRelative(snapshot.RelativeDirectory, relative) ||
             snapshot.Roots.Count is < 1 or > 64 || snapshot.Files.Count > 20000 ||
             snapshot.Directories is null || snapshot.Directories.Count > 20000)
             throw new InvalidDataException("The backup manifest is invalid.");
         var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in snapshot.Roots)
         {
+            if (root is null || string.IsNullOrWhiteSpace(root.Path) ||
+                root.Directory && (!root.Existed || !SameRelative(root.Path, "dlssg_sm86") && !SameRelative(root.Path, AnrProviderRoot)))
+                throw new InvalidDataException("A backup root is invalid.");
             ValidatePlannedRoot(root.Path);
             if (!roots.Add(Normalize(root.Path))) throw new InvalidDataException("The backup contains duplicate roots.");
         }
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in snapshot.Files)
         {
+            if (file is null || string.IsNullOrWhiteSpace(file.Path)) throw new InvalidDataException("A backup file entry is invalid.");
             var normalized = Normalize(file.Path);
             if (!files.Add(normalized) || !snapshot.Roots.Any(r => r.Existed &&
-                    (SameRelative(r.Path, normalized) || r.Directory && normalized.StartsWith(Normalize(r.Path) + "/", StringComparison.OrdinalIgnoreCase))))
+                    (!r.Directory && SameRelative(r.Path, normalized) || r.Directory && normalized.StartsWith(Normalize(r.Path) + "/", StringComparison.OrdinalIgnoreCase))))
                 throw new InvalidDataException("The backup file inventory is invalid.");
-            await VerifyFileAsync(Child(backup, "original/" + normalized), file.Size, file.Sha256, token);
+            if (file.Size < 0 || !IsSha256(file.Sha256)) throw new InvalidDataException("The backup file identity is invalid.");
+            var payload = Child(backup, "original/" + normalized);
+            if (verifyPayload || SameRelative(normalized, RecordName)) await VerifyFileAsync(payload, file.Size, file.Sha256, token);
         }
+        if (snapshot.Roots.Any(root => root.Existed && !root.Directory && !files.Contains(Normalize(root.Path))))
+            throw new InvalidDataException("The backup manifest is missing a root file.");
+        var directoryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var subdirectory in snapshot.Directories)
         {
-            if (!snapshot.Roots.Any(r => r.Existed && r.Directory && Normalize(subdirectory).StartsWith(Normalize(r.Path) + "/", StringComparison.OrdinalIgnoreCase)))
+            if (string.IsNullOrWhiteSpace(subdirectory) || !directoryNames.Add(Normalize(subdirectory)) || files.Contains(Normalize(subdirectory)) ||
+                !snapshot.Roots.Any(r => r.Existed && r.Directory && Normalize(subdirectory).StartsWith(Normalize(r.Path) + "/", StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("The backup directory inventory is invalid.");
             if (!Directory.Exists(Child(backup, "original/" + subdirectory)))
                 throw new InvalidDataException("A backup directory is missing.");
@@ -626,21 +674,37 @@ public sealed partial class InstallService
     }
 
     private static async Task ApplySnapshotAsync(string directory, Snapshot snapshot, string archiveRelative, CancellationToken token,
-        IEnumerable<string>? additionalDisplacedRoots = null)
+        IEnumerable<string>? additionalDisplacedRoots = null, bool undoFailedDisplacement = false)
     {
         await ValidateSnapshotOptiPatcherAsync(directory, snapshot, token);
         // Archive the displaced installation rather than deleting it, including new logs and extra user files.
         var archive = Child(directory, archiveRelative + "/displaced-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(archive);
-        foreach (var relative in snapshot.Roots.Select(r => r.Path).Union(additionalDisplacedRoots ?? [], StringComparer.OrdinalIgnoreCase))
+        var displaced = undoFailedDisplacement ? new Stack<(string Source, string Destination)>() : null;
+        try
         {
-            ValidatePlannedRoot(relative);
-            var current = Child(directory, relative);
-            if (!Exists(current)) continue;
-            EnsureNoReparseTree(current);
-            var target = Child(archive, relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            if (Directory.Exists(current)) Directory.Move(current, target); else File.Move(current, target);
+            foreach (var relative in snapshot.Roots.Select(r => r.Path).Union(additionalDisplacedRoots ?? [], StringComparer.OrdinalIgnoreCase))
+            {
+                ValidatePlannedRoot(relative);
+                var current = Child(directory, relative);
+                if (!Exists(current)) continue;
+                EnsureNoReparseTree(current);
+                var target = Child(archive, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                if (Directory.Exists(current)) Directory.Move(current, target); else File.Move(current, target);
+                displaced?.Push((target, current));
+            }
+        }
+        catch when (displaced is not null)
+        {
+            // A locked root was never moved. Put earlier roots back directly, without touching the locked file.
+            foreach (var item in displaced)
+            {
+                if (Directory.Exists(item.Source)) Directory.Move(item.Source, item.Destination);
+                else File.Move(item.Source, item.Destination);
+            }
+            File.Delete(Child(directory, JournalName));
+            throw;
         }
         var backup = Child(directory, snapshot.RelativeDirectory);
         foreach (var root in snapshot.Roots.Where(r => r.Existed && r.Directory)) Directory.CreateDirectory(Child(directory, root.Path));
@@ -849,6 +913,13 @@ public sealed partial class InstallService
 
     private static string Child(string directory, string relative)
     {
+        var full = ContainedPath(directory, relative);
+        EnsureNoReparse(full);
+        return full;
+    }
+
+    private static string ContainedPath(string directory, string relative)
+    {
         if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative) || relative.Contains(':') || relative.Contains('\0'))
             throw new InvalidDataException("An invalid relative path was supplied.");
         var pieces = Normalize(relative).Split('/');
@@ -856,7 +927,6 @@ public sealed partial class InstallService
             throw new InvalidDataException("A relative path contains an unsafe component.");
         var full = Path.GetFullPath(Path.Combine(directory, Path.Combine(pieces)));
         if (!IsWithin(full, directory)) throw new InvalidDataException("A path escapes its allowed directory.");
-        EnsureNoReparse(full);
         return full;
     }
 

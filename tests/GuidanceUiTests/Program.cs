@@ -13,7 +13,7 @@ using DlssgManager.Desktop;
 using DlssgManager.Testing;
 using Localization = DlssgManager.Desktop.Localization;
 
-internal static class Program
+internal static partial class Program
 {
     private sealed class OfflineApp : App
     {
@@ -91,7 +91,7 @@ internal static class Program
             && use.Visibility == Visibility.Visible, "upscaling offers an explicit provider selection");
         Check(Get(window, "_provider") is ModProvider.Sm86 && !handler.Called, "opening advice and selecting an objective do not switch or fetch");
         Click(open);
-        var shot = args.FirstOrDefault();
+        var shot = args.FirstOrDefault(arg => !arg.StartsWith("--maintenance-image="));
         if (shot != null)
         {
             Find<ComboBox>(window, "LanguagePicker").SelectedItem = Localization.Languages.Single(l => l.Code == "en");
@@ -145,6 +145,7 @@ internal static class Program
         Find<TextBox>(window, "FolderPath").Clear();
         Check(cards.Items.Count == 0 && view.Visibility == Visibility.Collapsed, "changing the game clears prior decisions and blockers");
         Check(App.DataDirectory == data && App.Arguments.SequenceEqual(new[] { "--provider", "sm86" }), "startup stays isolated");
+        CheckMaintenance(data, window, args.FirstOrDefault(arg => arg.StartsWith("--maintenance-image="))?.Split('=', 2)[1]);
         Invoke(window, "Window_Closing", window, new System.ComponentModel.CancelEventArgs());
         Console.WriteLine($"PASS guidance UI ({checks} checks)");
     }

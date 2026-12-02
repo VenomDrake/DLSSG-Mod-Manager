@@ -13,9 +13,9 @@ Une application de bureau Windows qui accompagne [DLSSG for SM86](https://github
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), par ses contributeurs, est sous **licence MIT**. Sa licence d’origine est conservée à côté du module facultatif.
 - **Ce gestionnaire :** une interface indépendante d'installation et de diagnostic. Le mérite du mod d'origine revient à ses auteurs ; le gestionnaire ne s'attribue pas leur travail et ne prétend pas bénéficier de leur approbation officielle.
 
-## Gestionnaire stable 0.7.0
+## Gestionnaire stable 0.8.0
 
-[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
+[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
 
 La version **0.5.1** ajoute OptiScaler autonome aux côtés de SM86 et ANR.
 
@@ -24,6 +24,8 @@ La version **0.5.2** ajoute un **Tutoriel** interactif intégré et disponible h
 La version **0.6.0** ajoute des **réglages avancés FSR / XeSS et d’image** vérifiés, ainsi qu’**OptiPatcher comme module de compatibilité facultatif** pour OptiScaler autonome. Les choix existants restent inchangés jusqu’à leur application ; aucun module n’est activé automatiquement.
 
 **0.7.0** · Après le choix du jeu, **Me conseiller** propose une technologie adaptée à votre GPU et à votre objectif. Les vérifications qui bloquent l’installation indiquent la marche à suivre.
+
+**0.8.0** · Vérifiez les fichiers du mod, réparez ceux qui manquent ou revenez à une sauvegarde antérieure. Un aperçu détaille les fichiers concernés avant de confirmer la réparation ou la restauration.
 
 ### Conditions requises pour SM86 et ANR
 
@@ -39,9 +41,9 @@ Activez **NVIDIA DLSS Frame Generation** dans le jeu. Le sélecteur **2×** gris
 
 ## OptiScaler autonome
 
-**Le gestionnaire stable 0.7.0 inclut l’intégration autonome d’OptiScaler.**
+**Le gestionnaire stable 0.8.0 inclut l’intégration autonome d’OptiScaler.**
 
-[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 Le gestionnaire 0.4.3 et les versions suivantes recherchent automatiquement les mises à jour et affichent un avis ; le téléchargement et l’installation nécessitent votre accord. Les versions 0.4.2 et antérieures peuvent nécessiter une première mise à jour manuelle à cause du changement de nom du dépôt. Mettre à jour le gestionnaire ne modifie pas les mods des jeux.
 
@@ -63,6 +65,10 @@ Les réglages avancés FSR/XeSS couvrent passage à FSR4, modèle et préréglag
 **OptiPatcher est un module facultatif, pas un autre fournisseur.** Il concerne OptiScaler autonome et un nom exact d’EXE de rendu vérifié. Ce nom correspondant **ne prouve pas** que les motifs des correctifs conviennent à la version actuelle du jeu : l’avertissement reste présent et un essai hors ligne est nécessaire. Le paquet vérifié **v0.42** et la **version rolling du 2026-11-29**, vérifiée séparément, ont des identités et listes de jeux différentes. Le gestionnaire vérifie le paquet officiel et son SHA-256 prévu ; un téléchargement ultérieur non vérifié reste bloqué. Gardez l’usurpation de GPU sur **Auto ou Désactivée**. Les jeux exclusivement en ligne ou protégés par un anti-cheat restent inadaptés.
 
 ![OptiPatcher · module de compatibilité facultatif](../settings-optipatcher.png)
+
+
+
+![Vérifier l’installation](../maintenance.png)
 
 ![Aperçu de l'application](../screenshot.png)
 
@@ -94,7 +100,7 @@ Les réglages avancés FSR/XeSS couvrent passage à FSR4, modèle et préréglag
 
 ## Téléchargement et utilisation
 
-[Télécharger la version stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 Utilisez `DLSSGModManager.exe` depuis le paquet portable ou exécutez `DLSSGModManager-Setup.msi`, qui installe l'application pour l'utilisateur actuel. Les binaires publiés ne nécessitent pas d'installation séparée de .NET, Python ou CUDA Toolkit.
 
@@ -152,7 +158,7 @@ L'anglais est la langue source ; l'italien, le chinois simplifié, l'hindi, l'es
 - Sauvegardes : `.dlssg-manager-backups` à côté du même EXE. Conservez ce dossier pour préserver l'historique de restauration.
 - Le fichier `.dlssg-manager.transaction.json` signale une opération interrompue ; la prochaine installation, restauration ou désactivation la récupère avant de continuer et exige que le jeu soit fermé.
 
-Utilisez **Rétablir l’état précédent** plusieurs fois pour revenir sur les mises à jour gérées. Restaurer la première installation gérée rétablit l'état d'origine, y compris une installation manuelle précédemment prise en charge. La désactivation déplace simplement le chargeur géré hors de son nom de DLL actif. Le gestionnaire ne supprime pas les fichiers utilisateur inconnus et n'annule pas silencieusement les modifications externes des fichiers gérés.
+[Installation et sauvegardes](USER_GUIDE.fr.md#backup) · Ouvrez **Historique des sauvegardes** et choisissez un point disponible à partir de sa date, de l’opération et de la version. Dans **Aperçu des modifications**, examinez chaque ajout, remplacement ou suppression. Confirmez si la liste correspond à ce que vous souhaitez annuler. Revenir au point qui précède la première installation gérée peut retirer le mod.
 
 Désinstaller le gestionnaire depuis Windows supprime l'application, pas les mods installés dans les jeux. Restaurez les jeux concernés avant de le désinstaller si vous souhaitez également retirer ces mods. Les sauvegardes des jeux et le cache téléchargé sont conservés.
 
@@ -179,6 +185,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publier votre fork
 
-Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.7.0` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
+Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.8.0` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
 
 Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) et [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Ce gestionnaire indépendant est distribué sous licence MIT ; le matériel du mod d'origine conserve ses propres conditions.

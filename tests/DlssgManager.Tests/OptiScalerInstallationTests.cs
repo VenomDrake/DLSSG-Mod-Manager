@@ -22,6 +22,8 @@ public static class OptiScalerInstallationTests
 
     public static async Task RunAsync()
     {
+        var damaged = await CreateAsync();
+        await InstallationTests.CheckProviderRepairAsync(damaged.Scan(), damaged.Opti, Opti, ["OptiScaler.ini", "OptiScaler/libxess.dll"]);
         var service = new InstallService();
         InstallService.ValidateOptions(Opti);
         foreach (var invalid in new[]
@@ -100,7 +102,9 @@ public static class OptiScalerInstallationTests
             await service.DisableAsync(crossing.Game);
             await service.InstallAsync(crossing.Scan(target), targetPackage, targetOptions);
             Assert(!File.Exists(Path.Combine(crossing.Game, "dxgi.dll.disabled")), "switch removes old disabled standalone loader: " + target);
-            await service.RestoreAsync(crossing.Game);
+            var backup = (await service.ListBackupHistoryAsync(crossing.Game)).First();
+            Assert(backup.Operation == "switch" && backup.State == "Disabled", "history identifies switched disabled provider: " + target);
+            await service.RestoreBackupAsync(crossing.Game, await service.PreviewRestoreAsync(crossing.Game, backup.Id));
             Assert((await service.ReadRecordAsync(crossing.Game)) is { Provider: ModProvider.OptiScaler, State: "Disabled" }, "restore returns disabled standalone state: " + target);
         }
 

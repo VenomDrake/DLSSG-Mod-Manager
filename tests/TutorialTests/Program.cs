@@ -75,6 +75,11 @@ internal static class Program
                 Require(text.Length > 30, language.Code + "/" + section.Id + " full rendered topic");
                 if (section.Id is "start" or "choose-provider")
                     Require(text.Contains(Localization.Get("rec_open"), StringComparison.Ordinal), language.Code + " guide names the recommendation button");
+                if (section.Id == "backup")
+                {
+                    foreach (var key in new[] { "maint_verify", "maint_repair", "maint_history", "maint_preview", "maint_confirm" })
+                        Require(text.Contains(Localization.Get(key), StringComparison.Ordinal), language.Code + " backup guide names " + key);
+                }
                 foreach (Match code in Regex.Matches(section.Markdown, "`([^`]+)`")) Require(text.Contains(code.Groups[1].Value, StringComparison.Ordinal), "retained code/setting token " + code.Groups[1].Value);
                 var rows = section.Markdown.Split('\n').Select(l => l.Trim()).Count(l => l.StartsWith('|') && !l.Trim('|').Split('|').All(c => Regex.IsMatch(c.Trim(), @"^:?-+:?$")));
                 Require(Descendants(document).OfType<TableRow>().Count() == rows, "retained complete option tables");
@@ -110,7 +115,7 @@ internal static class Program
             view.NavigateTo("sources");
             Require(!Element<Button>(view, "NextButton").IsEnabled, "last-topic boundary");
         }
-        Require(images == 55, "all five offline screenshots in every language");
+        Require(images == 66, "all six offline screenshots in every language");
         Require(TutorialContent.Load("unsupported")[0].Title == TutorialContent.Load("en")[0].Title, "unknown language fallback");
         var resolver = typeof(TutorialView).GetMethod("ResolveExternalLink", BindingFlags.Static | BindingFlags.NonPublic)!;
         foreach (var unsafeLink in new[] { "file:///C:/Windows/System32/cmd.exe", "javascript:alert(1)", "http://example.com", "../unsafe.exe", "ms-settings:display", "https://example.com/\ninvalid" })

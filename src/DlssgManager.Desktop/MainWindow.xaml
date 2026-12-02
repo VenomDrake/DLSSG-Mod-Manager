@@ -119,6 +119,10 @@
            </Border>
           </DataTemplate></ItemsControl.ItemTemplate>
          </ItemsControl>
+         <StackPanel x:Name="MaintenancePanel" Visibility="Collapsed" Margin="0,12,0,0">
+          <TextBlock x:Name="IntegritySummary" FontWeight="SemiBold"/>
+          <WrapPanel Margin="0,6,0,0"><Button x:Name="VerifyButton" Content="{DynamicResource maint_verify}" Click="VerifyInstallation_Click" Margin="0,0,8,2"/><Button x:Name="HistoryButton" Content="{DynamicResource maint_history}" Click="Restore_Click"/></WrapPanel>
+         </StackPanel>
          <WrapPanel Margin="0,14,0,0"><Button Content="{DynamicResource ui_view_checks}" Click="ViewChecks_Click" Style="{StaticResource QuietButton}" FontSize="13" Margin="0,0,8,0"/><Button Content="{DynamicResource ui_view_options}" Click="ViewOptions_Click" Style="{StaticResource QuietButton}" FontSize="13"/></WrapPanel>
         </StackPanel>
        </Border>
@@ -237,7 +241,7 @@
         <TextBlock x:Name="VerificationDetails" FontSize="13" Margin="0,13,0,0"/>
         <TextBlock x:Name="VerificationErrors" Foreground="#FFC479" FontSize="13" Margin="0,10,0,0"/>
         <Button x:Name="ReadLogButton" Content="{DynamicResource read_log}" Click="ReadLog_Click" IsEnabled="False" HorizontalAlignment="Left" Margin="0,16,0,0"/>
-        <WrapPanel Margin="0,10,0,0"><Button x:Name="DisableButton" Content="{DynamicResource disable}" Click="Disable_Click" IsEnabled="False" Margin="0,0,8,8"/><Button x:Name="RestoreButton" Content="{DynamicResource restore}" Click="Restore_Click" IsEnabled="False" Margin="0,0,0,8"/></WrapPanel>
+        <WrapPanel Margin="0,10,0,0"><Button x:Name="VerifyDiagnosticsButton" Content="{DynamicResource maint_verify}" Click="VerifyInstallation_Click" IsEnabled="False" Margin="0,0,8,8"/><Button x:Name="DisableButton" Content="{DynamicResource disable}" Click="Disable_Click" IsEnabled="False" Margin="0,0,8,8"/><Button x:Name="RestoreButton" Content="{DynamicResource maint_history}" Click="Restore_Click" IsEnabled="False" Margin="0,0,0,8"/></WrapPanel>
        </StackPanel></Border>
 
        <Border Background="#302719" BorderBrush="#725537" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,16,0,0"><StackPanel><TextBlock Text="{DynamicResource online_warning_title}" Foreground="#FFD49B" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{DynamicResource online_warning_text}" Foreground="#E5CCAD" FontSize="13" Margin="0,7,0,0"/></StackPanel></Border>

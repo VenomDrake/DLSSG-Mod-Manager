@@ -1,0 +1,20 @@
+<UserControl x:Class="DlssgManager.Desktop.MaintenanceFileList"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,4">
+  <DockPanel>
+   <Grid DockPanel.Dock="Top" Margin="4,7">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <TextBlock Text="{DynamicResource maint_path}" Style="{StaticResource Eyebrow}"/>
+    <TextBlock x:Name="StatusHeading" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource Eyebrow}"/>
+   </Grid>
+   <ListBox x:Name="FileRows" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="RowBorder" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="4,8"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="RowBorder" Property="Background" Value="{StaticResource Input}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+    <ListBox.ItemTemplate><DataTemplate><Grid ToolTip="{Binding Detail}">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{Binding Path}" FlowDirection="LeftToRight" FontFamily="Consolas" Margin="0,0,12,0"/>
+     <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="{Binding Color}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+    </Grid></DataTemplate></ListBox.ItemTemplate>
+   </ListBox>
+  </DockPanel>
+ </Border>
+</UserControl>

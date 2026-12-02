@@ -1,0 +1,25 @@
+<Window x:Class="DlssgManager.Desktop.MaintenanceWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DlssgManager.Desktop"
+ Width="790" Height="570" MinWidth="490" MinHeight="385" Style="{StaticResource {x:Type Window}}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Title="{DynamicResource maint_title}" Loaded="Window_Loaded" Closing="Window_Closing">
+ <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,14"><TextBlock x:Name="Game" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="Destination" Foreground="{StaticResource Muted}" Margin="0,4,0,0" FlowDirection="LeftToRight"/></StackPanel>
+  <TabControl Grid.Row="1" x:Name="Pages" SelectionChanged="Page_Changed">
+   <TabItem x:Name="IntegrityTab" Header="{DynamicResource maint_verify}">
+    <Grid Margin="0,12,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <TextBlock Text="{DynamicResource maint_check_hint}" Foreground="{StaticResource Muted}"/>
+     <TextBlock x:Name="Summary" Grid.Row="1" Margin="0,5,0,10" FontWeight="SemiBold"/>
+     <local:MaintenanceFileList x:Name="IntegrityFiles" Grid.Row="2"/>
+     <WrapPanel Grid.Row="3" Margin="0,12,0,0"><Button x:Name="RefreshAction" Content="{DynamicResource maint_verify}" Click="Verify_Click" Margin="0,0,8,2"/><Button x:Name="RepairAction" Content="{DynamicResource maint_repair}" Style="{StaticResource Primary}" IsEnabled="False" Click="Repair_Click"/></WrapPanel>
+    </Grid>
+   </TabItem>
+   <TabItem x:Name="HistoryTab" Header="{DynamicResource maint_history}">
+    <Grid Margin="0,12,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <TextBlock Text="{DynamicResource maint_points}" Style="{StaticResource Caption}"/>
+     <ComboBox Grid.Row="1" x:Name="HistoryPicker" DisplayMemberPath="Label" SelectionChanged="Point_Changed"/>
+     <StackPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="HistoryHint" Foreground="{StaticResource Muted}"/></StackPanel>
+     <WrapPanel Grid.Row="3" Margin="0,12,0,0"><Button Content="{DynamicResource maint_refresh}" Click="HistoryRefresh_Click" Margin="0,0,8,2"/><Button x:Name="PreviewRestore" Content="{DynamicResource maint_preview}" Click="RestorePreview_Click" IsEnabled="False" Style="{StaticResource Primary}"/></WrapPanel>
+    </Grid>
+   </TabItem>
+  </TabControl>
+  <TextBlock Grid.Row="2" x:Name="Feedback" Margin="0,12,0,0" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+ </Grid>
+</Window>

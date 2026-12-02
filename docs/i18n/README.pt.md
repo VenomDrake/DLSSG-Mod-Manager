@@ -13,9 +13,9 @@ Um aplicativo de desktop para Windows que acompanha o [DLSSG for SM86](https://g
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), de seus colaboradores, usa **licença MIT**. Sua licença original é preservada junto ao plugin opcional.
 - **Este gerenciador:** uma interface independente de instalação e diagnóstico. O crédito pelo mod original continua com seus autores; o gerenciador não se apropria do trabalho deles nem afirma ter aprovação oficial.
 
-## Gerenciador estável 0.7.0
+## Gerenciador estável 0.8.0
 
-[Baixe a versão estável v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). O gerenciador é uma versão estável. **O ANR continua sendo a beta FG-V.B17 do projeto original**; o rótulo Beta refere-se à tecnologia, não a esta versão do gerenciador.
+[Baixe a versão estável v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). O gerenciador é uma versão estável. **O ANR continua sendo a beta FG-V.B17 do projeto original**; o rótulo Beta refere-se à tecnologia, não a esta versão do gerenciador.
 
 A versão **0.5.1** adiciona OptiScaler independente ao lado de SM86 e ANR.
 
@@ -24,6 +24,8 @@ A versão **0.5.2** adiciona um **Tutorial** interativo integrado e disponível 
 A versão **0.6.0** adiciona **configurações avançadas FSR / XeSS e de imagem** revisadas, além do **OptiPatcher como plugin de compatibilidade opcional** para OptiScaler independente. As escolhas existentes não mudam até você aplicar as configurações; nenhum plugin é ativado automaticamente.
 
 **0.7.0** · Após a escolha do jogo, **Recomendar para mim** sugere uma tecnologia para sua GPU e seu objetivo. As verificações que bloqueiam a instalação explicam como prosseguir.
+
+**0.8.0** · Verifique os arquivos do mod, repare os que faltam ou volte a um backup anterior. Antes de confirmar o reparo ou a restauração, você pode ver o que acontecerá com cada arquivo.
 
 ### Requisitos de SM86 e ANR
 
@@ -39,9 +41,9 @@ Ative **NVIDIA DLSS Frame Generation** no jogo. O seletor **2×** cinza ou bloqu
 
 ## OptiScaler independente
 
-**O gerenciador estável 0.7.0 inclui a integração independente do OptiScaler.**
+**O gerenciador estável 0.8.0 inclui a integração independente do OptiScaler.**
 
-[Baixar versão estável v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Baixar versão estável v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 O gerenciador 0.4.3 e posteriores verificam atualizações automaticamente e exibem um aviso; baixar e instalar a atualização do gerenciador exige seu consentimento. A versão 0.4.2 e anteriores podem precisar de uma atualização manual inicial devido à mudança de nome do repositório. Atualizar o gerenciador não altera os mods dos jogos.
 
@@ -63,6 +65,10 @@ Os controles avançados FSR/XeSS abrangem atualização, modelo e predefinição
 **OptiPatcher é um plugin opcional, não outro provedor.** Destina-se ao OptiScaler independente e a um nome exato de EXE de renderização revisado. O nome correspondente **não prova** que os padrões dos patches sirvam para a versão atual do jogo: o aviso permanece e é preciso testar offline. O pacote revisado **v0.42** e a **compilação rolling de 2026-11-29**, revisada separadamente, têm identidades e listas de jogos diferentes. O gerenciador verifica o pacote oficial e seu SHA-256 fixado; um download posterior sem revisão permanece bloqueado. Mantenha spoofing de GPU em **Auto ou Desativado**. Jogos exclusivamente online ou protegidos por anti-cheat continuam inadequados.
 
 ![OptiPatcher · plugin de compatibilidade opcional](../settings-optipatcher.png)
+
+
+
+![Verificar instalação](../maintenance.png)
 
 ![Prévia do aplicativo](../screenshot.png)
 
@@ -94,7 +100,7 @@ Os controles avançados FSR/XeSS abrangem atualização, modelo e predefinição
 
 ## Download e uso
 
-[Baixe a versão estável v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Baixe a versão estável v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 Use `DLSSGModManager.exe` do pacote portátil ou execute `DLSSGModManager-Setup.msi`, que instala o programa para o usuário atual. Os binários publicados não exigem uma instalação separada de .NET, Python ou CUDA Toolkit.
 
@@ -152,7 +158,7 @@ O inglês é o idioma de origem; também estão disponíveis italiano, chinês s
 - Backups: `.dlssg-manager-backups` ao lado desse EXE. Mantenha essa pasta para preservar o histórico de restauração.
 - O arquivo `.dlssg-manager.transaction.json` indica uma operação interrompida; a próxima instalação, restauração ou desativação a recupera antes de continuar e exige que o jogo esteja fechado.
 
-Use **Restaurar estado anterior** repetidamente para voltar pelas atualizações gerenciadas. Restaurar a primeira instalação gerenciada retorna ao estado original, incluindo uma instalação manual incorporada ao gerenciador. Desativar apenas move o carregador gerenciado para fora de seu nome de DLL ativo. O gerenciador não remove arquivos desconhecidos do usuário nem desfaz silenciosamente alterações externas nos arquivos gerenciados.
+[Instalação e backups](USER_GUIDE.pt.md#backup) · Abra **Histórico de backups** e escolha um ponto disponível pela data, operação e versão. Abra **Prévia das alterações** e confira cada adição, substituição ou remoção. Confirme se a lista corresponde ao que deseja desfazer. Voltar ao ponto anterior à primeira instalação gerenciada pode remover o mod.
 
 Desinstalar o gerenciador pelo Windows remove o aplicativo, não os mods instalados nos jogos. Restaure os jogos afetados antes de desinstalá-lo se também quiser remover esses mods. Os backups dos jogos e o cache baixado são mantidos.
 
@@ -179,6 +185,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publicar seu fork
 
-Crie um repositório público no GitHub e envie esta árvore de código-fonte. O workflow do Windows incluído compila e testa pull requests e envios à branch principal. Uma tag como `v0.7.0` também publica os binários como uma versão do GitHub usando o token do Actions do repositório. Nenhum token é salvo no código-fonte ou exigido dos usuários finais.
+Crie um repositório público no GitHub e envie esta árvore de código-fonte. O workflow do Windows incluído compila e testa pull requests e envios à branch principal. Uma tag como `v0.8.0` também publica os binários como uma versão do GitHub usando o token do Actions do repositório. Nenhum token é salvo no código-fonte ou exigido dos usuários finais.
 
 Consulte [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) e [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Este gerenciador independente é distribuído sob licença MIT; o material do mod original mantém seus próprios termos.

@@ -19,7 +19,7 @@ public partial class TutorialView : UserControl
     private string? _contextText;
     private FrameworkContentElement? _contextTarget;
     private bool _contextRowMatched;
-    private static readonly HashSet<string> Images = ["screenshot.png", "settings-sm86.png", "settings-anr.png", "settings-optiscaler.png", "settings-optipatcher.png"];
+    private static readonly HashSet<string> Images = ["maintenance.png", "screenshot.png", "settings-sm86.png", "settings-anr.png", "settings-optiscaler.png", "settings-optipatcher.png"];
     private static readonly Regex InlinePattern = new(@"(!?\[[^\]]*\]\([^\)]+\)|\*\*.+?\*\*|`[^`]+`)", RegexOptions.CultureInvariant);
 
     public IReadOnlyList<TutorialSection> Sections => _sections;

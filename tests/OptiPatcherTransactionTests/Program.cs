@@ -46,6 +46,7 @@ internal static class OptiPatcherTransactions
         }
         await OptiPatcherReleaseService.ValidatePackageAsync(_addon);
         await FreshAndHistoryAsync();
+        await MaintenanceAsync();
         await AddonIdentityUpdateAsync();
         await ToggleAndMigrationAsync();
         await ProviderSwitchAsync();
@@ -54,6 +55,37 @@ internal static class OptiPatcherTransactions
         await CancellationAndRecoveryAsync();
         await DisableRecoveryAsync();
         Console.WriteLine($"PASS OptiPatcher transactions: {_checks} checks; official ASI as data, synthetic games, backup/restore/toggle/disable/switch, foreign plugins, tampering, cancellation and recovery.");
+    }
+
+    private static async Task MaintenanceAsync()
+    {
+        var fixture = await CreateAsync("maintenance");
+        var scan = fixture.Scan();
+        await Installer.InstallAsync(scan, fixture.Opti, On, optiPatcher: _addon);
+        var asiPath = Path.Combine(fixture.Directory, Asi);
+        var licensePath = Path.Combine(fixture.Directory, License);
+        File.Delete(licensePath);
+        Require((await Installer.PreviewRepairAsync(scan, fixture.Opti, _addon)).BlockReason == "maint_addon_backup",
+            "repair refuses a rollback snapshot with an active plugin missing its bound license");
+        File.Delete(asiPath);
+        Require((await Installer.PreviewRepairAsync(scan, fixture.Opti)).BlockReason == "maint_no_source",
+            "repair requires the exact pinned addon files");
+        var preview = await Installer.PreviewRepairAsync(scan, fixture.Opti, _addon);
+        Require(preview.CanRepair && preview.Changes.Count == 2, "both pinned addon paths are previewed: " + preview.BlockReason);
+        var foreign = Path.Combine(fixture.Directory, "OptiScaler/plugins/Other.asi");
+        await File.WriteAllTextAsync(foreign, "synthetic user content");
+        await RejectAsync(() => Installer.RepairAsync(scan, fixture.Opti, _addon, preview));
+        Require(!File.Exists(asiPath) && File.Exists(foreign), "repair rechecks foreign plugins");
+        File.Delete(foreign);
+        var repaired = await Installer.RepairAsync(scan, fixture.Opti, _addon, preview);
+        await AssertAddonAsync(fixture, repaired.Record!);
+        Require((await Installer.VerifyInstallationAsync(fixture.Directory)).IsIntact, "repair verifies reviewed addon bytes");
+        var repairEntry = (await Installer.ListBackupHistoryAsync(fixture.Directory)).First();
+        var undo = await Installer.PreviewRestoreAsync(fixture.Directory, repairEntry.Id);
+        Require(undo.Changes.Any(c => c.Path == Asi && c.Kind == MaintenanceChangeKind.Remove), "preview lists ASI absent before repair");
+        await Installer.RestoreBackupAsync(fixture.Directory, undo);
+        Require(!File.Exists(asiPath) && !File.Exists(licensePath), "restoring before addon repair reproduces the missing files");
+
     }
 
     private static async Task FreshAndHistoryAsync()

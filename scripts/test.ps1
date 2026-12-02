@@ -11,6 +11,7 @@ $testProjects = @(
     'tests/RecommendationTests/RecommendationTests.csproj'
     'tests/BlockerGuidanceTests/BlockerGuidanceTests.csproj'
     'tests/GuidanceUiTests/GuidanceUiTests.csproj'
+    'tests/HistoryTests/HistoryTests.csproj'
     'tests/DetectionTests/DetectionTests.csproj'
     'tests/OptiScalerDetectionTests/OptiScalerDetectionTests.csproj'
     'tests/DlssgManager.Tests/DlssgManager.Tests.csproj'

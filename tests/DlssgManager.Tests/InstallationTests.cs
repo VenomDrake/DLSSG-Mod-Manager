@@ -6,7 +6,7 @@ using DlssgManager.Core;
 
 namespace DlssgManager.Tests;
 
-public static class InstallationTests
+public static partial class InstallationTests
 {
     private sealed class ImmediateProgress(Action<OperationProgress> action) : IProgress<OperationProgress>
     { public void Report(OperationProgress value) => action(value); }

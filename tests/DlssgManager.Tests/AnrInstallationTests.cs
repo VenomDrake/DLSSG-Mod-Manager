@@ -17,6 +17,11 @@ public static class AnrInstallationTests
     public static async Task RunAsync()
     {
         var installer = new InstallService();
+        var damaged = await CreateFixtureAsync();
+        if (!File.Exists(Path.Combine(damaged.Game, "nvngx_dlssg.dll")))
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "fixtures/nvngx_dlssg.dll"), Path.Combine(damaged.Game, "nvngx_dlssg.dll"));
+        await InstallationTests.CheckProviderRepairAsync(damaged.Scan(ModProvider.Anr, ModState.NotInstalled), damaged.Full, Anr,
+            [InstallService.AnrIniPath, "OptiScaler.ini", InstallService.AnrProviderRoot + "/dlssg/kernels/pack.nrx"]);
         var f = await CreateFixtureAsync();
         var first = await installer.InstallAsync(f.Scan(ModProvider.Anr, ModState.NotInstalled), f.Full, Anr);
         Assert(first.Record is { Provider: ModProvider.Anr, Variant: "full", ExternalOptiScaler: false }, "full record identifies ANR");
@@ -66,6 +71,15 @@ public static class AnrInstallationTests
         await installer.DisableAsync(ext.Game);
         Assert(File.Exists(Path.Combine(ext.Game, "dxgi.dll")) && !File.Exists(Path.Combine(ext.Game, "dxgi.dll.disabled")), "add-on disable preserves external loader");
         Assert((await File.ReadAllTextAsync(Path.Combine(ext.Game, "OptiScaler.ini"))).Contains("FGNvngxReplacement=OtherProvider"), "add-on disable restores original provider");
+        var disabledEntry = (await installer.ListBackupHistoryAsync(ext.Game)).First();
+        var enableAgain = await installer.PreviewRestoreAsync(ext.Game, disabledEntry.Id);
+        Assert(disabledEntry.Operation == "disable" && enableAgain.Changes.Any(c => c.Path == "OptiScaler.ini") &&
+            enableAgain.Changes.All(c => c.Path != "dxgi.dll"), "external ANR disable point changes only its routing and record");
+        await installer.RestoreBackupAsync(ext.Game, enableAgain);
+        Assert((await installer.ReadRecordAsync(ext.Game)) is { State:"Installed", ExternalOptiScaler:true } &&
+            (await File.ReadAllTextAsync(Path.Combine(ext.Game, "OptiScaler.ini"))).Contains("FGNvngxReplacement=Apex Neural Rendering FG"),
+            "external ANR disable can be undone without replacing the loader");
+        await installer.DisableAsync(ext.Game);
         await installer.InstallAsync(ext.Scan(ModProvider.Anr), ext.Addon, Anr);
         await installer.InstallAsync(ext.Scan(ModProvider.Sm86), ext.Sm86, new());
         Assert(!File.Exists(Path.Combine(ext.Game, "dxgi.dll")) && File.Exists(Path.Combine(ext.Game, "version.dll")), "external add-on switch leaves one active loader");

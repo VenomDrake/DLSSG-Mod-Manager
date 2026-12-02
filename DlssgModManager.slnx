@@ -4,6 +4,7 @@
     <Project Path="src/DlssgManager.Desktop/DlssgManager.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/HistoryTests/HistoryTests.csproj" />
     <Project Path="tests/RecommendationTests/RecommendationTests.csproj" />
     <Project Path="tests/BlockerGuidanceTests/BlockerGuidanceTests.csproj" />
     <Project Path="tests/GuidanceUiTests/GuidanceUiTests.csproj" />

@@ -13,9 +13,9 @@ A Windows desktop companion for [DLSSG for SM86](https://github.com/sdli1995/dls
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - **This manager:** an independent installation and diagnostics interface. Credit for the original mod remains with its authors; the manager does not claim their work or official endorsement.
 
-## Stable manager 0.7.0
+## Stable manager 0.8.0
 
-[Download stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
+[Download stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
 
 Version **0.5.1** adds standalone OptiScaler alongside SM86 and ANR.
 
@@ -24,6 +24,8 @@ Version **0.5.2** adds an integrated offline interactive **Tutorial** with searc
 Version **0.6.0** adds reviewed advanced **FSR / XeSS and image settings**, plus **OptiPatcher as an optional compatibility plugin** for standalone OptiScaler. Existing choices stay unchanged until you apply settings; no plugin is enabled automatically.
 
 **0.7.0** · After you select a game, **Recommend for me** suggests a technology for your GPU and goal. Blocked installation checks now explain what you can do next.
+
+**0.8.0** · Inspect the installed mod, repair missing files or return to an earlier backup. Both repair and restore show a file-by-file preview before confirmation.
 
 ### SM86 and ANR requirements
 
@@ -39,9 +41,9 @@ In the game, enable **NVIDIA DLSS Frame Generation**. A grey or locked **2×** s
 
 ## Standalone OptiScaler
 
-**Stable manager 0.7.0 includes the standalone OptiScaler integration.**
+**Stable manager 0.8.0 includes the standalone OptiScaler integration.**
 
-[Download stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Download stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 Manager 0.4.3 and later check for updates automatically and show an update notice; downloading and installing the manager update requires your consent. Version 0.4.2 and earlier may need one manual update because the repository was renamed. Manager updates do not modify game mods.
 
@@ -63,6 +65,10 @@ Advanced FSR/XeSS controls now cover FSR4 upgrade/model/internal preset, XeSS pi
 **OptiPatcher is an optional plugin, not another provider.** It is for standalone OptiScaler and a reviewed exact rendering-EXE filename. Matching the filename does **not** prove that the patch patterns match the current game version: the version warning remains and you must test offline. The reviewed **v0.42** package and the separately reviewed **rolling build dated 2026-11-29** have different identities and game lists. The manager checks the official package and its pinned SHA-256; a later unreviewed download stays blocked. Keep GPU spoofing **Auto or Off**. Online-only or anti-cheat-protected games remain unsuitable.
 
 ![OptiPatcher · optional compatibility plugin](docs/settings-optipatcher.png)
+
+
+
+![Verify installation](docs/maintenance.png)
 
 ![Application preview](docs/screenshot.png)
 
@@ -94,7 +100,7 @@ Advanced FSR/XeSS controls now cover FSR4 upgrade/model/internal preset, XeSS pi
 
 ## Download and use
 
-[Download stable v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[Download stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 Use `DLSSGModManager.exe` from the portable package, or run the per-user `DLSSGModManager-Setup.msi`. No separate .NET, Python or CUDA Toolkit installation is needed for the published binaries.
 
@@ -152,7 +158,7 @@ English is the source language, with Italian, Simplified Chinese, Hindi, Spanish
 - Backups: `.dlssg-manager-backups` beside that EXE. Keep this directory to preserve restoration history.
 - A `.dlssg-manager.transaction.json` file marks an interrupted operation; the next install/restore/disable recovers it before proceeding and requires the game to be closed.
 
-Use **Restore previous state** repeatedly to step back through managed updates. Restoring the first managed install returns the original state, including an adopted manual installation. Disabling simply moves the owned loader out of its active DLL name. The manager does not remove unknown user files or silently undo externally edited managed files.
+[Installation and backups](docs/USER_GUIDE.md#backup) · Open **Backup history** and select an available restore point. Its date, operation and version help you choose. Open **Preview file changes** and review each addition, replacement or removal. Confirm only if the list matches what you intend to undo. Returning to the point before the first managed installation can remove the managed mod.
 
 Uninstalling the manager through Windows removes the manager application, not mods installed in games. Restore the affected games before uninstalling if you also want those mods removed. Game backups and the downloaded cache are retained.
 
@@ -179,6 +185,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publish your fork
 
-Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.7.0` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
+Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.8.0` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This independent manager is MIT-licensed; upstream mod material has its own terms.

@@ -15,9 +15,9 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher)، اس کے معاونین کا کام، **MIT لائسنس** کے تحت ہے۔ اصل لائسنس اختیاری پلگ اِن کے ساتھ رکھا جاتا ہے۔
 - **یہ مینیجر:** تنصیب اور تشخیص کے لیے ایک آزاد انٹرفیس ہے۔ اصل موڈ کا سہرا اس کے مصنفین کو جاتا ہے؛ مینیجر ان کے کام کی ملکیت یا کسی سرکاری توثیق کا دعویٰ نہیں کرتا۔
 
-## مستحکم مینیجر 0.7.0
+## مستحکم مینیجر 0.8.0
 
-[مستحکم v0.7.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi). مینیجر ایک مستحکم ریلیز ہے۔ **ANR خود اب بھی اصل پروجیکٹ کا بیٹا FG-V.B17 ہے**؛ بیٹا کا لیبل اس ٹیکنالوجی کے لیے ہے، مینیجر کی اس ریلیز کے لیے نہیں۔
+[مستحکم v0.8.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). مینیجر ایک مستحکم ریلیز ہے۔ **ANR خود اب بھی اصل پروجیکٹ کا بیٹا FG-V.B17 ہے**؛ بیٹا کا لیبل اس ٹیکنالوجی کے لیے ہے، مینیجر کی اس ریلیز کے لیے نہیں۔
 
 ورژن **0.5.1** میں SM86 اور ANR کے ساتھ آزاد OptiScaler شامل کیا گیا ہے۔
 
@@ -26,6 +26,8 @@
 ورژن **0.6.0** میں جائزہ شدہ **FSR / XeSS اور تصویر کی جدید ترتیبات**، اور آزاد OptiScaler کے لیے **اختیاری مطابقت پلگ اِن OptiPatcher** شامل ہے۔ ترتیبات لاگو کرنے تک پرانے انتخاب نہیں بدلتے؛ کوئی پلگ اِن خودکار طور پر فعال نہیں ہوتا۔
 
 **0.7.0** · گیم کے انتخاب کے بعد «**مجھے تجویز دیں**» آپ کے GPU اور مقصد کے مطابق ٹیکنالوجی تجویز کرتا ہے۔ انسٹالیشن روکنے والی جانچ اب آگے بڑھنے کا طریقہ بتاتی ہے۔
+
+**0.8.0** · نصب شدہ موڈ کی فائلیں جانچیں، غائب فائلوں کی مرمت کریں یا پچھلے بیک اپ پر واپس جائیں۔ مرمت یا بحالی کی تصدیق سے پہلے آپ دیکھ سکتے ہیں کہ ہر فائل میں کیا تبدیلی ہوگی۔
 
 ### SM86 اور ANR کی ضروریات
 
@@ -41,9 +43,9 @@
 
 ## آزاد OptiScaler
 
-**مستحکم مینیجر 0.7.0 میں آزاد OptiScaler انضمام شامل ہے۔**
+**مستحکم مینیجر 0.8.0 میں آزاد OptiScaler انضمام شامل ہے۔**
 
-[مستحکم ورژن ڈاؤن لوڈ کریں v0.7.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[مستحکم ورژن ڈاؤن لوڈ کریں v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 مینیجر 0.4.3 اور نئے ورژن اپ ڈیٹ خودکار طور پر جانچتے اور اطلاع دکھاتے ہیں؛ مینیجر اپ ڈیٹ ڈاؤن لوڈ اور نصب کرنے کے لیے آپ کی رضامندی چاہیے۔ ریپوزٹری کا نام بدلنے کی وجہ سے 0.4.2 اور پرانے ورژن کو پہلے ایک دستی اپ ڈیٹ درکار ہو سکتا ہے۔ مینیجر اپ ڈیٹ گیم کے موڈ نہیں بدلتا۔
 
@@ -65,6 +67,10 @@ OptiScaler لاگ تشخیصی لوڈنگ دکھاتا ہے، **بنائے گئ�
 **OptiPatcher اختیاری پلگ اِن ہے، دوسرا فراہم کنندہ نہیں۔** یہ آزاد OptiScaler اور جائزہ شدہ فہرست سے عین ملنے والے رینڈرنگ EXE نام کے لیے ہے۔ نام ملنا **ثابت نہیں کرتا** کہ پیچ کے نمونے موجودہ گیم ورژن کے مطابق ہیں: ورژن کا انتباہ باقی رہتا ہے اور آف لائن تجربہ ضروری ہے۔ جائزہ شدہ **v0.42** پیکیج اور الگ جائزہ شدہ **2026-11-29 کی rolling بلڈ** کی شناخت اور گیم فہرستیں مختلف ہیں۔ مینیجر سرکاری پیکیج اور مقرر SHA-256 جانچتا ہے؛ بعد کا غیر جائزہ شدہ ڈاؤن لوڈ مسدود رہتا ہے۔ GPU اسپوفنگ **Auto یا بند** رکھیں۔ صرف آن لائن یا anti-cheat سے محفوظ گیمز پھر بھی ناموزوں ہیں۔
 
 ![OptiPatcher · اختیاری مطابقت پلگ اِن](../settings-optipatcher.png)
+
+
+
+![تنصیب کی جانچ کریں](../maintenance.png)
 
 ![ایپ کا پیش منظر](../screenshot.png)
 
@@ -90,7 +96,7 @@ OptiScaler لاگ تشخیصی لوڈنگ دکھاتا ہے، **بنائے گئ�
 
 ## ڈاؤن لوڈ اور استعمال
 
-[مستحکم v0.7.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.7.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.7.0/DLSSGModManager-Setup.msi).
+[مستحکم v0.8.0 ڈاؤن لوڈ کریں](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [پورٹیبل ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows انسٹالر](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
 
 پورٹیبل پیکیج سے `DLSSGModManager.exe` چلائیں یا صرف موجودہ صارف کے لیے نصب ہونے والا `DLSSGModManager-Setup.msi` چلائیں۔ شائع شدہ بائنریز کے لیے الگ سے .NET، Python یا CUDA Toolkit نصب کرنے کی ضرورت نہیں ہے۔
 
@@ -154,7 +160,7 @@ SM86 0.4.2 میں `[XeSSFG] UseHudless=Auto`، `0` کی طرح کام کرتا �
 - بیک اپ: اسی EXE کے ساتھ `.dlssg-manager-backups`۔ بحالی کی تاریخ محفوظ رکھنے کے لیے یہ فولڈر برقرار رکھیں۔
 - `.dlssg-manager.transaction.json` درمیان میں رکی کارروائی کو نشان زد کرتی ہے؛ اگلی نصب/بحال/غیر فعال کرنے کی کارروائی آگے بڑھنے سے پہلے اسے بحال کرتی ہے اور اس کے لیے گیم بند ہونا ضروری ہے۔
 
-مینیجر کے ذریعے کی گئی اپڈیٹس ایک ایک کر کے واپس لینے کے لیے **پچھلی حالت بحال کریں (Restore previous state)** بار بار استعمال کریں۔ پہلی منظم تنصیب بحال کرنے سے اصل حالت واپس آتی ہے، بشمول اس دستی تنصیب کے جسے مینیجر کے تحت لایا گیا تھا۔ غیر فعال کرنے سے صرف مینیجر کا اپنا لوڈر اس کے فعال DLL نام سے ہٹا دیا جاتا ہے۔ مینیجر نامعلوم صارف فائلیں حذف نہیں کرتا اور باہر سے ترمیم شدہ زیر انتظام فائلوں میں تبدیلیاں خاموشی سے واپس نہیں لیتا۔
+[تنصیب اور بیک اپ](USER_GUIDE.ur.md#backup) · **بیک اپ کی تاریخ** کھولیں اور تاریخ، کارروائی اور ورژن دیکھ کر دستیاب بحالی نقطہ منتخب کریں۔ **فائلوں میں تبدیلیاں دیکھیں** کھول کر دیکھیں کہ کون سی فائل شامل، تبدیل یا حذف ہوگی۔ جب فہرست مطلوبہ تبدیلیوں سے میل کھاتی ہو تو تصدیق کریں۔ مینیجر کے ذریعے پہلی تنصیب سے پہلے کی حالت بحال کرنے سے موڈ ہٹ سکتا ہے۔
 
 Windows سے مینیجر اَن انسٹال کرنے پر مینیجر ایپ ہٹتی ہے، گیمز میں نصب موڈ نہیں۔ اگر موڈ بھی ہٹانے ہیں تو مینیجر اَن انسٹال کرنے سے پہلے متعلقہ گیمز بحال کریں۔ گیم کے بیک اپ اور ڈاؤن لوڈ کیش برقرار رہتے ہیں۔
 
@@ -181,7 +187,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## اپنا فورک شائع کریں
 
-ایک عوامی GitHub repository بنائیں اور اس source tree کو push کریں۔ شامل Windows workflow، pull requests اور مرکزی branch پر pushes کے لیے بلڈ اور ٹیسٹ کرتا ہے۔ `v0.7.0` جیسا tag اسی repository کے Actions token سے بائنریز کو GitHub release کے طور پر بھی شائع کرتا ہے۔ source میں کوئی token محفوظ نہیں ہوتا اور آخری صارفین کو token درکار نہیں ہے۔
+ایک عوامی GitHub repository بنائیں اور اس source tree کو push کریں۔ شامل Windows workflow، pull requests اور مرکزی branch پر pushes کے لیے بلڈ اور ٹیسٹ کرتا ہے۔ `v0.8.0` جیسا tag اسی repository کے Actions token سے بائنریز کو GitHub release کے طور پر بھی شائع کرتا ہے۔ source میں کوئی token محفوظ نہیں ہوتا اور آخری صارفین کو token درکار نہیں ہے۔
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md)، [SECURITY.md](../../SECURITY.md) اور [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) دیکھیں۔ یہ آزاد مینیجر MIT لائسنس کے تحت ہے؛ اصل منصوبے کے موڈ مواد پر اس کی اپنی شرائط لاگو ہوتی ہیں۔
 

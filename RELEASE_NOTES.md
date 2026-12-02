@@ -1,10 +1,11 @@
-DLSSG Mod Manager 0.7.0 introduces guided technology selection and actionable installation checks.
+DLSSG Mod Manager 0.8.0 adds installation verification, repair and backup history for managed games.
 
-- **Choose a game first.** Select a Steam game, folder or rendering executable. After the scan, open **Recommend for me** and choose frame generation or upscaling. The manager explains the suggestion using the detected graphics hardware and game files. You can also choose a technology manually.
-- **Review a recommendation before using it.** Selecting a suggested technology runs its normal checks. Installing or updating game files still requires a separate confirmation and uses the existing backup and restore workflow.
-- **See what stopped an installation.** The result for the selected game explains blocking checks and the available next steps. Package download problems and packages awaiting review have different guidance. Detected anti-cheat remains a stop condition for mod installation.
-- The offline tutorial and interface cover the new workflow in all 11 supported languages.
+- Select a game to see its installation status. Open **Verify installation** to check each managed file against its recorded SHA-256 hash.
+- Use **Repair** to recover missing files from the exact verified package or a matching backup. Modified or unreadable files are identified separately. Repair preserves the installed version and settings.
+- Open **Backup history** to select a reachable restore point by date, operation, technology and version. Older manager backups are supported. Preview the changes before restoring.
+- Installation, updates, technology switches, settings changes, deactivation, repair and restore now show which game files will be added, replaced or removed before you confirm. Changing the affected files while a preview is open invalidates the plan.
+- The interface, documentation and offline tutorial include the new controls in all 11 supported languages.
 
-**Updating** — Open the manager and choose **Update and restart** when the stable update notice appears. The portable ZIP, per-user MSI and SHA-256 checksums are also available below.
+Choose **Update and restart** in the manager to install this stable release. The portable ZIP, per-user MSI and SHA-256 checksums are available below.
 
-Use game mods only in offline single-player games. The recommendation describes evidence from this PC and the selected files. Confirm the result in the game and its diagnostics.
+Use game mods only in offline single-player games.

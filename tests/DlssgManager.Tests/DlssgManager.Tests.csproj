@@ -4,8 +4,10 @@
   <ItemGroup>
     <Compile Remove="Fixtures/**/*.cs" />
     <ProjectReference Include="Fixtures/OptiScaler/OptiScaler.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Fixtures/DlssgRuntime/DlssgRuntime.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <Target Name="CopyOptiScalerFixture" AfterTargets="Build">
     <Copy SourceFiles="$(MSBuildProjectDirectory)/Fixtures/OptiScaler/bin/$(Configuration)/net10.0/SyntheticOptiScaler.dll" DestinationFolder="$(OutDir)fixtures" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../Fixtures/DlssgRuntime/bin/$(Configuration)/net10.0/nvngx_dlssg.dll" DestinationFolder="$(OutDir)fixtures" />
   </Target>
 </Project>

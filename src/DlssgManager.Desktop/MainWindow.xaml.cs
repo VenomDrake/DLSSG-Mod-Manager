@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private string _anrVariant = "full";
     private GameScan? _scan;
     private InstallationRecord? _record;
+    private InstallationVerification? _integrity;
     private LogVerification? _verification;
     private IReadOnlyList<SteamGame> _steamGames = [];
     private CancellationTokenSource? _operation;
@@ -101,10 +102,10 @@ public partial class MainWindow : Window
         catch (OperationCanceledException) { SetStatus("canceled"); }
         catch (Exception error)
         {
-            SetStatus(compactErrorKey ?? "operation_failed", compactErrorKey is null ? error.Message : "");
+            SetStatus(compactErrorKey ?? "operation_failed", compactErrorKey is null ? Localization.Get(error.Message) : "");
             SaveError(error);
             if (compactErrorKey is null)
-                MessageBox.Show(this, Localization.Get("operation_failed") + "\n\n" + error.Message,
+                MessageBox.Show(this, Localization.Get("operation_failed") + "\n\n" + Localization.Get(error.Message),
                     Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -201,6 +202,12 @@ public partial class MainWindow : Window
                 scan = scan with { Checks = scan.Checks.Append(new CheckResult("mod_record", CheckLevel.Blocked, recordError)).ToArray() };
             _scan = scan;
             _record = record;
+            if (record is not null && scan.RenderingDirectory is { } directory)
+            {
+                try { _integrity = await _installer.VerifyInstallationAsync(directory, token); }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+                { SaveError(error); }
+            }
         }
         finally { _gameSupportAnalyzing = false; RefreshGameSupport(); }
         _changingChoices = true;
@@ -291,7 +298,14 @@ public partial class MainWindow : Window
             ModState.Managed or ModState.RecognizedManual => IsGameCurrent() ? "apply_options" : "update_game",
             _ => "install"
         });
-        RestoreButton.IsEnabled = idle && !_readOnly && _record is not null;
+        MaintenancePanel.Visibility = _record is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_record is not null)
+        {
+            IntegritySummary.Text = _integrity is null ? Localization.Get("maint_unreadable") : _integrity.IsIntact
+                ? Localization.Get("maint_healthy") : MaintenanceWindow.FormatSummary(_integrity);
+            IntegritySummary.Foreground = _integrity?.IsIntact == true ? (Brush)FindResource("Accent") : Brushes.LightSalmon;
+        }
+        VerifyButton.IsEnabled = HistoryButton.IsEnabled = RestoreButton.IsEnabled = VerifyDiagnosticsButton.IsEnabled = idle && _record is not null;
         DisableButton.IsEnabled = idle && !_readOnly && _record?.State == "Installed";
         LaunchButton.IsEnabled = idle && !_readOnly && _scan?.RenderingExe is not null;
         ReadLogButton.IsEnabled = idle && _scan?.RenderingDirectory is not null;
@@ -458,22 +472,51 @@ public partial class MainWindow : Window
             ? $"DX11: {options.OptiDx11Upscaler} · DX12: {options.OptiDx12Upscaler} · Vulkan: {options.OptiVulkanUpscaler}\nFG: {options.OptiFgInput} → {options.OptiFgOutput} · {options.Proxy}"
             : $"{options.Engine} · {options.Multiplier}× · {options.Proxy}";
         if (_provider == ModProvider.OptiScaler) settingsSummary += "\n" + OptiAdvancedSummary(options);
-        if (MessageBox.Show(this, Localization.Get("online_warning_title") + "\n" + Localization.Get("online_warning_text") + "\n\n" + Localization.Get("confirm_install") + $"\n\n{_scan!.RenderingDirectory}\nv{_package.Release.Version} · {ProviderName(_provider)}\n{settingsSummary}",
-            Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await _installer.InstallAsync(_scan, _package, options, Progress(), token, optiPatcher: options.OptiPatcherEnabled ? _optiPatcherPackage : null);
-        await AnalyzeAsync(token); SetStatus(_provider == ModProvider.OptiScaler ? "opti_install_done" : "install_done");
+        var context = Localization.Get("online_warning_title") + "\n" + Localization.Get("online_warning_text") + "\n" +
+            ProviderName(_provider) + " \u00b7 " + _package.Release.Version + "\n" + settingsSummary;
+        var directory = _scan!.RenderingDirectory!;
+        var outcome = await _installer.InstallAsync(_scan, _package, options, Progress(), token,
+            optiPatcher: options.OptiPatcherEnabled ? _optiPatcherPackage : null,
+            confirmChanges: files => ConfirmFileChanges(InstallButton.Content.ToString()!, directory, context, files));
+        await AnalyzeAsync(token);
+        SetStatus(outcome.Changed ? _provider == ModProvider.OptiScaler ? "opti_install_done" : "install_done" : outcome.Message);
     });
-    private async void Restore_Click(object sender, RoutedEventArgs e)
+
+    private bool ConfirmFileChanges(string title, string directory, string context, IReadOnlyList<MaintenanceFileChange> changes)
+        => Dispatcher.Invoke(() => !_readOnly && new FileChangesWindow(title, directory, context, changes) { Owner = this }.ShowDialog() == true);
+
+    private async void VerifyInstallation_Click(object sender, RoutedEventArgs e) => await OpenMaintenanceAsync(false);
+    private async void Restore_Click(object sender, RoutedEventArgs e) => await OpenMaintenanceAsync(true);
+
+    private async Task OpenMaintenanceAsync(bool history)
     {
-        if (_scan?.RenderingDirectory is not { } directory || _readOnly) return;
-        if (MessageBox.Show(this, Localization.Get("confirm_restore") + "\n\n" + directory, Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await RunAsync(async token => { await _installer.RestoreAsync(directory, Progress(), token); await AnalyzeAsync(token); SetStatus("restore_done"); });
+        if (_scan?.RenderingDirectory is null || _record is not { } record || _operation is not null) return;
+        async Task<(ReleasePackage?, OptiPatcherPackage?)> Packages(CancellationToken token)
+        {
+            var package = _package?.Provider == record.Provider && _package.Variant == record.Variant ? _package : record.Provider switch
+            {
+                ModProvider.Anr => await _anrReleases.LoadCachedAsync(record.Variant, token),
+                ModProvider.OptiScaler => await _optiReleases.LoadCachedAsync(token),
+                _ => await _releases.LoadCachedAsync(token)
+            };
+            var addon = record.Options.OptiPatcherEnabled ? _optiPatcherPackage ?? await _optiPatcherReleases.LoadCachedAsync(token) : null;
+            return (package, addon);
+        }
+        var window = new MaintenanceWindow(_installer, _scan, SelectedGameTitle.Text, history, _readOnly, Packages) { Owner = this };
+        window.ShowDialog();
+        await RunAsync(async token => { await AnalyzeAsync(token); if (window.Changed) SetStatus("maint_done"); });
     }
+
     private async void Disable_Click(object sender, RoutedEventArgs e)
     {
         if (_scan?.RenderingDirectory is not { } directory || _readOnly) return;
-        if (MessageBox.Show(this, Localization.Get("confirm_disable"), Title, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await RunAsync(async token => { await _installer.DisableAsync(directory, token); await AnalyzeAsync(token); SetStatus("disable_done"); });
+        await RunAsync(async token =>
+        {
+            var outcome = await _installer.DisableAsync(directory, token, files =>
+                ConfirmFileChanges(Localization.Get("disable"), directory, Localization.Get("confirm_disable"), files));
+            await AnalyzeAsync(token);
+            SetStatus(outcome.Message);
+        });
     }
     private void Launch_Click(object sender, RoutedEventArgs e)
     {

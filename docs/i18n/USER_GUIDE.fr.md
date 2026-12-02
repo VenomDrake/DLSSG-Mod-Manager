@@ -2,9 +2,9 @@
 
 **Langue :** [English](../USER_GUIDE.md) · [Italiano](USER_GUIDE.it.md) · [简体中文](USER_GUIDE.zh-Hans.md) · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · **Français** · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-Pour le **gestionnaire 0.7.0** sous **Windows 10/11 x64**. Les noms ci-dessous se basent sur l’interface anglaise et sont présentés ici en traduction ; choisissez votre langue en haut à droite de l’application. Il s’agit d’un gestionnaire indépendant pour les projets d’origine, et non d’une application officielle NVIDIA, AMD, Intel, ANR ou OptiScaler.
+Pour le **gestionnaire 0.8.0** sous **Windows 10/11 x64**. Les noms ci-dessous se basent sur l’interface anglaise et sont présentés ici en traduction ; choisissez votre langue en haut à droite de l’application. Il s’agit d’un gestionnaire indépendant pour les projets d’origine, et non d’une application officielle NVIDIA, AMD, Intel, ANR ou OptiScaler.
 
-**Sommaire :** [Démarrage rapide](#start) · [Sécurité](#safety) · [Téléchargement](#install) · [Choisir une technologie](#choose-provider) · [Écran et boutons](#screen) · [Première installation](#first-install) · [Vérifications](#checks) · [Réglages SM86](#sm86) · [Réglages ANR](#anr) · [Réglages OptiScaler](#optiscaler) · [Réglages dans le jeu](#in-game) · [Vérification du résultat](#verify) · [Mises à jour](#updates) · [Désactiver et rétablir](#backup) · [Dépannage](#troubleshooting) · [Fichiers et aide](#files) · [Glossaire](#glossary) · [Sources](#sources)
+**Sommaire :** [Démarrage rapide](#start) · [Sécurité](#safety) · [Téléchargement](#install) · [Choisir une technologie](#choose-provider) · [Écran et boutons](#screen) · [Première installation](#first-install) · [Vérifications](#checks) · [Réglages SM86](#sm86) · [Réglages ANR](#anr) · [Réglages OptiScaler](#optiscaler) · [Réglages dans le jeu](#in-game) · [Vérification du résultat](#verify) · [Mises à jour](#updates) · [Installation et sauvegardes](#backup) · [Dépannage](#troubleshooting) · [Fichiers et aide](#files) · [Glossaire](#glossary) · [Sources](#sources)
 
 <a id="start"></a>
 ## 1. Démarrage rapide : votre premier essai
@@ -58,7 +58,7 @@ Choisissez dans **Mise à l’échelle et génération d’images**. Dans ce gui
 
 HAGS et NVIDIA R580 **ne sont pas des prérequis universels** transmis à ANR ou OptiScaler. La **sortie** DLSS native dans OptiScaler nécessite toujours une NVIDIA RTX et l’environnement d’exécution DLSS du jeu. OptiScaler ne fait pas fonctionner tous les moteurs sur tous les GPU.
 
-Les procédures examinées par le gestionnaire 0.7.0 sont **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** et **OptiScaler 0.9.5**. Un téléchargement plus récent du projet d’origine peut rester bloqué jusqu’à l’examen de ses prérequis modifiés.
+Les procédures examinées par le gestionnaire 0.8.0 sont **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** et **OptiScaler 0.9.5**. Un téléchargement plus récent du projet d’origine peut rester bloqué jusqu’à l’examen de ses prérequis modifiés.
 
 Cliquez sur **Me conseiller** pour choisir une technologie de mise à l’échelle ou de génération d’images. Vous pouvez aussi la sélectionner vous-même. Choisissez votre objectif. Si plusieurs GPU sont proposés, sélectionnez celui utilisé par le jeu. Lisez la raison du conseil, puis sélectionnez la technologie proposée pour relancer ses vérifications. Le gestionnaire demande votre confirmation avant l’installation.
 
@@ -87,6 +87,9 @@ L'onglet **Tutoriel** contient ce guide complet hors ligne, avec navigation par 
 | **Installer / Mettre à jour / Appliquer les réglages / Changer de technologie** | Une même zone d’action dont le libellé correspond à la situation. Elle applique les changements seulement après confirmation et satisfaction des prérequis. |
 | **Lancer le jeu** | Lance le jeu sélectionné en utilisant Steam lorsqu’une correspondance existe. N’installe pas le mod. |
 | **Annuler l’opération** | Demande un arrêt sûr. Attendez que le gestionnaire termine une phase critique d’application des changements ou de retour en arrière. |
+| **Vérifier l’installation** | Compare les fichiers gérés au relevé d’installation. |
+| **Réparer** | La réparation permet de rétablir les fichiers gérés manquants. |
+| **Historique des sauvegardes** / **Rétablir l’état précédent** | Affiche les points de restauration disponibles pour ce jeu. Le plus récent est sélectionné à l’ouverture. |
 
 Dans **Diagnostic**, le **↻** du paquet vérifie le paquet du projet d’origine, tandis que le **↻** du PC relit le matériel. **Ouvrir les paramètres graphiques Windows** ouvre les paramètres Windows ; cela n’active pas HAGS pour vous. Les boutons de pilotes ouvrent les pages NVIDIA, AMD ou Intel selon le fournisseur/les adaptateurs sélectionnés. **Projet d’origine** ouvre le dépôt du fournisseur.
 
@@ -98,7 +101,7 @@ Le petit avis **Mettre à jour et redémarrer** concerne **le gestionnaire lui-m
 1. Terminez le téléchargement/la vérification du paquet et sélectionnez le bon EXE de rendu.
 2. Examinez le résumé et les vérifications complètes. Fermez le jeu et tout processus du jeu encore actif.
 3. Choisissez les valeurs du premier essai ou les options souhaitées. Le résultat peut changer lorsqu’une option ajoute un prérequis.
-4. Appuyez sur le bouton d’action en bas. Lisez la technologie, le dossier de rendu, la version et les réglages dans la confirmation.
+4. Appuyez sur le bouton d’action en bas. Lisez la technologie, le dossier de rendu, la version et les réglages dans la confirmation. Vérifiez les fichiers à ajouter, à remplacer ou à supprimer avant de confirmer.
 5. Confirmez. Le gestionnaire prépare les fichiers vérifiés, crée une copie de sécurité, désactive les anciens chargeurs, modifie les données et active le chargeur sélectionné en dernier. Laissez-le terminer.
 6. Redémarrez le jeu. Un jeu déjà ouvert ne peut pas utiliser de manière fiable les réglages nouvellement écrits.
 
@@ -208,7 +211,7 @@ Pour un premier essai limité à la mise à l’échelle, laissez **les deux cha
 | **Intel XeSS Frame Generation** (`xefg`) | Nécessite les capacités GPU du moteur, dont une prise en charge DP4a adaptée et des conditions appropriées du jeu/de l’affichage. N’est pas activé pour tous les appareils Intel, AMD ou NVIDIA simplement parce que leur fabricant est détecté. La prise en charge de plusieurs images a d’autres limites dans le projet d’origine. |
 | **Nukem · FSR 3** (`nukems`) | Utilise la voie DLSSG-to-FSR3 incluse et examinée. Obligatoire lorsque l’entrée sélectionnée est Nukem. |
 
-Le gestionnaire 0.7.0 bloque la FG sélectionnée lorsqu’une voie **DX11** est détectée. Pour une voie **Vulkan** détectée, la paire FG examinée et autorisée est **Nukem → Nukem**. Les autres voies FG proposées nécessitent DX12 ; des indices d’API inconnus exigent toujours une confirmation dans le jeu. Ces commandes ne rendent pas compatible une intégration de jeu non prise en charge.
+Le gestionnaire 0.8.0 bloque la FG sélectionnée lorsqu’une voie **DX11** est détectée. Pour une voie **Vulkan** détectée, la paire FG examinée et autorisée est **Nukem → Nukem**. Les autres voies FG proposées nécessitent DX12 ; des indices d’API inconnus exigent toujours une confirmation dans le jeu. Ces commandes ne rendent pas compatible une intégration de jeu non prise en charge.
 
 ### Autres commandes et réglages avancés
 
@@ -286,15 +289,23 @@ Le gestionnaire compare l’ID de version, l’ID du fichier et SHA-256 ; il peu
 Le gestionnaire **0.4.3 et ultérieur** utilise le dépôt renommé. Les très anciennes versions **0.4.2 ou antérieures** peuvent nécessiter une première mise à jour manuelle avec le dernier paquet MSI/portable complet. Le problème de fenêtre d’aide/erreur 1639 du programme de mise à jour MSI 0.2.0/0.2.1 nécessite également une installation manuelle unique d’un MSI plus récent corrigé. Utilisez le même type d’installation et fermez d’abord le gestionnaire. Gardez les dossiers des jeux et des copies de sécurité intacts.
 
 <a id="backup"></a>
-## 14. Désactiver, réactiver, rétablir et changer de fournisseur
+## 14. Installation et sauvegardes
+
+![Vérifier l’installation](../maintenance.png)
+
+Avant de confirmer une installation, une mise à jour, un changement de technologie, un réglage ou une désactivation, vous pouvez vérifier les fichiers concernés.
 
 **Désactiver le mod** empêche temporairement le mod géré de s’activer ; ce n’est pas une désinstallation complète. Normalement, le gestionnaire désactive son chargeur et conserve les fichiers d’exécution et les copies de sécurité. Pour un Addon ANR externe, il rétablit la sélection OptiScaler externe tout en conservant ce chargeur externe.
 
 Pour **réactiver**, gardez le jeu fermé et réutilisez l’action principale Installer/Mettre à jour pour le fournisseur géré sélectionné.
 
-**Rétablir l’état précédent** restaure la copie de sécurité associée à l’installation/la mise à jour/au changement de fournisseur géré actuel. Ce n’est pas une commande générale pour « annuler le dernier bouton », ni une annulation dédiée de Désactiver. Selon l’historique, elle peut ramener une ancienne version du mod, un autre fournisseur, une installation désactivée ou l’état d’origine non modifié. Restaurer la copie d’origine de la première installation peut supprimer le mod géré actif. Lisez la confirmation.
+Sélectionnez le jeu dans **Gestion des jeux**, puis ouvrez **Vérifier l’installation**. La même fenêtre est accessible depuis **Diagnostic**. Le gestionnaire compare chaque fichier enregistré avec la copie sur le disque. Vérifiez le chemin et l’état des fichiers manquants, modifiés ou illisibles. Un contrôle réussi confirme la conformité des fichiers gérés. Vérifiez le rendu ou la génération d’images en jeu.
 
-Les enregistrements d’installations antérieures peuvent mener à des copies antérieures ; des rétablissements supplémentaires peuvent donc remonter plus loin dans l’historique d’installation tant qu’un enregistrement subsiste. Il n’existe pas de navigateur général de l’historique permettant de réappliquer les étapes. Les copies de sécurité sont conservées ; des fichiers modifiés ou inconnus peuvent bloquer le rétablissement plutôt qu’être écrasés.
+Fermez le jeu. Si des fichiers manquent, cliquez sur **Réparer**. Lisez la liste des chemins et des changements avant de choisir **Confirmer les modifications**. La réparation nécessite les fichiers vérifiés de la version installée. Examinez d’abord tout fichier illisible ou modifié en dehors du gestionnaire. Conservez une copie des personnalisations souhaitées.
+
+Ouvrez **Historique des sauvegardes** et choisissez un point disponible à partir de sa date, de l’opération et de la version. Dans **Aperçu des modifications**, examinez chaque ajout, remplacement ou suppression. Confirmez si la liste correspond à ce que vous souhaitez annuler. Revenir au point qui précède la première installation gérée peut retirer le mod.
+
+Si les fichiers ou la sauvegarde changent après l’aperçu, actualisez la liste et vérifiez-la avant de confirmer. Conservez le relevé et le dossier des sauvegardes. Ces sauvegardes couvrent les changements gérés. Sauvegardez séparément vos parties et le jeu complet.
 
 **Ne supprimez jamais manuellement** `.dlssg-manager.json`, `.dlssg-manager.transaction.json` ou `.dlssg-manager-backups` pour effacer une erreur. Ils conservent les informations de propriété et de récupération. Après une opération interrompue, gardez le jeu fermé, conservez ces fichiers et rouvrez le gestionnaire. La récupération utilise le journal de transaction pendant les opérations sur les fichiers. Si le blocage persiste, exportez un rapport et demandez de l’aide plutôt que de réactiver ou supprimer manuellement des chargeurs.
 
@@ -361,4 +372,4 @@ Les rapports sont enregistrés localement, pas envoyés automatiquement. Il n’
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), par ses contributeurs, est sous **licence MIT**. Sa licence d’origine est conservée à côté du module facultatif.
 - [Présentation du gestionnaire](README.fr.md) et [avis relatifs aux tiers](../../THIRD_PARTY_NOTICES.md).
 
-Ce guide décrit les **commandes exposées par le gestionnaire 0.7.0** et ses procédures de fournisseurs examinées. Il ne garantit pas la compatibilité de tous les jeux, ne constitue pas un test de performances et n’est pas un manuel complet de chaque option des surimpressions d’origine. Pour les fonctions avancées propres aux projets d’origine, utilisez leur documentation correspondant à la version concernée.
+Ce guide décrit les **commandes exposées par le gestionnaire 0.8.0** et ses procédures de fournisseurs examinées. Il ne garantit pas la compatibilité de tous les jeux, ne constitue pas un test de performances et n’est pas un manuel complet de chaque option des surimpressions d’origine. Pour les fonctions avancées propres aux projets d’origine, utilisez leur documentation correspondant à la version concernée.

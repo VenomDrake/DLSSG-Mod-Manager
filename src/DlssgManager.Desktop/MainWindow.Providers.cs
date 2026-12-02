@@ -7,7 +7,7 @@ namespace DlssgManager.Desktop;
 
 public partial class MainWindow
 {
-    private static string ProviderName(ModProvider provider) => Localization.Get(provider switch
+    internal static string ProviderName(ModProvider provider) => Localization.Get(provider switch
     { ModProvider.Anr => "provider_anr", ModProvider.OptiScaler => "provider_opti", _ => "provider_sm86" });
 
     private string ProviderLogScope() => Localization.Get(_provider switch

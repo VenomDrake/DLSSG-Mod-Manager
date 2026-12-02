@@ -2,9 +2,9 @@
 
 **Language:** **English** · [Italiano](i18n/USER_GUIDE.it.md) · [简体中文](i18n/USER_GUIDE.zh-Hans.md) · [हिन्दी](i18n/USER_GUIDE.hi.md) · [Español](i18n/USER_GUIDE.es.md) · [Français](i18n/USER_GUIDE.fr.md) · [العربية](i18n/USER_GUIDE.ar.md) · [বাংলা](i18n/USER_GUIDE.bn.md) · [Português](i18n/USER_GUIDE.pt.md) · [Русский](i18n/USER_GUIDE.ru.md) · [اردو](i18n/USER_GUIDE.ur.md)
 
-For **manager 0.7.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
+For **manager 0.8.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
 
-**Contents:** [Quick start](#start) · [Safety](#safety) · [Download](#install) · [Choose a technology](#choose-provider) · [Screen and buttons](#screen) · [First installation](#first-install) · [Checks](#checks) · [SM86 settings](#sm86) · [ANR settings](#anr) · [OptiScaler settings](#optiscaler) · [In-game settings](#in-game) · [Verification](#verify) · [Updates](#updates) · [Disable and restore](#backup) · [Troubleshooting](#troubleshooting) · [Files and support](#files) · [Glossary](#glossary) · [Sources](#sources)
+**Contents:** [Quick start](#start) · [Safety](#safety) · [Download](#install) · [Choose a technology](#choose-provider) · [Screen and buttons](#screen) · [First installation](#first-install) · [Checks](#checks) · [SM86 settings](#sm86) · [ANR settings](#anr) · [OptiScaler settings](#optiscaler) · [In-game settings](#in-game) · [Verification](#verify) · [Updates](#updates) · [Installation and backups](#backup) · [Troubleshooting](#troubleshooting) · [Files and support](#files) · [Glossary](#glossary) · [Sources](#sources)
 
 <a id="start"></a>
 ## 1. Quick start: your first test
@@ -58,7 +58,7 @@ Choose under **Upscaling and frame generation**. A technology is also called a *
 
 HAGS and NVIDIA R580 are **not universal requirements** inherited by ANR or OptiScaler. Native DLSS **output** in OptiScaler still requires NVIDIA RTX and the game's DLSS runtime. OptiScaler does not make every backend work on every GPU.
 
-The recipes reviewed by manager 0.7.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
+The recipes reviewed by manager 0.8.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
 
 Choose **Recommend for me** for help with upscaling or frame generation. You can also select a technology yourself. Choose your goal. If several GPUs are listed, select the one the game uses. Read the reason and select the suggested technology to run its checks. The manager still asks you to confirm installation.
 
@@ -87,6 +87,9 @@ The **Tutorial** tab contains this complete guide offline, with topic navigation
 | **Install / Update / Apply settings / Switch technology** | One action area with a label matching the current situation. It applies changes only after confirmation and prerequisites. |
 | **Launch game** | Starts the selected game, using Steam where matched. It does not install the mod. |
 | **Cancel operation** | Requests a safe stop. Wait for the manager to finish a critical commit or rollback. |
+| **Verify installation** | Compares managed files with the installation record. |
+| **Repair** | Repair can restore missing managed files. |
+| **Backup history** / **Restore previous state** | Opens the available restore points for this game. The most recent point is selected first. |
 
 In **Diagnostics**, the package's **↻** checks the upstream package, while the PC's **↻** reads hardware again. **Open Windows graphics settings** opens Windows settings; it does not enable HAGS for you. Vendor driver buttons open NVIDIA, AMD or Intel pages according to the selected provider/adapters. **Original project** opens that provider's repository.
 
@@ -98,7 +101,7 @@ The small **Update and restart** notice concerns the **manager itself**. Its **�
 1. Finish package download/verification and select the correct rendering EXE.
 2. Review the summary and the complete checks. Close the game and any remaining game process.
 3. Set first-test defaults or your intended options. The result can change when an option introduces a new requirement.
-4. Press the bottom action button. Read the technology, rendering folder, version and settings in the confirmation.
+4. Press the bottom action button. Read the technology, rendering folder, version and settings in the confirmation. Check each file that will be added, replaced or removed before confirming.
 5. Confirm. The manager stages verified files, creates a backup, deactivates old loaders, changes data and activates the selected loader last. Let it complete.
 6. Restart the game. A game that was already open cannot reliably use newly written settings.
 
@@ -208,7 +211,7 @@ For an upscaling-only first test, keep **both fields Off**. To enable FG later, 
 | **Intel XeSS Frame Generation** (`xefg`) | Requires the backend's GPU capabilities, including suitable DP4a support and game/display conditions. It is not enabled for every Intel, AMD or NVIDIA device just because its vendor is detected. Multi-frame support has further upstream limits. |
 | **Nukem · FSR 3** (`nukems`) | Uses the reviewed bundled DLSSG-to-FSR3 path. Required when the selected input is Nukem. |
 
-Manager 0.7.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
+Manager 0.8.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
 
 ### Remaining controls and advanced settings
 
@@ -286,15 +289,23 @@ The manager compares release ID, asset ID and SHA-256, so replacement assets wit
 Manager **0.4.3 and later** use the renamed repository. Very old versions **0.4.2 or earlier** may need one manual update using the latest complete MSI/portable package. The 0.2.0/0.2.1 MSI updater's help-window/error-1639 issue also needs a one-time manual installation of a fixed newer MSI. Use the same installation type and close the manager first. Keep games and backup folders intact.
 
 <a id="backup"></a>
-## 14. Disable, re-enable, restore and change provider
+## 14. Installation and backups
+
+![Verify installation](maintenance.png)
+
+Install, update, switch technology, apply settings and disable all show a file preview before you confirm.
 
 **Disable mod** temporarily stops the managed mod from activating; it is not a complete uninstall. Normally the manager disables its loader and keeps runtime files and backups. For an ANR external Addon, it restores the external OptiScaler selection while keeping that external loader.
 
 To **re-enable**, keep the game closed and use the main Install/Update action for the selected managed provider again.
 
-**Restore previous state** restores the backup associated with the current managed installation/update/provider switch. It is not a general “undo the last button” command and is not a dedicated undo of Disable. Depending on history, it can return an older mod version, another provider, a disabled installation or the original unmodified state. Restoring the first installation's original backup can remove the active managed mod. Read the confirmation.
+Select a game in **Game management** and open **Verify installation**. You can also open it from **Diagnostics**. The manager compares each recorded file with the copy on disk. Check the path and status of any missing, changed or unreadable file. A successful check confirms the managed files match the record. Test in the game to check rendering or frame generation.
 
-Earlier installation records can lead to earlier backups, so additional restores may move further back through installation history while a record remains. There is no general redo-history browser. Backups are retained; modified or unknown files can block restoration rather than being overwritten.
+Close the game. If files are missing, click **Repair**. Review the paths and changes before selecting **Confirm changes**. Repair requires the exact verified content for the installed version. If a file was changed externally or cannot be read, review it first. Keep any custom copy you need.
+
+Open **Backup history** and select an available restore point. Its date, operation and version help you choose. Open **Preview file changes** and review each addition, replacement or removal. Confirm only if the list matches what you intend to undo. Returning to the point before the first managed installation can remove the managed mod.
+
+If a file or backup changes after the preview, refresh and check the new list before confirming. Keep the manager’s records and backup folder. The backups cover managed changes to the game and do not include a complete copy of your game or saves.
 
 **Never manually delete** `.dlssg-manager.json`, `.dlssg-manager.transaction.json` or `.dlssg-manager-backups` to clear an error. They preserve ownership and recovery information. After an interrupted operation, keep the game closed, retain those files and reopen the manager. Recovery uses the journal during file operations. If it stays blocked, export a report and ask for help instead of manually reactivating or deleting loaders.
 
@@ -361,4 +372,4 @@ Reports are saved locally, not sent automatically. There is no account or teleme
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - [Manager overview](../README.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-This guide describes the **controls exposed by manager 0.7.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.
+This guide describes the **controls exposed by manager 0.8.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.

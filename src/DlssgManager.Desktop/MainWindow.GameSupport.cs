@@ -121,6 +121,7 @@ public partial class MainWindow
         _logTimer.Stop();
         _scan = null;
         _record = null;
+        _integrity = null;
         _verification = null;
         if (clearSelection) _selectedExe = null;
         _changingChoices = true;

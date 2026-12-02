@@ -149,6 +149,12 @@ public sealed partial class InstallService
         await using var stream = File.OpenRead(path);
         var record = await System.Text.Json.JsonSerializer.DeserializeAsync<InstallationRecord>(stream, Json, token)
             ?? throw new InvalidDataException("The addon backup record is empty.");
+        await ValidateBackupAddonFilesAsync(record, snapshot.Files, Child(directory, snapshot.RelativeDirectory + "/original/OptiScaler.ini"), token);
+    }
+
+    private static async Task ValidateBackupAddonFilesAsync(InstallationRecord record, IReadOnlyList<SnapshotFile> files,
+        string iniPath, CancellationToken token)
+    {
         if (record.Options is null || record.Files is null || record.Files.Count > 4096 ||
             record.Files.Any(file => file is null || string.IsNullOrWhiteSpace(file.Path) || file.Size < 0 || !IsSha256(file.Sha256)) ||
             record.Provider != ModProvider.OptiScaler || !IsValidOptiPatcherRecord(record))
@@ -156,11 +162,10 @@ public sealed partial class InstallService
         foreach (var ownPath in OptiPatcherInstalledPaths)
         {
             var declared = record.Files.Single(file => SameRelative(file.Path, ownPath));
-            var backup = snapshot.Files.SingleOrDefault(file => SameRelative(file.Path, ownPath));
+            var backup = files.SingleOrDefault(file => SameRelative(file.Path, ownPath));
             if (backup is null || backup.Size != declared.Size || !string.Equals(backup.Sha256, declared.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The addon backup differs from its reviewed installation inventory.");
         }
-        var iniPath = Child(directory, snapshot.RelativeDirectory + "/original/OptiScaler.ini");
         if (!File.Exists(iniPath) || new FileInfo(iniPath).Length > 1024 * 1024)
             throw new InvalidDataException("The addon backup configuration is missing or oversized.");
         ValidateOptiPatcherIniRouting(await File.ReadAllTextAsync(iniPath, token));
