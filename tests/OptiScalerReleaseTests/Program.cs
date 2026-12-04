@@ -155,9 +155,19 @@ if (args.Contains("--live", StringComparer.Ordinal))
         "live reviewed official 0.9.5 archive and all file hashes match: " + result.Detail);
     Require((await live.LoadCachedAsync()) is { SupportedLayout: true }, "live cache rechecks every decompressed byte");
     Require((await live.EnsureLatestAsync()).State == UpdateState.UpToDate, "live latest identity is rechecked");
+    using var futureClient = new HttpClient(new PackageHandler(fixture) { Tag = "v99.1.0" });
+    using var future = new OptiScalerReleaseService(Path.Combine(root, "live"), futureClient);
+    var transition = await future.EnsureLatestAsync();
+    Require(transition.Package?.Release == result.Package!.Release && transition.PendingRelease?.Version == "v99.1.0",
+        "an unknown OptiScaler archive keeps the previous verified package usable");
+    File.Delete(Path.Combine(root, "live", "full", "usable.json"));
+    using var disconnected = new OptiScalerReleaseService(Path.Combine(root, "live"), new HttpClient(new OfflineHandler()));
+    var recovered = await disconnected.EnsureLatestAsync();
+    Require(recovered.State == UpdateState.OfflineCache && recovered.Package?.Release == result.Package.Release
+        && recovered.PendingRelease == transition.PendingRelease, "offline v0.8.0 cache recovers the orphaned reviewed archive");
     var library = Path.Combine(result.Package!.Directory, "OptiScaler.dll");
     await File.AppendAllTextAsync(library, "inert test tamper");
-    Require(await live.LoadCachedAsync() is null, "live cache detects a modified reviewed binary without loading it");
+    Require(await live.LoadCachedAsync() is { SupportedLayout: false }, "tampered fallback binary is never returned as usable");
 }
 Console.WriteLine($"PASS {count} OptiScaler release checks. No DLL, setup script or game was executed.");
 

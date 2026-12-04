@@ -145,6 +145,18 @@ try
         var result = await live.EnsureLatestAsync();
         Require(result.Package is { SupportedLayout: true }, "actual official ASI and licence match the reviewed recipe: " + result.Detail);
         await OptiPatcherReleaseService.ValidatePackageAsync(result.Package!);
+        if (result.PendingRelease is not null)
+        {
+            Require(result.Package!.Release.Version == "v0.42" && result.PendingRelease.Sha256 != result.Package.Release.Sha256,
+                "fresh cache selects the exact reviewed version while an unknown upstream ASI is pending");
+            File.Delete(Path.Combine(root, "live-official-data", "usable.json"));
+            using var offline = new OptiPatcherReleaseService(Path.Combine(root, "live-official-data"), new HttpClient(new OfflineHandler()));
+            var restored = await offline.EnsureLatestAsync();
+            Require(restored.State == UpdateState.OfflineCache && restored.Package?.Release == result.Package.Release
+                && restored.PendingRelease == result.PendingRelease, "offline v0.8.0 orphaned reviewed ASI recovered without a pointer");
+            var exact = await offline.LoadCachedForReleaseAsync(result.Package.Release);
+            Require(exact?.Directory == restored.Package?.Directory, "exact recorded ASI and license remain available for repair");
+        }
         Require((await live.LoadCachedAsync()) is { SupportedLayout: true, Files.Count: 2 }, "actual plugin cache validates offline without loading the ASI");
         Require((await live.EnsureLatestAsync()).State == UpdateState.UpToDate, "actual official latest asset identity is unchanged");
     }

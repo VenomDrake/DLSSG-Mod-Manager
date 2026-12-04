@@ -101,6 +101,7 @@
            <StackPanel Grid.Column="1"><TextBlock x:Name="GameSupportTitle" FontSize="16" FontWeight="SemiBold"/><TextBlock TextWrapping="Wrap" x:Name="GameSupportReason" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/></StackPanel>
           </Grid>
          </Border>
+         <TextBlock x:Name="PackageNotice" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{StaticResource Muted}" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
          <TextBlock x:Name="QuickSummaryText" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,14,0,0"/>
          <ItemsControl x:Name="ImportantChecksList" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite">
           <ItemsControl.ItemTemplate><DataTemplate>

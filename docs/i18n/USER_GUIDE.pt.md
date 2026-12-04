@@ -2,7 +2,7 @@
 
 **Idioma:** [English](../USER_GUIDE.md) · [Italiano](USER_GUIDE.it.md) · [简体中文](USER_GUIDE.zh-Hans.md) · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · **Português** · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-Para o **gerenciador 0.8.0** no **Windows 10/11 x64**. Os nomes abaixo se baseiam na interface em inglês e são apresentados aqui traduzidos; escolha seu idioma no canto superior direito do aplicativo. Este é um gerenciador independente para os projetos originais, e não um aplicativo oficial da NVIDIA, AMD, Intel, ANR ou OptiScaler.
+Para o **gerenciador 0.8.1** no **Windows 10/11 x64**. Os nomes abaixo se baseiam na interface em inglês e são apresentados aqui traduzidos; escolha seu idioma no canto superior direito do aplicativo. Este é um gerenciador independente para os projetos originais, e não um aplicativo oficial da NVIDIA, AMD, Intel, ANR ou OptiScaler.
 
 **Conteúdo:** [Início rápido](#start) · [Segurança](#safety) · [Download](#install) · [Escolher uma tecnologia](#choose-provider) · [Tela e botões](#screen) · [Primeira instalação](#first-install) · [Verificações](#checks) · [Configurações SM86](#sm86) · [Configurações ANR](#anr) · [Configurações OptiScaler](#optiscaler) · [Configurações no jogo](#in-game) · [Confirmação do resultado](#verify) · [Atualizações](#updates) · [Instalação e backups](#backup) · [Solução de problemas](#troubleshooting) · [Arquivos e ajuda](#files) · [Glossário](#glossary) · [Fontes](#sources)
 
@@ -58,7 +58,7 @@ Escolha em **Ampliação e geração de quadros**. Neste guia, uma tecnologia ta
 
 HAGS e NVIDIA R580 **não são requisitos universais** herdados por ANR ou OptiScaler. A **saída** DLSS nativa no OptiScaler ainda exige NVIDIA RTX e a biblioteca de execução DLSS do jogo. O OptiScaler não faz todos os mecanismos funcionarem em todas as GPUs.
 
-Os procedimentos revisados pelo gerenciador 0.8.0 são **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Um download mais recente do projeto original pode continuar bloqueado até que seus requisitos alterados sejam revisados.
+Os procedimentos revisados pelo gerenciador 0.8.1 são **SM86 0.4.1/0.4.2/0.4.3**, **ANR FG-V.B15/B17** e **OptiScaler 0.9.5**. Um download mais recente do projeto original pode continuar bloqueado até que seus requisitos alterados sejam revisados.
 
 Use **Recomendar para mim** para escolher uma tecnologia de ampliação ou geração de quadros. Você também pode selecioná-la manualmente. Escolha seu objetivo. Se houver várias GPUs na lista, indique a usada pelo jogo. Leia o motivo da recomendação e selecione a tecnologia sugerida para repetir as verificações. A instalação precisa da sua confirmação.
 
@@ -211,7 +211,7 @@ Para um primeiro teste somente de ampliação, mantenha **ambos os campos desati
 | **Intel XeSS Frame Generation** (`xefg`) | Exige os recursos de GPU do mecanismo, incluindo suporte DP4a adequado e condições apropriadas do jogo/da tela. Não é ativado para todos os dispositivos Intel, AMD ou NVIDIA apenas porque seu fabricante foi detectado. O suporte a múltiplos quadros tem outros limites no projeto original. |
 | **Nukem · FSR 3** (`nukems`) | Usa o caminho DLSSG-to-FSR3 incluído e revisado. Obrigatório quando a entrada selecionada é Nukem. |
 
-O gerenciador 0.8.0 bloqueia a FG selecionada em um caminho **DX11** detectado. Para um caminho **Vulkan** detectado, o par FG revisado e permitido é **Nukem → Nukem**. Os outros caminhos FG oferecidos exigem DX12; indícios de API desconhecidos ainda precisam de confirmação no jogo. Esses controles não tornam compatível uma integração de jogo sem suporte.
+O gerenciador 0.8.1 bloqueia a FG selecionada em um caminho **DX11** detectado. Para um caminho **Vulkan** detectado, o par FG revisado e permitido é **Nukem → Nukem**. Os outros caminhos FG oferecidos exigem DX12; indícios de API desconhecidos ainda precisam de confirmação no jogo. Esses controles não tornam compatível uma integração de jogo sem suporte.
 
 ### Outros controles e configurações avançadas
 
@@ -277,6 +277,8 @@ Um registro parcial, inacabado ou grande demais não permite estabelecer uma ses
 
 <a id="updates"></a>
 ## 13. Três coisas diferentes podem ser atualizadas
+
+O gerenciador verifica automaticamente os novos pacotes SM86, incluindo a versão 0.4.3. Se uma atualização precisar de análise, você ainda pode iniciar o jogo, verificar a instalação e consultar seus backups. Quando um pacote compatível está disponível, o gerenciador mostra qual versão você pode aplicar.
 
 | Atualização | Como funciona |
 |---|---|
@@ -372,4 +374,4 @@ Os relatórios são salvos localmente, não enviados automaticamente. Não há c
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), de seus colaboradores, usa **licença MIT**. Sua licença original é preservada junto ao plugin opcional.
 - [Visão geral do gerenciador](README.pt.md) e [avisos de terceiros](../../THIRD_PARTY_NOTICES.md).
 
-Este guia descreve os **controles expostos pelo gerenciador 0.8.0** e seus procedimentos de provedor revisados. Não é uma garantia de compatibilidade de todos os jogos, um teste de desempenho nem um manual completo de todas as opções das interfaces sobrepostas dos projetos originais. Para recursos avançados exclusivos desses projetos, use a documentação original da versão correspondente.
+Este guia descreve os **controles expostos pelo gerenciador 0.8.1** e seus procedimentos de provedor revisados. Não é uma garantia de compatibilidade de todos os jogos, um teste de desempenho nem um manual completo de todas as opções das interfaces sobrepostas dos projetos originais. Para recursos avançados exclusivos desses projetos, use a documentação original da versão correspondente.

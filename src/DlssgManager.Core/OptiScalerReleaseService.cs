@@ -70,40 +70,49 @@ public sealed class OptiScalerReleaseService : IDisposable
         CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        const string variant = "full";
         await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            progress?.Report(new("checking_update"));
+            var result = await CreateCache(cancellationToken).RefreshAsync(
+                () => ReadLatestAsync(cancellationToken),
+                (release, pointer) => DownloadPackageAsync(release, pointer, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
+            return new(result.State, result.Package, result.Detail) { Issue = result.Issue, PendingRelease = result.PendingRelease };
+        }
+        finally { _operationLock.Release(); }
+    }
+
+    private VerifiedReleaseCache<ReleasePackage> CreateCache(CancellationToken cancellationToken)
+        => new(Path.Combine(_cacheRoot, "full"), ReviewedReleaseAssets.OptiScaler,
+            pointer => ReadPointerAsync(Path.Combine(Path.Combine(_cacheRoot, "full"), pointer), cancellationToken),
+            release => LoadCachedForReleaseAsync(release, cancellationToken));
+
+    private async Task<ReleaseInfo> ReadLatestAsync(CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        using var response = await SendTrustedAsync(new Uri(LatestReleaseUrl), timeout.Token).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return ParseLatestRelease(await ReadLimitedAsync(response.Content, MaximumMetadataBytes, timeout.Token).ConfigureAwait(false));
+    }
+
+    private async Task<ReleasePackage> DownloadPackageAsync(ReleaseInfo release, string pointer, IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        const string variant = "full";
         string? stage = null;
-        ReleasePackage? cached = null;
         try
         {
             EnsureCacheRoot();
             var variantRoot = Path.Combine(_cacheRoot, variant);
             EnsureSafeDirectory(variantRoot);
-            progress?.Report(new("checking_update"));
-            cached = await LoadCachedAsync(cancellationToken).ConfigureAwait(false);
-            ReleaseInfo release;
-            try
-            {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(TimeSpan.FromSeconds(30));
-                using var response = await SendTrustedAsync(new Uri(LatestReleaseUrl), timeout.Token).ConfigureAwait(false);
-                response.EnsureSuccessStatusCode();
-                release = ParseLatestRelease(await ReadLimitedAsync(response.Content, MaximumMetadataBytes, timeout.Token).ConfigureAwait(false));
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-            catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
-            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
-            if (cached is not null && ReleaseService.SameAsset(cached.Release, release)) return new(UpdateState.UpToDate, cached);
             stage = Path.Combine(variantRoot, ".staging-" + Guid.NewGuid().ToString("N"));
             EnsureSafeDirectory(stage);
             var archive = Path.Combine(stage, "release.7z");
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
                 timeout.CancelAfter(TimeSpan.FromMinutes(10));
-                try { await DownloadAsync(release, archive, progress, timeout.Token).ConfigureAwait(false); }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-                catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
-                { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
+                await DownloadAsync(release, archive, progress, timeout.Token).ConfigureAwait(false);
             }
             if (!(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The OptiScaler archive SHA-256 does not match GitHub metadata.");
@@ -115,62 +124,82 @@ public sealed class OptiScalerReleaseService : IDisposable
                 await ExtractVerifiedArchiveAsync(archive, packageDirectory, cancellationToken).ConfigureAwait(false);
             else EnsureSafeDirectory(packageDirectory);
             var package = await ValidatePackageAsync(packageDirectory, release, cancellationToken).ConfigureAwait(false);
-            var key = $"{release.ReleaseId}-{release.AssetId}-{release.Sha256[..16].ToLowerInvariant()}";
+            var key = VerifiedCacheFiles.Key(release);
+            if (pointer == "usable.json" && !package.SupportedLayout) throw new InvalidDataException("The fallback package did not pass its recipe checks.");
+            var json = JsonSerializer.Serialize(new CacheState(release, key, variant), JsonOptions);
+            await VerifiedCacheFiles.WriteAsync(Path.Combine(stage, "cache-state.json"), json, cancellationToken).ConfigureAwait(false);
             var containers = Path.Combine(variantRoot, "packages");
             EnsureSafeDirectory(containers);
             var destination = Path.Combine(containers, key);
             PromoteStage(stage, destination);
             stage = null;
-            var state = new CacheState(release, key, variant);
-            var temporary = Path.Combine(variantRoot, ".current-" + Guid.NewGuid().ToString("N") + ".json");
-            try
-            {
-                await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(state, JsonOptions), cancellationToken).ConfigureAwait(false);
-                RejectReparsePoint(Path.Combine(variantRoot, "current.json"));
-                File.Move(temporary, Path.Combine(variantRoot, "current.json"), true);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            await VerifiedCacheFiles.WriteAsync(Path.Combine(variantRoot, pointer), json, cancellationToken).ConfigureAwait(false);
             progress?.Report(new("download_complete", 100, release.Version));
-            return new(UpdateState.Downloaded, package with { Directory = Path.Combine(destination, "package") });
+            return package with { Directory = Path.Combine(destination, "package") };
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, SafeError(error)) { Issue = UpdateResult.ClassifyFailure(error) }; }
-        finally { if (stage is not null) TryDeleteStage(stage); _operationLock.Release(); }
+        finally { if (stage is not null) TryDeleteStage(stage); }
     }
 
-    /// <summary>Rechecks the archive and every extracted file against its contents, including extra files.</summary>
-    public async Task<ReleasePackage?> LoadCachedAsync(CancellationToken cancellationToken = default)
+    public Task<ReleasePackage?> LoadCachedAsync(CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        const string variant = "full";
+        return CreateCache(cancellationToken).LoadAsync();
+    }
+
+    public Task<ReleasePackage?> LoadCachedForRecordAsync(InstallationRecord record, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (record.Provider != ModProvider.OptiScaler) return Task.FromResult<ReleasePackage?>(null);
+        return VerifiedCacheFiles.FindRecordAsync(Path.Combine(_cacheRoot, "full"), record, ReviewedReleaseAssets.OptiScaler,
+            path => ReadPointerAsync(path, cancellationToken), release => LoadCachedForReleaseAsync(release, cancellationToken));
+    }
+
+    private async Task<ReleasePackage?> ReadPointerAsync(string path, CancellationToken cancellationToken)
+    {
         try
         {
-            var variantRoot = Path.Combine(_cacheRoot, variant);
-            var statePath = Path.Combine(variantRoot, "current.json");
-            if (!File.Exists(statePath)) return null;
-            RejectAllAncestors(statePath);
-            if (new FileInfo(statePath).Length > MaximumMetadataBytes) return null;
-            var state = JsonSerializer.Deserialize<CacheState>(await File.ReadAllTextAsync(statePath, cancellationToken).ConfigureAwait(false), JsonOptions);
-            if (state?.Release is null || state.Variant != variant || string.IsNullOrEmpty(state.PackageKey) || !Regex.IsMatch(state.PackageKey, @"^\d+-\d+-[a-f0-9]{16}$", RegexOptions.CultureInvariant)
-                || !IsSha256(state.Release.Sha256) || state.Release.Size is <= 0 or > MaximumArchiveBytes) return null;
-            ValidateReleaseUrls(state.Release);
-            ValidateAssetIdentity(state.Release);
-            if (state.Release.ReleaseId <= 0 || state.Release.AssetId <= 0
-                || state.PackageKey != $"{state.Release.ReleaseId}-{state.Release.AssetId}-{state.Release.Sha256[..16].ToLowerInvariant()}") return null;
-            var container = Path.Combine(variantRoot, "packages", state.PackageKey);
-            var archive = Path.Combine(container, "release.7z");
-            RejectAllAncestors(archive);
-            if (!File.Exists(archive) || new FileInfo(archive).Length != state.Release.Size
-                || !(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(state.Release.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
-            var directory = Path.Combine(container, "package");
-            if (!Directory.Exists(directory)) return null;
-            if (IsReviewedArchive(state.Release))
-                await VerifyExtractionAgainstArchiveAsync(archive, directory, cancellationToken).ConfigureAwait(false);
-            else if (EnumerateSafeFiles(directory, cancellationToken).Any()) return null;
-            return await ValidatePackageAsync(directory, state.Release, cancellationToken).ConfigureAwait(false);
+            var state = await VerifiedCacheFiles.ReadAsync<CacheState>(path, JsonOptions, cancellationToken).ConfigureAwait(false);
+            return await ValidateCacheAsync(state, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return null; }
+        catch (Exception error) when (VerifiedCacheFiles.IsDataError(error)) { return null; }
+    }
+
+    public async Task<ReleasePackage?> LoadCachedForReleaseAsync(ReleaseInfo release, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        try
+        {
+            if (release.ReleaseId <= 0 || release.AssetId <= 0 || release.Sha256 is null
+                || !Regex.IsMatch(release.Sha256, @"\A[a-fA-F0-9]{64}\z")) return null;
+            var state = new CacheState(release, VerifiedCacheFiles.Key(release), "full");
+            return await ValidateCacheAsync(state, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception error) when (VerifiedCacheFiles.IsDataError(error)) { return null; }
+    }
+
+    private async Task<ReleasePackage?> ValidateCacheAsync(CacheState? state, CancellationToken cancellationToken)
+    {
+        var variantRoot = Path.Combine(_cacheRoot, "full");
+        const string variant = "full";
+        if (state?.Release is null || state.Variant != variant || string.IsNullOrEmpty(state.PackageKey) || !Regex.IsMatch(state.PackageKey, @"^\d+-\d+-[a-f0-9]{16}$", RegexOptions.CultureInvariant)
+            || !IsSha256(state.Release.Sha256) || state.Release.Size is <= 0 or > MaximumArchiveBytes) return null;
+        ValidateReleaseUrls(state.Release);
+        ValidateAssetIdentity(state.Release);
+        if (state.Release.ReleaseId <= 0 || state.Release.AssetId <= 0
+            || state.PackageKey != $"{state.Release.ReleaseId}-{state.Release.AssetId}-{state.Release.Sha256[..16].ToLowerInvariant()}") return null;
+        var container = Path.Combine(variantRoot, "packages", state.PackageKey);
+        var archive = Path.Combine(container, "release.7z");
+        RejectAllAncestors(archive);
+        if (!File.Exists(archive) || new FileInfo(archive).Length != state.Release.Size
+            || !(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(state.Release.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
+        var directory = Path.Combine(container, "package");
+        if (!Directory.Exists(directory)) return null;
+        if (IsReviewedArchive(state.Release))
+            await VerifyExtractionAgainstArchiveAsync(archive, directory, cancellationToken).ConfigureAwait(false);
+        else if (EnumerateSafeFiles(directory, cancellationToken).Any()) return null;
+        return await ValidatePackageAsync(directory, state.Release, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Inventories inert package data. Installation support requires the exact reviewed archive and full file recipe.</summary>
@@ -274,30 +303,7 @@ public sealed class OptiScalerReleaseService : IDisposable
         or SharpCompressException or NotSupportedException;
     private static bool IsSha256(string? value) => value is not null && Regex.IsMatch(value, "^[A-Fa-f0-9]{64}$", RegexOptions.CultureInvariant);
     private static string SafeError(Exception error) => error.Message.Length <= 500 ? error.Message : error.Message[..500];
-    private static void PromoteStage(string stage, string destination)
-    {
-        string? previous = null;
-        if (Directory.Exists(destination))
-        {
-            RejectReparsePoint(destination);
-            previous = destination + ".previous-" + Guid.NewGuid().ToString("N");
-            Directory.Move(destination, previous);
-        }
-        try { Directory.Move(stage, destination); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            // A failed promotion must not leave current.json pointing at a directory
-            // displaced by this operation. Keep all package bytes; do not retry a failed
-            // filesystem operation or make an unverified staging directory current.
-            if (previous is not null && !Directory.Exists(destination) && !File.Exists(destination))
-            {
-                try { RejectReparsePoint(previous); Directory.Move(previous, destination); }
-                catch (Exception recovery) when (recovery is IOException or UnauthorizedAccessException)
-                { throw new IOException("OptiScaler cache promotion failed; the previous package was retained but could not be restored.", new AggregateException(error, recovery)); }
-            }
-            throw;
-        }
-    }
+    private static void PromoteStage(string stage, string destination) => VerifiedCacheFiles.PromoteStage(stage, destination);
     private void EnsureCacheRoot() { RejectAllAncestors(_cacheRoot); EnsureSafeDirectory(_cacheRoot); }
     private static void RejectAllAncestors(string path)
     { for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current)) RejectReparsePoint(current); }
@@ -446,7 +452,7 @@ public sealed class OptiScalerReleaseService : IDisposable
                 lastReport = Environment.TickCount64;
             }
         }
-        if (received != release.Size) throw new IOException("The release download ended before the expected number of bytes was received.");
+        if (received != release.Size) throw new EndOfStreamException("The release download ended before the expected number of bytes was received.");
     }
 
     private async Task<HttpResponseMessage> SendTrustedAsync(Uri uri, CancellationToken token)

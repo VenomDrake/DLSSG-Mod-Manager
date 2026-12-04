@@ -73,7 +73,6 @@ public partial class MainWindow : Window
     {
         var startup = RunAsync(async token =>
         {
-            await UpdatePackageAsync(token);
             await InspectHardwareAsync(token);
             await DiscoverSteamAsync(token);
             var index = Array.IndexOf(App.Arguments, "--game");
@@ -84,6 +83,7 @@ public partial class MainWindow : Window
             }
             else SetStatus("idle");
         });
+        _ = CheckPackagesAsync();
         _ = CheckManagerUpdatesAsync();
         await startup;
         ShowManagerUpdateResult();
@@ -94,6 +94,7 @@ public partial class MainWindow : Window
     {
         if (_operation is not null) return;
         _operation = new CancellationTokenSource();
+        _foregroundCompleted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         OperationBar.Visibility = Visibility.Visible;
         OperationBar.IsIndeterminate = true;
         CancelButton.Visibility = Visibility.Visible;
@@ -112,6 +113,7 @@ public partial class MainWindow : Window
         {
             _operation.Dispose();
             _operation = null;
+            _foregroundCompleted.TrySetResult();
             OperationBar.Visibility = Visibility.Collapsed;
             CancelButton.Visibility = Visibility.Collapsed;
             RefreshButtons();
@@ -125,32 +127,17 @@ public partial class MainWindow : Window
         if (p.Percent is not null) OperationBar.Value = Math.Clamp(p.Percent.Value, 0, 100);
     });
 
-    private async Task UpdatePackageAsync(CancellationToken token)
-    {
-        var result = _provider switch
-        {
-            ModProvider.Anr => await _anrReleases.EnsureLatestAsync(_anrVariant, Progress(), token),
-            ModProvider.OptiScaler => await _optiReleases.EnsureLatestAsync(Progress(), token),
-            _ => await _releases.EnsureLatestAsync(Progress(), token)
-        };
-        _package = result.Package;
-        _updateState = result.State;
-        _packageIssue = result.Issue;
-        if (_provider == ModProvider.OptiScaler) await UpdateOptiPatcherPackageAsync(token);
-        RefreshSummaries();
-        SetStatus(result.State switch
-        {
-            UpdateState.UpToDate => "up_to_date", UpdateState.Downloaded => "download_complete",
-            UpdateState.OfflineCache => "offline_cache", _ => "update_failed"
-        }, result.Detail);
-        if (_scan is not null) await AnalyzeAsync(token);
-        RenderChecks();
-    }
-
     private async Task InspectHardwareAsync(CancellationToken token)
     {
         SetStatus("hardware_checking");
         _rawHardware = await _hardwareService.InspectAsync(token);
+        AdaptHardware();
+        SetStatus("idle");
+    }
+
+    private void AdaptHardware()
+    {
+        if (_rawHardware is null) return;
         _hardware = _provider switch
         {
             ModProvider.Anr => AnrSupport.AdaptHardware(_rawHardware),
@@ -159,7 +146,6 @@ public partial class MainWindow : Window
         };
         RefreshSummaries();
         RenderChecks();
-        SetStatus("idle");
     }
 
     private async Task DiscoverSteamAsync(CancellationToken token)
@@ -171,58 +157,81 @@ public partial class MainWindow : Window
         SteamPicker.ToolTip = Localization.Get(_steamGames.Count == 0 ? "no_steam_games" : "steam_library");
     }
 
+    private sealed record AnalyzedGame(GameScan Scan, InstallationRecord? Record, InstallationVerification? Integrity);
+
+    private async Task<AnalyzedGame> InspectGameAsync(string input, string? exe, ModProvider provider, ReleasePackage? package, CancellationToken token)
+    {
+        var scan = await _scanner.ScanAsync(input, package, exe, token, provider).ConfigureAwait(false);
+        InstallationRecord? record = null;
+        InstallationVerification? integrity = null;
+        if (scan.RenderingDirectory is { } directory)
+        {
+            try
+            {
+                record = await _installer.ReadRecordAsync(directory, token).ConfigureAwait(false);
+                if (record is not null) integrity = await _installer.VerifyInstallationAsync(directory, token).ConfigureAwait(false);
+            }
+            catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                SaveError(error);
+                scan = scan with { Checks = [..scan.Checks, new("mod_record", CheckLevel.Blocked, error.Message)] };
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return new(scan, record, integrity);
+    }
+
+    private bool SelectGameVariant(AnalyzedGame game)
+    {
+        if (_provider != ModProvider.Anr) return false;
+        // Switching a manager-owned standalone installation uses the full ANR package.
+        var variant = game.Record?.Provider == ModProvider.OptiScaler ? "full" : AnrSupport.RequiredVariant(game.Scan);
+        if (_anrVariant == variant) return false;
+        _anrVariant = variant;
+        _package = null;
+        _pendingRelease = null;
+        _packageIssue = PackageIssue.None;
+        _updateState = null;
+        _ = CheckPackagesAsync();
+        return true;
+    }
+
     private async Task AnalyzeAsync(CancellationToken token)
     {
         SetStatus("analyzing");
         _gameSupportAnalyzing = true;
         ResetGameAnalysis(false);
+        AnalyzedGame game;
         try
         {
-            var scan = await _scanner.ScanAsync(FolderPath.Text.Trim().Trim('"'), _package, _selectedExe, token, _provider);
-            InstallationRecord? record = null;
-            string? recordError = null;
-            try { record = scan.RenderingDirectory is null ? null : await _installer.ReadRecordAsync(scan.RenderingDirectory, token); }
-            catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
-            { SaveError(error); recordError = error.Message; }
-            token.ThrowIfCancellationRequested();
-            if (_provider == ModProvider.Anr)
-            {
-                // A manager-owned standalone installation is a complete provider switch,
-                // not adoption of an external ANR-compatible OptiScaler fork.
-                var variant = record?.Provider == ModProvider.OptiScaler ? "full" : AnrSupport.RequiredVariant(scan);
-                if (_package is null || _package.Provider != ModProvider.Anr || _package.Variant != variant)
-                {
-                    _anrVariant = variant;
-                    var result = await _anrReleases.EnsureLatestAsync(variant, Progress(), token);
-                    _package = result.Package; _updateState = result.State; _packageIssue = result.Issue;
-                    scan = await _scanner.ScanAsync(FolderPath.Text.Trim().Trim('"'), _package, _selectedExe, token, _provider);
-                }
-            }
-            if (recordError is not null)
-                scan = scan with { Checks = scan.Checks.Append(new CheckResult("mod_record", CheckLevel.Blocked, recordError)).ToArray() };
-            _scan = scan;
-            _record = record;
-            if (record is not null && scan.RenderingDirectory is { } directory)
-            {
-                try { _integrity = await _installer.VerifyInstallationAsync(directory, token); }
-                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
-                { SaveError(error); }
-            }
+            var input = FolderPath.Text.Trim().Trim('"');
+            game = await InspectGameAsync(input, _selectedExe, _provider, _package, token);
+            if (SelectGameVariant(game))
+                game = await InspectGameAsync(input, _selectedExe, _provider, null, token);
         }
         finally { _gameSupportAnalyzing = false; RefreshGameSupport(); }
+        ShowAnalyzedGame(game, restoreRecordedOptions: true);
+    }
+
+    private void ShowAnalyzedGame(AnalyzedGame game, bool restoreRecordedOptions)
+    {
+        if (_scan is not null && !string.Equals(_scan.RenderingExe, game.Scan.RenderingExe, StringComparison.OrdinalIgnoreCase))
+            ResetGameAnalysis(false);
+        _scan = game.Scan;
+        _record = game.Record;
+        _integrity = game.Integrity;
         _changingChoices = true;
         ExePicker.ItemsSource = _scan.Executables;
         ExePicker.SelectedItem = _scan.Executables.FirstOrDefault(x => string.Equals(x.Path, _scan.RenderingExe, StringComparison.OrdinalIgnoreCase));
         _changingChoices = false;
-        if (_record is not null && _record.Provider == _provider) ApplyOptions(_record.Options);
+        if (restoreRecordedOptions && _record is not null && _record.Provider == _provider) ApplyOptions(_record.Options);
         RefreshSummaries();
         RenderChecks();
         ReadLog(false);
         var support = GameSupportAssessment.Evaluate(_scan);
-        SetStatus(support.State == GameSupportState.Unsupported ? "support_unsupported"
+        SetStatus(PackageOnlyStatus() ?? (support.State == GameSupportState.Unsupported ? "support_unsupported"
             : support.State == GameSupportState.NeedsReview ? "support_requires_action"
-            : _package is { SupportedLayout: false } ? "package_recipe_unreviewed"
-            : PrechecksBlocked() ? "checks_blocked" : _verification?.Evaluated == true ? "verified" : "prechecks_only");
+            : PrechecksBlocked() ? "checks_blocked" : _verification?.Evaluated == true ? "verified" : "prechecks_only"));
     }
 
     private void RefreshSummaries()
@@ -236,7 +245,11 @@ public partial class MainWindow : Window
             UpdateState.OfflineCache => "offline_cache", UpdateState.Failed => "update_failed", _ => "checking_update"
         };
         PackageStatus.Text = Localization.Get(updateKey);
-        if (_package is { SupportedLayout: false }) PackageStatus.Text += "\n" + UnreviewedPackageHelp();
+        PackageNotice.Text = PendingPackageNotice();
+        PackageNotice.Visibility = PackageNotice.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (_packageCheck is not null) PackageStatus.Text = Localization.Get("checking_update");
+        else if (_pendingRelease is not null || _package is { SupportedLayout: false })
+            PackageStatus.Text = DescribePending(_pendingRelease ?? _package!.Release, _package?.SupportedLayout == true ? _package.Release : null);
         GpuName.Text = _hardware?.Gpus.FirstOrDefault(g => g.Eligible)?.Name ?? _hardware?.Gpus.FirstOrDefault()?.Name ?? "—";
         HardwareStatus.Text = _hardware is null ? Localization.Get("hardware_pending")
             : string.Join(" · ", _hardware.Gpus.Select(g => $"{g.Name} / {g.DriverVersion}"));
@@ -249,7 +262,7 @@ public partial class MainWindow : Window
             var state = _scan.ModState switch { ModState.Managed => "managed_install", ModState.RecognizedManual => "manual_install", _ => "not_installed" };
             GameSummary.Text = Localization.Get(state) + (_scan.InstalledVersion is null ? "" : " · v" + _scan.InstalledVersion);
             GameSummary.ToolTip = _scan.RenderingExe;
-            if (IsGameCurrent())
+            if (IsGameCurrent() && LatestSelectionVerified)
                 GameSummary.Text += "\n" + Localization.Get("up_to_date");
         }
         else { GameSummary.Text = Localization.Get("select_game_first"); GameSummary.ToolTip = null; }
@@ -259,7 +272,7 @@ public partial class MainWindow : Window
 
     private void RenderChecks()
     {
-        var checks = (_package?.Checks ?? []).Concat(_hardware?.Checks ?? []).Concat(_scan?.Checks ?? []).Concat(OptionChecks()).ToList();
+        var checks = (_package?.Checks ?? []).Concat(_hardware?.Checks ?? []).Concat(_scan?.Checks ?? []).Concat(OptionChecks()).Concat(DowngradeChecks()).ToList();
         if (_verification?.HagsActive == true)
             checks = checks.Select(c => c.Code == "hags_runtime" ? c with { Level = CheckLevel.Pass } : c).ToList();
         CheckList.ItemsSource = checks.Select(c => new CheckRow(Localization.Get(c.Code), c.Detail,
@@ -270,12 +283,13 @@ public partial class MainWindow : Window
         CheckCountsText.Text = string.Join(" · ", new[] { CheckLevel.Pass, CheckLevel.Warning, CheckLevel.Blocked }
             .Select(level => (level, count: checks.Count(c => c.Level == level))).Where(x => x.count > 0)
             .Select(x => x.count + " " + Localization.Get(x.level.ToString().ToLowerInvariant())));
-        BindBlockerGuidance(checks);
+        bool packageOnly = PackageOnlyStatus() is not null;
+        BindBlockerGuidance(checks, packageOnly);
         var showMainChecks = _scan is not null;
-        QuickSummaryText.Text = _scan is null ? "" : string.Join(" · ", new[] { CheckLevel.Pass, CheckLevel.Blocked }
+        QuickSummaryText.Text = _scan is null || packageOnly ? "" : string.Join(" · ", new[] { CheckLevel.Pass, CheckLevel.Blocked }
             .Select(level => (level, count: checks.Count(c => c.Level == level))).Where(x => x.count > 0)
             .Select(x => x.count + " " + Localization.Get(x.level.ToString().ToLowerInvariant())));
-        QuickSummaryText.Visibility = showMainChecks ? Visibility.Visible : Visibility.Collapsed;
+        QuickSummaryText.Visibility = showMainChecks && !packageOnly ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RefreshButtons()
@@ -283,6 +297,8 @@ public partial class MainWindow : Window
         if (UpdateButton is null) return;
         var idle = _operation is null;
         foreach (var button in new[] { UpdateButton, HardwareButton, FolderButton, ExeButton, AnalyzeButton, SteamButton }) button.IsEnabled = idle;
+        UpdateButton.IsEnabled = OptiPatcherRefreshButton.IsEnabled = idle && _packageCheck is null;
+        CancelButton.Visibility = idle && _packageCheck is null ? Visibility.Collapsed : Visibility.Visible;
         ImportantChecksList.IsEnabled = idle;
         FolderPath.IsEnabled = idle;
         SteamPicker.IsEnabled = idle;
@@ -317,7 +333,7 @@ public partial class MainWindow : Window
 
     private bool IsGameCurrent()
     {
-        if (_package is null || _package.Provider != _provider || _scan is null || _record?.State == "Disabled" || _updateState is not (UpdateState.UpToDate or UpdateState.Downloaded)) return false;
+        if (_package is not { SupportedLayout: true } || _package.Provider != _provider || _scan is null || _record?.State == "Disabled") return false;
         if (!IsOptiPatcherCurrent()) return false;
         if (_scan.ModState == ModState.RecognizedManual) return _scan.InstalledVersion == _package.Release.Version;
         return _record is not null && _record.Provider == _provider && _record.ReleaseId == _package.Release.ReleaseId && _record.AssetId == _package.Release.AssetId
@@ -326,7 +342,7 @@ public partial class MainWindow : Window
     private bool PrechecksBlocked() => _scan?.CanInstall != true || _scan.Provider != _provider
         || _package is not { SupportedLayout: true } || _package.Provider != _provider || _package.Checks.Any(c => c.Level == CheckLevel.Blocked)
         || _hardware is null || _hardware.Checks.Any(c => c.Level == CheckLevel.Blocked)
-        || OptionChecks().Any(c => c.Level == CheckLevel.Blocked);
+        || OptionChecks().Any(c => c.Level == CheckLevel.Blocked) || WouldDowngrade();
 
     private static string Value(ComboBox combo, string fallback) => (combo.SelectedItem as Choice)?.Value ?? fallback;
     private void Fill(ComboBox combo, IEnumerable<Choice> choices, string fallback)
@@ -431,7 +447,7 @@ public partial class MainWindow : Window
         try { File.AppendAllText(Path.Combine(App.DataDirectory, "application.log"), $"{DateTimeOffset.UtcNow:o} {error}\n"); } catch { }
     }
 
-    private async void Update_Click(object sender, RoutedEventArgs e) => await RunAsync(UpdatePackageAsync);
+    private async void Update_Click(object sender, RoutedEventArgs e) => await CheckPackagesAsync();
     private async void Hardware_Click(object sender, RoutedEventArgs e) => await RunAsync(InspectHardwareAsync);
     private async void Analyze_Click(object sender, RoutedEventArgs e) { _selectedExe = null; await RunAsync(AnalyzeAsync); }
     private async void SteamRefresh_Click(object sender, RoutedEventArgs e) => await RunAsync(DiscoverSteamAsync);
@@ -493,18 +509,23 @@ public partial class MainWindow : Window
         if (_scan?.RenderingDirectory is null || _record is not { } record || _operation is not null) return;
         async Task<(ReleasePackage?, OptiPatcherPackage?)> Packages(CancellationToken token)
         {
-            var package = _package?.Provider == record.Provider && _package.Variant == record.Variant ? _package : record.Provider switch
+            var package = record.Provider switch
             {
-                ModProvider.Anr => await _anrReleases.LoadCachedAsync(record.Variant, token),
-                ModProvider.OptiScaler => await _optiReleases.LoadCachedAsync(token),
-                _ => await _releases.LoadCachedAsync(token)
+                ModProvider.Anr => await _anrReleases.LoadCachedForRecordAsync(record, token),
+                ModProvider.OptiScaler => await _optiReleases.LoadCachedForRecordAsync(record, token),
+                _ => await _releases.LoadCachedForRecordAsync(record, token)
             };
-            var addon = record.Options.OptiPatcherEnabled ? _optiPatcherPackage ?? await _optiPatcherReleases.LoadCachedAsync(token) : null;
+            var addon = record.Options.OptiPatcherEnabled && record.OptiPatcherRelease is { } release
+                ? await _optiPatcherReleases.LoadCachedForReleaseAsync(release, token) : null;
             return (package, addon);
         }
-        var window = new MaintenanceWindow(_installer, _scan, SelectedGameTitle.Text, history, _readOnly, Packages) { Owner = this };
-        window.ShowDialog();
-        await RunAsync(async token => { await AnalyzeAsync(token); if (window.Changed) SetStatus("maint_done"); });
+        await RunAsync(async token =>
+        {
+            var window = new MaintenanceWindow(_installer, _scan, SelectedGameTitle.Text, history, _readOnly, Packages) { Owner = this };
+            window.ShowDialog();
+            await AnalyzeAsync(token);
+            if (window.Changed) SetStatus("maint_done");
+        });
     }
 
     private async void Disable_Click(object sender, RoutedEventArgs e)
@@ -589,7 +610,7 @@ public partial class MainWindow : Window
         }
         catch (Exception error) { SetStatus("operation_failed", error.Message); SaveError(error); }
     }
-    private void Cancel_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
+    private void Cancel_Click(object sender, RoutedEventArgs e) => (_operation ?? _packageCheck)?.Cancel();
     private static void Open(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
     private void Upstream_Click(object sender, RoutedEventArgs e) => Open(_provider switch
     { ModProvider.Anr => AnrReleaseService.RepositoryUrl, ModProvider.OptiScaler => OptiScalerReleaseService.RepositoryUrl, _ => ReleaseService.RepositoryUrl });
@@ -600,9 +621,11 @@ public partial class MainWindow : Window
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
         if (_operation is not null) { e.Cancel = true; _operation.Cancel(); SetStatus("close_busy"); return; }
-        _logTimer.Stop(); Localization.Changed -= LanguageChanged; _releases.Dispose(); _anrReleases.Dispose(); _optiReleases.Dispose();
+        _closing = true;
+        _packageCheck?.Cancel();
+        _logTimer.Stop(); Localization.Changed -= LanguageChanged;
         CloseTutorialTour();
         StopManagerUpdates();
-        _optiPatcherReleases.Dispose();
+        _ = DisposePackageServicesAsync();
     }
 }

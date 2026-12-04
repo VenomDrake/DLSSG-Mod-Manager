@@ -461,5 +461,9 @@
   "maint_title": "Installation and backups",
   "maint_pending": "An interrupted change must be recovered before repair.",
   "maint_addon_backup": "The installed OptiPatcher plugin is missing its recorded loader configuration or license. Restore a verified complete backup before repairing.",
-  "maint_status": "File status"
+  "maint_status": "File status",
+  "pkg_available_fallback": "Version {0} is awaiting support. You can use verified version {1}.",
+  "pkg_installed_usable": "Installed mod files match the installation record",
+  "pkg_update_pending": "Mod update pending verification",
+  "pkg_prevent_downgrade": "The available package is older than the installed version. You can keep playing or manage your backups."
 }

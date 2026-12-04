@@ -1,6 +1,4 @@
 using System.IO;
-using System.Net.Http;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -70,26 +68,8 @@ public partial class MainWindow
         OptiPatcherCheck.IsChecked = options.OptiPatcherEnabled;
     }
 
-    private async Task UpdateOptiPatcherPackageAsync(CancellationToken token)
-    {
-        try
-        {
-            var result = await _optiPatcherReleases.EnsureLatestAsync(Progress(), token);
-            _optiPatcherPackage = result.Package;
-            _optiPatcherState = result.State;
-            _optiPatcherIssue = result.Issue;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-        catch (Exception error) when (error is IOException or InvalidDataException or HttpRequestException or JsonException or
-            UnauthorizedAccessException or InvalidOperationException or KeyNotFoundException)
-        {
-            _optiPatcherIssue = UpdateResult.ClassifyFailure(error);
-            _optiPatcherPackage = await _optiPatcherReleases.LoadCachedAsync(token);
-            _optiPatcherState = _optiPatcherPackage is null ? UpdateState.Failed : UpdateState.OfflineCache;
-            SaveError(error);
-        }
-        RefreshOptiAdvancedUi();
-    }
+    private string PatcherAssessmentVersion() => _optiPatcherPackage is { SupportedLayout: true } reviewed
+        ? reviewed.Release.Version : _record?.OptiPatcherRelease?.Version ?? _optiPatcherPackage?.Release.Version ?? "unknown";
 
     private IReadOnlyList<CheckResult> OptiPatcherChecks()
     {
@@ -100,7 +80,7 @@ public partial class MainWindow
         if (_scan is null) checks.Add(new("opti_patcher_game", CheckLevel.Blocked, Localization.Get("select_game_first")));
         else
         {
-            checks.AddRange(OptiPatcherSupport.Assess(_scan, _optiPatcherPackage?.Release.Version ?? "unknown").Checks);
+            checks.AddRange(OptiPatcherSupport.Assess(_scan, PatcherAssessmentVersion()).Checks);
             if (_scan.RenderingDirectory is { } directory)
                 checks.AddRange(InstallService.EvaluateOptiPatcherConflicts(directory, _record));
         }
@@ -113,8 +93,7 @@ public partial class MainWindow
         var enabled = OptiPatcherCheck.IsChecked == true;
         if (!enabled) return _record?.Options.OptiPatcherEnabled != true;
         if (_record?.Options.OptiPatcherEnabled != true || _record.OptiPatcherRelease is not { } installed ||
-            _optiPatcherPackage is not { SupportedLayout: true } package ||
-            _optiPatcherState is not (UpdateState.UpToDate or UpdateState.Downloaded)) return false;
+            _optiPatcherPackage is not { SupportedLayout: true } package) return false;
         return installed.ReleaseId == package.Release.ReleaseId && installed.AssetId == package.Release.AssetId &&
             string.Equals(installed.Sha256, package.Release.Sha256, StringComparison.OrdinalIgnoreCase);
     }
@@ -124,21 +103,24 @@ public partial class MainWindow
         if (OptiPatcherStatusText is null) return;
         FillFsr4Models();
         var package = _optiPatcherPackage;
-        OptiPatcherPackageText.Text = package is null ? "—" : "OptiPatcher " + package.Release.Version + " · " +
-            (OptiPatcherReleaseService.ReviewedSourceCommit(package.Release.Version)?[..7] ?? "?") +
-            (package.Release.Version == "rolling" ? " · " + OptiPatcherReleaseService.ReviewedRollingBuildDate : "");
+        OptiPatcherPackageText.Text = package is null ? "—" : "OptiPatcher " + package.Release.Version;
+        if (package is { SupportedLayout: true } && OptiPatcherReleaseService.ReviewedSourceCommit(package.Release.Version) is { } commit)
+            OptiPatcherPackageText.Text += " · " + commit[..7] +
+                (package.Release.Version == "rolling" ? " · " + OptiPatcherReleaseService.ReviewedRollingBuildDate : "");
         var key = package is null ? _optiPatcherState is null ? "opti_patcher_checking" : "opti_patcher_missing"
             : !package.SupportedLayout ? "opti_patcher_unknown"
             : OptiPatcherCheck.IsChecked != true ? _record?.Options.OptiPatcherEnabled == true ? "opti_patcher_identity" : "opti_patcher_off"
             : _optiPatcherState == UpdateState.OfflineCache ? "offline_cache"
             : _optiPatcherState == UpdateState.Failed ? "update_failed"
             : IsOptiPatcherCurrent() ? "up_to_date" : "opti_patcher_identity";
-        OptiPatcherStatusText.Text = Localization.Get(key);
+        OptiPatcherStatusText.Text = _pendingPatcherRelease is { } pending
+            ? DescribePending(pending, package is { SupportedLayout: true } ? package.Release : null) : Localization.Get(key);
         if (OptiPatcherCheck.IsChecked == true && _scan is not null)
         {
-            var assessment = OptiPatcherSupport.Assess(_scan, package?.Release.Version ?? "unknown");
-            if (!assessment.CanInstall) OptiPatcherStatusText.Text += "\n" + Localization.Get("opti_patcher_game");
-            else OptiPatcherStatusText.Text += "\n" + Localization.Get("opti_patcher_version");
+            var assessment = OptiPatcherSupport.Assess(_scan, PatcherAssessmentVersion());
+            if (assessment.ExecutableRecognized) OptiPatcherStatusText.Text += "\n" + Localization.Get("opti_patcher_version");
+            else if (package is { SupportedLayout: true })
+                OptiPatcherStatusText.Text += "\n" + Localization.Get("opti_patcher_game");
         }
         if (_provider == ModProvider.OptiScaler && _record is { State: "Installed", Options.OptiPatcherEnabled: true } &&
             _verification is { PartialLog: false, OptiPatcherLoaded: true, LogTimestamp: { } loggedAt } && loggedAt >= _record.InstalledAt)
@@ -149,21 +131,14 @@ public partial class MainWindow
     private void RefreshOptiAdvancedChecks()
     {
         if (!_optiAdvancedReady || _changingChoices || _provider != ModProvider.OptiScaler) return;
+        RefreshSummaries();
         RenderChecks();
-        RefreshButtons();
-        RefreshOptiAdvancedUi();
-        RefreshGameSupport();
     }
 
     private void OptiAdvanced_Changed(object sender, SelectionChangedEventArgs e) => RefreshOptiAdvancedChecks();
     private void OptiSharpness_Changed(object sender, TextChangedEventArgs e) => RefreshOptiAdvancedChecks();
     private void OptiPatcher_Changed(object sender, RoutedEventArgs e) => RefreshOptiAdvancedChecks();
-    private async void OptiPatcherRefresh_Click(object sender, RoutedEventArgs e) => await RunAsync(async token =>
-    {
-        await UpdateOptiPatcherPackageAsync(token);
-        RenderChecks();
-        RefreshButtons();
-    });
+    private async void OptiPatcherRefresh_Click(object sender, RoutedEventArgs e) => await CheckPackagesAsync(patcherOnly: true);
 
     private string OptiAdvancedSummary(ModOptions options)
     {

@@ -461,5 +461,9 @@
   "maint_title": "Installation et sauvegardes",
   "maint_pending": "Il faut récupérer l’opération interrompue avant de lancer la réparation.",
   "maint_addon_backup": "La configuration enregistrée du chargeur ou la licence manque pour le module OptiPatcher installé. Restaurez une sauvegarde complète et vérifiée avant la réparation.",
-  "maint_status": "État des fichiers"
+  "maint_status": "État des fichiers",
+  "pkg_available_fallback": "La version {0} est en attente de vérification. Vous pouvez utiliser la version vérifiée {1}.",
+  "pkg_installed_usable": "Les fichiers du mod correspondent au registre d’installation",
+  "pkg_update_pending": "Mise à jour du mod en attente de vérification",
+  "pkg_prevent_downgrade": "Le paquet disponible est antérieur à la version installée. Vous pouvez continuer à jouer ou gérer vos sauvegardes."
 }

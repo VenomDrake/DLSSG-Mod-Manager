@@ -7,7 +7,7 @@ public sealed record ReleaseInfo(string Version, long ReleaseId, long AssetId, s
     string DownloadUrl, long Size, string Sha256, DateTimeOffset PublishedAt, string ReleaseUrl);
 public sealed record PackageFile(string Path, long Size, string Sha256);
 public sealed record ReleasePackage(ReleaseInfo Release, string Directory, IReadOnlyList<PackageFile> Files,
-    bool SupportedLayout, IReadOnlyList<CheckResult> Checks)
+    bool SupportedLayout, IReadOnlyList<CheckResult> Checks) : IReleasePayload
 {
     public ModProvider Provider { get; init; } = ModProvider.Sm86;
     public string Variant { get; init; } = "full";
@@ -16,6 +16,7 @@ public enum UpdateState { Downloaded, UpToDate, OfflineCache, Failed }
 public enum PackageIssue { None, Unavailable, Verification, LocalAccess }
 public sealed record UpdateResult(UpdateState State, ReleasePackage? Package, string Detail = "")
 {
+    public ReleaseInfo? PendingRelease { get; init; }
     public PackageIssue Issue { get; init; }
     public static PackageIssue ClassifyFailure(Exception error) => error switch
     {

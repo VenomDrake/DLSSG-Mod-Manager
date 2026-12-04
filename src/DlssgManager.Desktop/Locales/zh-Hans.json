@@ -461,5 +461,9 @@
   "maint_title": "安装与备份",
   "maint_pending": "请先恢复中断的操作，再进行修复。",
   "maint_addon_backup": "已安装的 OptiPatcher 插件缺少记录中的加载器配置或许可证。修复前请先还原一份经过验证的完整备份。",
-  "maint_status": "文件状态"
+  "maint_status": "文件状态",
+  "pkg_available_fallback": "版本 {0} 正在等待验证。你可以使用已验证的版本 {1}。",
+  "pkg_installed_usable": "模组文件与安装记录一致",
+  "pkg_update_pending": "模组更新正在等待验证",
+  "pkg_prevent_downgrade": "可用软件包比已安装的版本旧。你可以继续游戏或管理备份。"
 }

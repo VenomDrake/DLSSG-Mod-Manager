@@ -13,9 +13,9 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher) 由其贡献者开发，采用 **MIT 许可证**。原许可证会保存在可选插件旁。
 - **本管理器：** 独立的安装和诊断界面。原始模组的功劳归其作者所有；本管理器不将其成果归为己有，也不声称获得官方认可。
 
-## 稳定版管理器 0.8.0
+## 稳定版管理器 0.8.1
 
-[下载稳定版 v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
+[下载稳定版 v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). 管理器现为稳定版。**ANR 本身仍是上游测试版 FG-V.B17**；“测试版”标签指的是该技术，而非本次管理器发布。
 
 **0.5.1** 在 SM86 和 ANR 之外新增独立 OptiScaler。
 
@@ -26,6 +26,8 @@
 **0.7.0** · 选择游戏后，可点击“**帮我推荐**”，按你的显卡和目标获取技术建议。若安装受阻，管理器将说明原因和下一步操作。
 
 **0.8.0** · 验证已安装的模组、修复缺失文件或还原到以前的备份。修复和还原均可在确认前逐项预览文件更改。
+
+**0.8.1** · 管理器会自动检查新的 SM86 软件包，包括 0.4.3 版。如果更新需要进一步验证，你仍然可以启动游戏、检查已安装的文件和查看备份。有兼容的软件包时，管理器会显示可安装的版本。
 
 ### SM86 和 ANR 的要求
 
@@ -41,9 +43,9 @@
 
 ## 独立 OptiScaler
 
-**稳定版管理器 0.8.0 包含独立 OptiScaler 集成。**
+**稳定版管理器 0.8.1 包含独立 OptiScaler 集成。**
 
-[下载稳定版 v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 管理器 0.4.3 及更新版本会自动检查更新并显示通知；下载和安装管理器更新需要你的同意。由于仓库更名，0.4.2 及更早版本可能需要先手动更新一次。管理器更新不会修改游戏模组。
 
@@ -94,7 +96,7 @@ FSR/XeSS 高级控件涵盖 FSR4 升级、模型与内部预设，XeSS 管线与
 
 ## 下载与使用
 
-[下载稳定版 v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[下载稳定版 v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [便携 ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows 安装程序](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 运行便携包中的 `DLSSGModManager.exe`，或使用仅为当前用户安装的 `DLSSGModManager-Setup.msi`。发布的二进制程序无需单独安装 .NET、Python 或 CUDA Toolkit。
 
@@ -129,11 +131,11 @@ FSR/XeSS 高级控件涵盖 FSR4 升级、模型与内部预设，XeSS 管线与
 
 **MSI 安装版 0.2.0/0.2.1 的一次性修复：** 这些版本的应用内 MSI 更新可能出现 Windows Installer 错误 **1639**，或弹出其帮助窗口。请关闭管理器，从上方链接的发布页下载并**运行一次最新版 MSI 安装程序（0.2.2 或更高版本）**，保留原安装目录。安装 0.2.1 MSI 无法修复此缺陷。安装 0.2.2 后，后续应用内更新将使用已修复的更新程序。便携版安装不受此 MSI 问题影响。
 
-管理器更新与模组更新相互独立。更新管理器不会更改任何游戏中的安装。已审核的规则为 **SM86 0.4.1 / 0.4.2** 和 **ANR FG-V.B15 / FG-V.B17**。
+管理器更新与模组更新相互独立。更新管理器不会更改任何游戏中的安装。已审核的规则为 **SM86 0.4.1 / 0.4.2 / 0.4.3** 和 **ANR FG-V.B15 / FG-V.B17**。
 
 ## 支持范围与限制
 
-管理器运行于 **Windows 10/11 x64**。**SM86** 面向受支持的 **RTX 20/30** 显卡；已审核规则对应模组 **0.4.1 / 0.4.2**，要求 **R580 或更新的驱动**及 **310.9.16** 运行库。**ANR** 支持 **NVIDIA GTX 16 / RTX 20–50** 和 **AMD Radeon RX 5000/6000/7000/9000**，需要游戏通过 **Direct3D 12 或 Vulkan** 提供原生 DLSS Frame Generation，已审核规则为 **FG-V.B17**。**不支持 GTX 10 / Pascal。** 下载更新的上游版本并不代表其要求已获确认：未知规则仍会被阻止，直到管理器更新。
+管理器运行于 **Windows 10/11 x64**。**SM86** 面向受支持的 **RTX 20/30** 显卡；已审核规则对应模组 **0.4.1 / 0.4.2 / 0.4.3**，要求 **R580 或更新的驱动**及 **310.9.16** 运行库。**ANR** 支持 **NVIDIA GTX 16 / RTX 20–50** 和 **AMD Radeon RX 5000/6000/7000/9000**，需要游戏通过 **Direct3D 12 或 Vulkan** 提供原生 DLSS Frame Generation，已审核规则为 **FG-V.B17**。**不支持 GTX 10 / Pascal。** 下载更新的上游版本并不代表其要求已获确认：未知规则仍会被阻止，直到管理器更新。
 
 **SM86:** 游戏本身必须提供原生 DLSS Frame Generation，并以 DirectX 12 运行。当前原项目安装规则支持 310.x 运行库；更旧的运行库代际会被拒绝。更高倍率取决于游戏的集成方式。XeSS 最高为 4×；DLSS 6× 需要游戏集成本身支持。
 
@@ -185,7 +187,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## 发布自己的分支
 
-创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.8.0` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
+创建公开的 GitHub 仓库，并推送此源代码目录。随附的 Windows 工作流会对拉取请求和主分支推送进行构建与测试。推送如 `v0.8.1` 的标签时，还会使用该仓库的 Actions 令牌将二进制程序发布为 GitHub release。源代码不存储令牌，终端用户也不需要提供令牌。
 
 参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md)、[SECURITY.md](../../SECURITY.md) 和 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。此独立管理器采用 MIT 许可证；原项目模组材料遵循各自的条款。
 

@@ -10,8 +10,9 @@ public partial class MainWindow
     private PackageIssue _packageIssue;
     private sealed record BlockerRow(string Title, string Help, string Label, BlockerAction Action, Visibility ActionVisibility);
 
-    private void BindBlockerGuidance(IReadOnlyList<CheckResult> checks)
+    private void BindBlockerGuidance(IReadOnlyList<CheckResult> checks, bool packageOnly)
     {
+        if (packageOnly) { ImportantChecksList.ItemsSource = null; return; }
         var guidance = InstallBlockerGuidance.Explain(_scan, checks, _package, _packageIssue, _hardware is not null, _provider, _optiPatcherIssue);
         ImportantChecksList.ItemsSource = guidance.Select(item =>
         {
@@ -45,7 +46,7 @@ public partial class MainWindow
         if (_operation is not null || _scan is null || sender is not Button { Tag: BlockerAction action }) return;
         switch (action)
         {
-            case BlockerAction.RetryPackage: await RunAsync(UpdatePackageAsync); break;
+            case BlockerAction.RetryPackage: await CheckPackagesAsync(); break;
             case BlockerAction.CheckManager: await CheckManagerUpdatesAsync(showFeedback: true); break;
             case BlockerAction.Folder: Folder_Click(sender, e); break;
             case BlockerAction.Executable:
@@ -77,14 +78,17 @@ public partial class MainWindow
         var pcBlocked = state == GameSupportState.RequirementsDetected && PrechecksBlocked();
         if (pcBlocked) state = GameSupportState.InstallationBlocked;
 
+        var packageStatus = PackageOnlyStatus();
+        if (packageStatus is not null)
+            state = packageStatus == "pkg_installed_usable" ? GameSupportState.RequirementsDetected : GameSupportState.NeedsReview;
         var confirmed = state == GameSupportState.RequirementsDetected && _verification?.Evaluated == true;
-        var titleKey = _gameSupportAnalyzing ? "support_analyzing" : confirmed ? "verified" : state switch
+        var titleKey = _gameSupportAnalyzing ? "support_analyzing" : packageStatus ?? (confirmed ? "verified" : state switch
         {
             GameSupportState.Unsupported => "support_unsupported",
             GameSupportState.InstallationBlocked => "support_install_blocked",
             GameSupportState.RequirementsDetected => "support_prechecks_passed",
             _ => "support_requires_action"
-        };
+        });
         var (background, border, text, symbol) = state switch
         {
             GameSupportState.Unsupported => ("#321D29", "#854557", "#FFB1BD", "×"),
@@ -99,7 +103,7 @@ public partial class MainWindow
         GameSupportSymbol.Text = _gameSupportAnalyzing ? "…" : symbol;
         GameSupportTitle.Text = Localization.Get(titleKey);
         // Detailed reasons and next actions are rendered once, in the blocker list below.
-        GameSupportReason.Text = _gameSupportAnalyzing ? "" : confirmed ? ProviderLogScope()
+        GameSupportReason.Text = _gameSupportAnalyzing || packageStatus is not null ? "" : confirmed ? ProviderLogScope()
             : state == GameSupportState.RequirementsDetected || (state == GameSupportState.NeedsReview && _scan is not null
                 && !_scan.Checks.Any(c => c.Level == CheckLevel.Blocked))
                 ? string.Join("\n", assessment!.ReasonKeys.Select(Localization.Get)) : "";

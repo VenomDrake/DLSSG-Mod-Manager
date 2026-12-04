@@ -139,6 +139,53 @@ foreach (var problem in new[] { "provider-hash", "missing-pack", "wrong-kind", "
 using (var redirectClient = new HttpClient(new RedirectHandler()))
 using (var redirect = new AnrReleaseService(Path.Combine(root, "redirect"), redirectClient))
     Require((await redirect.EnsureLatestAsync()).State == UpdateState.Failed, "redirect to untrusted HTTP host rejected");
+// Simulate upgrading a v0.8.0 cache that has only current.json before upstream changes.
+var transitionRoot = Path.Combine(root, "transition");
+using (var known = new AnrReleaseService(transitionRoot, client))
+using (var nextClient = new HttpClient(new PackageHandler(Fixture.Archive("full", "V.B18"), Fixture.Archive("addon", "V.B18"), "V.B18")))
+using (var next = new AnrReleaseService(transitionRoot, nextClient))
+using (var disconnected = new AnrReleaseService(transitionRoot, offlineClient))
+{
+    foreach (var variant in new[] { "full", "addon" })
+    {
+        var seed = (await known.EnsureLatestAsync(variant)).Package!;
+        File.Delete(Path.Combine(Path.GetDirectoryName(seed.Directory)!, "cache-state.json"));
+        var result = await next.EnsureLatestAsync(variant);
+        Require(result.Package is { SupportedLayout: true, Release.Version: "FG-V.B17" } && result.Package.Variant == variant
+            && result.PendingRelease?.Version == "FG-V.B18", variant + " keeps the previous verified recipe beside the pending release");
+        var again = await next.EnsureLatestAsync(variant);
+        Require(again.State == UpdateState.UpToDate && again.Package?.Directory == seed.Directory && again.PendingRelease == result.PendingRelease,
+            variant + " repeated check reuses the pending download and the effective package");
+        var offlineResult = await disconnected.EnsureLatestAsync(variant);
+        Require(offlineResult.State == UpdateState.OfflineCache && offlineResult.Package?.Directory == seed.Directory
+            && offlineResult.PendingRelease?.Version == "FG-V.B18", variant + " offline restart preserves both release identities");
+        var record = new InstallationRecord { Provider = ModProvider.Anr, Variant = variant, Version = seed.Release.Version,
+            ReleaseId = seed.Release.ReleaseId, AssetId = seed.Release.AssetId, PackageSha256 = seed.Release.Sha256 };
+        Require((await next.LoadCachedForRecordAsync(record))?.Directory == seed.Directory, variant + " repair retrieves the recorded asset");
+        Require(await next.LoadCachedForRecordAsync(record with { AssetId = 99999 }) is null, variant + " repair never substitutes another identity");
+        await File.WriteAllTextAsync(Path.Combine(transitionRoot, variant, "current.json"), """{"Release":null,"PackageKey":null}""");
+        Require((await disconnected.LoadCachedAsync(variant))?.Directory == seed.Directory, variant + " broken latest pointer leaves verified cache usable offline");
+        var resumed = await known.EnsureLatestAsync(variant);
+        Require(resumed.Package?.SupportedLayout == true && resumed.PendingRelease is null, variant + " a supported latest release clears the pending notice");
+    }
+}
+var shared = Path.Combine(root, "parallel");
+var counting = new PackageHandler(full, addon);
+using (var http = new HttpClient(counting))
+using (var one = new AnrReleaseService(shared, http))
+using (var two = new AnrReleaseService(shared, http))
+{
+    var simultaneous = await Task.WhenAll(one.EnsureLatestAsync(), two.EnsureLatestAsync());
+    Require(simultaneous.Count(r => r.State == UpdateState.Downloaded) == 1
+        && simultaneous.Count(r => r.State == UpdateState.UpToDate) == 1 && counting.AssetRequests == 1,
+        "two manager instances download and promote the same archive only once");
+    using var held = new FileStream(Path.Combine(shared, "full", ".refresh.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+    using var timeout = new CancellationTokenSource(50);
+    var canceled = false;
+    try { await one.EnsureLatestAsync(cancellationToken: timeout.Token); }
+    catch (OperationCanceledException) when (timeout.IsCancellationRequested) { canceled = true; }
+    Require(canceled, "a refresh waiting on another manager instance can be canceled");
+}
 if (args.Contains("--live"))
 {
     using var live = new AnrReleaseService(Path.Combine(root, "live"));
@@ -200,10 +247,12 @@ static class Fixture
 sealed class PackageHandler(byte[] full, byte[] addon, string version = "V.B17") : HttpMessageHandler
 {
     public int AssetGeneration { get; set; }
+    public int AssetRequests;
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var result = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+        if (request.RequestUri!.AbsoluteUri != AnrReleaseService.LatestReleaseUrl) Interlocked.Increment(ref AssetRequests);
         result.Content = new ByteArrayContent(request.RequestUri!.AbsoluteUri == AnrReleaseService.LatestReleaseUrl ? Fixture.Metadata(full, addon, version, generation: AssetGeneration)
             : request.RequestUri.AbsolutePath.EndsWith("-addon.zip") ? addon : full);
         return Task.FromResult(result);

@@ -134,6 +134,17 @@ internal static class Program
             ReleaseId = info.ReleaseId, AssetId = info.AssetId, PackageSha256 = info.Sha256, OptiPatcherRelease = addonRelease };
         Set(window, "_record", record);
         Require((bool)Invoke(window, "IsGameCurrent")!, "current status includes matching optional addon identity");
+        Set(window, "_pendingPatcherRelease", unknown.Release);
+        Invoke(window, "RefreshSummaries");
+        var pendingMessage = Element<TextBlock>(window, "PackageNotice").Text;
+        Require(pendingMessage.Contains(unknown.Release.Sha256[..8]) && pendingMessage.Contains(addonRelease.Sha256[..8])
+            && !PrechecksBlocked(window), "rolling addon updates identify distinct builds even when upstream reused its tag and IDs");
+        Apply(window, Defaults);
+        Invoke(window, "RefreshSummaries");
+        Require(Element<TextBlock>(window, "PackageNotice").Visibility == Visibility.Collapsed
+            && !PrechecksBlocked(window), "unselected addon never gates standalone OptiScaler");
+        Set(window, "_pendingPatcherRelease", null);
+        Apply(window, on);
         Set(window, "_optiPatcherPackage", addon with { Release = addonRelease with { AssetId = addonRelease.AssetId + 1 } });
         Require(!(bool)Invoke(window, "IsGameCurrent")!, "new addon asset cannot hide behind an unchanged base-provider version");
         var evidence = new LogVerification(true, false, false, null, null, null, [], "opti_log_loaded")

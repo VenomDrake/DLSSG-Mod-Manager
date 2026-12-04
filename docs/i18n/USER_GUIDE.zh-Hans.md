@@ -2,7 +2,7 @@
 
 **语言：** [English](../USER_GUIDE.md) · [Italiano](USER_GUIDE.it.md) · **简体中文** · [हिन्दी](USER_GUIDE.hi.md) · [Español](USER_GUIDE.es.md) · [Français](USER_GUIDE.fr.md) · [العربية](USER_GUIDE.ar.md) · [বাংলা](USER_GUIDE.bn.md) · [Português](USER_GUIDE.pt.md) · [Русский](USER_GUIDE.ru.md) · [اردو](USER_GUIDE.ur.md)
 
-适用于 **Windows 10/11 x64** 上的 **管理器 0.8.0**。你可以在应用右上角选择界面语言。本管理器是原始项目的独立配套工具，不是 NVIDIA、AMD、Intel、ANR 或 OptiScaler 的官方应用。
+适用于 **Windows 10/11 x64** 上的 **管理器 0.8.1**。你可以在应用右上角选择界面语言。本管理器是原始项目的独立配套工具，不是 NVIDIA、AMD、Intel、ANR 或 OptiScaler 的官方应用。
 
 **目录：** [快速开始](#start) · [安全须知](#safety) · [下载](#install) · [选择技术](#choose-provider) · [界面与按钮](#screen) · [首次安装](#first-install) · [检查结果](#checks) · [SM86 设置](#sm86) · [ANR 设置](#anr) · [OptiScaler 设置](#optiscaler) · [游戏内设置](#in-game) · [验证结果](#verify) · [更新](#updates) · [安装与备份](#backup) · [故障排查](#troubleshooting) · [文件与求助](#files) · [术语表](#glossary) · [参考资料](#sources)
 
@@ -58,7 +58,7 @@
 
 HAGS 和 NVIDIA R580 **不是自动套用于 ANR 或 OptiScaler 的统一要求**。OptiScaler 的原生 **DLSS 输出**仍需要 NVIDIA RTX 和游戏的 DLSS 运行库。OptiScaler 并不能让所有后端在所有显卡上工作。
 
-管理器 0.8.0 已审核的安装方案为 **SM86 0.4.1/0.4.2**、**ANR FG-V.B15/B17**、**OptiScaler 0.9.5**。上游新包的要求尚未审核时，即使下载完成也可能不能安装。
+管理器 0.8.1 已审核的安装方案为 **SM86 0.4.1/0.4.2/0.4.3**、**ANR FG-V.B15/B17**、**OptiScaler 0.9.5**。上游新包的要求尚未审核时，即使下载完成也可能不能安装。
 
 点击“**帮我推荐**”，按超分辨率或帧生成目标选择技术。也可以自行选择。 选择你的目标。如果列出多块显卡，请选择游戏实际使用的那块。阅读推荐理由，选用建议的技术即可重新运行检查。安装前仍需你确认。
 
@@ -211,7 +211,7 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 | **Intel XeSS Frame Generation** (`xefg`) | 需要后端要求的 GPU 能力，包括适合的 DP4a 支持，以及对应的游戏/显示条件。仅识别为 Intel、AMD 或 NVIDIA 并不代表能够启用。多帧生成还有上游限制。 |
 | **Nukem · FSR 3** (`nukems`) | 使用已审核并随包提供的 DLSSG-to-FSR3 路径；选择 Nukem 输入时必须用这个输出。 |
 
-管理器 0.8.0 会在检测到 **DX11** 路径时阻止所选 FG。检测到 **Vulkan** 时，已审核允许的 FG 配对是 **Nukem → Nukem**。其他列出的 FG 路径需要 DX12；API 不明确时仍须在游戏内确认。这些控件不能让本来不支持的游戏集成变得兼容。
+管理器 0.8.1 会在检测到 **DX11** 路径时阻止所选 FG。检测到 **Vulkan** 时，已审核允许的 FG 配对是 **Nukem → Nukem**。其他列出的 FG 路径需要 DX12；API 不明确时仍须在游戏内确认。这些控件不能让本来不支持的游戏集成变得兼容。
 
 ### 其他控件与高级设置
 
@@ -277,6 +277,8 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 
 <a id="updates"></a>
 ## 13. 三种不同的更新
+
+管理器会自动检查新的 SM86 软件包，包括 0.4.3 版。如果更新需要进一步验证，你仍然可以启动游戏、检查已安装的文件和查看备份。有兼容的软件包时，管理器会显示可安装的版本。
 
 | 更新对象 | 工作方式 |
 |---|---|
@@ -372,4 +374,4 @@ DLSS-G 和 XeSS-FG 使用不同参数。界面中能看到某个引擎专用选�
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher) 由其贡献者开发，采用 **MIT 许可证**。原许可证会保存在可选插件旁。
 - [管理器概览](README.zh-Hans.md)与[第三方声明](../../THIRD_PARTY_NOTICES.md)。
 
-本教程说明的是**管理器 0.8.0 提供的控件**及其已审核的技术安装方案，不是所有游戏兼容的保证、性能基准测试，或上游覆盖界面全部高级功能的完整手册。只在上游中提供的高级功能，请使用对应版本的原始文档。
+本教程说明的是**管理器 0.8.1 提供的控件**及其已审核的技术安装方案，不是所有游戏兼容的保证、性能基准测试，或上游覆盖界面全部高级功能的完整手册。只在上游中提供的高级功能，请使用对应版本的原始文档。

@@ -13,9 +13,9 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), এর অবদানকারীদের তৈরি, **MIT লাইসেন্সযুক্ত**। মূল লাইসেন্স ঐচ্ছিক প্লাগইনের পাশে রাখা হয়।
 - **এই ম্যানেজার:** ইনস্টলেশন ও ত্রুটি নির্ণয়ের জন্য একটি স্বতন্ত্র ইন্টারফেস। মূল মডের কৃতিত্ব তার লেখকদেরই; এই ম্যানেজার তাঁদের কাজকে নিজের বলে দাবি করে না এবং কোনো আনুষ্ঠানিক অনুমোদনের দাবিও করে না।
 
-## স্থিতিশীল ম্যানেজার 0.8.0
+## স্থিতিশীল ম্যানেজার 0.8.1
 
-[স্থিতিশীল v0.8.0 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). ম্যানেজারটি স্থিতিশীল রিলিজ। **ANR নিজে এখনও মূল প্রকল্পের বিটা FG-V.B17**; বিটা লেবেলটি প্রযুক্তির জন্য, ম্যানেজারের এই সংস্করণের জন্য নয়।
+[স্থিতিশীল v0.8.1 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). ম্যানেজারটি স্থিতিশীল রিলিজ। **ANR নিজে এখনও মূল প্রকল্পের বিটা FG-V.B17**; বিটা লেবেলটি প্রযুক্তির জন্য, ম্যানেজারের এই সংস্করণের জন্য নয়।
 
 **0.5.1** সংস্করণে SM86 ও ANR-এর পাশাপাশি স্বাধীন OptiScaler যোগ হয়েছে।
 
@@ -26,6 +26,8 @@
 **0.7.0** · গেম বাছার পর “**আমাকে পরামর্শ দিন**” আপনার GPU ও লক্ষ্য অনুযায়ী প্রযুক্তির পরামর্শ দেয়। ইনস্টলেশন আটকালে সংশ্লিষ্ট পরীক্ষা এখন পরবর্তী পদক্ষেপ জানায়।
 
 **0.8.0** · ইনস্টল করা মডের ফাইল যাচাই করুন, অনুপস্থিত ফাইল মেরামত করুন অথবা আগের ব্যাকআপে ফিরে যান। মেরামত বা পুনরুদ্ধার নিশ্চিত করার আগে প্রতিটি ফাইলে কী বদলাবে তা দেখতে পারবেন।
+
+**0.8.1** · ম্যানেজার 0.4.3 সহ নতুন SM86 প্যাকেজগুলো স্বয়ংক্রিয়ভাবে যাচাই করে। কোনো আপডেটের আরও পরীক্ষা প্রয়োজন হলেও আপনি গেম চালু করতে, ইনস্টল করা ফাইল যাচাই করতে এবং ব্যাকআপ দেখতে পারেন। উপযুক্ত প্যাকেজ থাকলে কোন সংস্করণটি ইনস্টল করা যাবে তা ম্যানেজার দেখায়।
 
 ### SM86 ও ANR-এর প্রয়োজনীয়তা
 
@@ -41,9 +43,9 @@
 
 ## স্বাধীন OptiScaler
 
-**স্থিতিশীল ম্যানেজার 0.8.0-এ স্বাধীন OptiScaler সংযোজন রয়েছে।**
+**স্থিতিশীল ম্যানেজার 0.8.1-এ স্বাধীন OptiScaler সংযোজন রয়েছে।**
 
-[স্থিতিশীল সংস্করণ ডাউনলোড করুন v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[স্থিতিশীল সংস্করণ ডাউনলোড করুন v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 ম্যানেজার 0.4.3 ও নতুন সংস্করণ স্বয়ংক্রিয়ভাবে আপডেট খোঁজে এবং বিজ্ঞপ্তি দেখায়; ম্যানেজার আপডেট নামানো ও ইনস্টলে আপনার সম্মতি প্রয়োজন। রিপোজিটরির নাম বদলের কারণে 0.4.2 ও পুরোনো সংস্করণে প্রথমে একবার ম্যানুয়াল আপডেট লাগতে পারে। ম্যানেজার আপডেট গেমের মড বদলায় না।
 
@@ -94,7 +96,7 @@ OptiScaler লগ ডায়াগনস্টিক লোডিং দেখ
 
 ## ডাউনলোড ও ব্যবহার
 
-[স্থিতিশীল v0.8.0 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[স্থিতিশীল v0.8.1 ডাউনলোড করুন](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [পোর্টেবল ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows ইনস্টলার](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 পোর্টেবল প্যাকেজের `DLSSGModManager.exe` চালান, অথবা শুধু বর্তমান ব্যবহারকারীর জন্য ইনস্টল হওয়া `DLSSGModManager-Setup.msi` চালান। প্রকাশিত বাইনারি চালাতে আলাদাভাবে .NET, Python বা CUDA Toolkit ইনস্টল করতে হয় না।
 
@@ -129,11 +131,11 @@ OptiScaler লগ ডায়াগনস্টিক লোডিং দেখ
 
 **MSI দিয়ে ইনস্টল করা 0.2.0/0.2.1-এর জন্য একবারের সংশোধন:** এই সংস্করণগুলোর অ্যাপের ভেতর থেকে MSI আপডেট Windows Installer-এর **1639** ত্রুটির কারণে ব্যর্থ হতে পারে বা তার সহায়তা উইন্ডো খুলতে পারে। ম্যানেজার বন্ধ করুন, উপরে লিঙ্ক করা রিলিজ থেকে **সর্বশেষ MSI (0.2.2 বা পরবর্তী সংস্করণ) ডাউনলোড করে একবার চালান** এবং আগের ইনস্টলেশন ফোল্ডারই রাখুন। 0.2.1 MSI ইনস্টল করলে এই ত্রুটি ঠিক হয় না। 0.2.2 ইনস্টল হওয়ার পর অ্যাপের ভেতরের পরবর্তী আপডেটগুলো সংশোধিত আপডেটার ব্যবহার করবে। পোর্টেবল ইনস্টলেশন এই MSI সমস্যায় প্রভাবিত নয়।
 
-ম্যানেজার ও মোডের আপডেট আলাদা। ম্যানেজার আপডেট করলে কোনো গেমের ইনস্টলেশন বদলায় না। যাচাই করা পদ্ধতি হলো **SM86 0.4.1 / 0.4.2** ও **ANR FG-V.B15 / FG-V.B17**।
+ম্যানেজার ও মোডের আপডেট আলাদা। ম্যানেজার আপডেট করলে কোনো গেমের ইনস্টলেশন বদলায় না। যাচাই করা পদ্ধতি হলো **SM86 0.4.1 / 0.4.2 / 0.4.3** ও **ANR FG-V.B15 / FG-V.B17**।
 
 ## সমর্থনের পরিধি ও সীমাবদ্ধতা
 
-ম্যানেজার **Windows 10/11 x64**-এ চলে। **SM86** সমর্থিত **RTX 20/30** GPU-এর জন্য; যাচাই করা পদ্ধতি মোড **0.4.1 / 0.4.2**, **R580 বা নতুন ড্রাইভার** এবং **310.9.16** রানটাইম ব্যবহার করে। **ANR**, **NVIDIA GTX 16 / RTX 20–50** এবং **AMD Radeon RX 5000/6000/7000/9000** সমর্থন করে, **Direct3D 12 বা Vulkan**-এর মাধ্যমে নেটিভ DLSS Frame Generation চায় এবং যাচাই করা **FG-V.B17** পদ্ধতি ব্যবহার করে। **GTX 10 / Pascal সমর্থিত নয়।** নতুন মূল রিলিজ ডাউনলোড হওয়া তার প্রয়োজনীয়তার অনুমোদন নয়: ম্যানেজার আপডেট না হওয়া পর্যন্ত অজানা পদ্ধতি অবরুদ্ধ থাকে।
+ম্যানেজার **Windows 10/11 x64**-এ চলে। **SM86** সমর্থিত **RTX 20/30** GPU-এর জন্য; যাচাই করা পদ্ধতি মোড **0.4.1 / 0.4.2 / 0.4.3**, **R580 বা নতুন ড্রাইভার** এবং **310.9.16** রানটাইম ব্যবহার করে। **ANR**, **NVIDIA GTX 16 / RTX 20–50** এবং **AMD Radeon RX 5000/6000/7000/9000** সমর্থন করে, **Direct3D 12 বা Vulkan**-এর মাধ্যমে নেটিভ DLSS Frame Generation চায় এবং যাচাই করা **FG-V.B17** পদ্ধতি ব্যবহার করে। **GTX 10 / Pascal সমর্থিত নয়।** নতুন মূল রিলিজ ডাউনলোড হওয়া তার প্রয়োজনীয়তার অনুমোদন নয়: ম্যানেজার আপডেট না হওয়া পর্যন্ত অজানা পদ্ধতি অবরুদ্ধ থাকে।
 
 **SM86:** গেমে নিজস্ব DLSS Frame Generation থাকতে হবে এবং সেটি DirectX 12 দিয়ে চলতে হবে। বর্তমান মূল প্রকল্পের ইনস্টলেশন নিয়ম 310.x রানটাইম সমর্থন করে; পুরোনো রানটাইম প্রজন্ম গ্রহণ করা হয় না। বেশি গুণক পাওয়া গেমের ইন্টিগ্রেশনের ওপর নির্ভর করে। XeSS সর্বোচ্চ 4×; DLSS 6× ব্যবহার করতে গেমের ইন্টিগ্রেশনে তার সমর্থন থাকতে হবে।
 
@@ -185,7 +187,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## নিজের ফোর্ক প্রকাশ করুন
 
-একটি প্রকাশ্য GitHub রিপোজিটরি তৈরি করে এই source tree push করুন। সঙ্গে থাকা Windows workflow pull request এবং মূল branch-এ push-এর সময় বিল্ড ও পরীক্ষা চালায়। `v0.8.0`-এর মতো tag দিলে একই রিপোজিটরির Actions token ব্যবহার করে বাইনারিগুলো GitHub release হিসেবেও প্রকাশ করা হয়। source-এ কোনো token সংরক্ষণ করা হয় না এবং শেষ ব্যবহারকারীর token প্রয়োজন হয় না।
+একটি প্রকাশ্য GitHub রিপোজিটরি তৈরি করে এই source tree push করুন। সঙ্গে থাকা Windows workflow pull request এবং মূল branch-এ push-এর সময় বিল্ড ও পরীক্ষা চালায়। `v0.8.1`-এর মতো tag দিলে একই রিপোজিটরির Actions token ব্যবহার করে বাইনারিগুলো GitHub release হিসেবেও প্রকাশ করা হয়। source-এ কোনো token সংরক্ষণ করা হয় না এবং শেষ ব্যবহারকারীর token প্রয়োজন হয় না।
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) এবং [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) দেখুন। এই স্বতন্ত্র ম্যানেজার MIT লাইসেন্সে প্রকাশিত; মূল প্রকল্পের মড উপকরণের নিজস্ব শর্ত প্রযোজ্য।
 

@@ -64,6 +64,20 @@ public static partial class InstallationTests
         await ThrowsAsync<InvalidOperationException>(() => service.InstallAsync(update.Scan(ModState.Managed), update.Package with
         { Release = update.Package.Release with { Version = "0.3.0", ReleaseId = 3 } }, options));
 
+        var rollingBuild = update.Package.Release with { Version = "rolling", PublishedAt = DateTimeOffset.UtcNow };
+        var standalone = update.Package with { Provider = ModProvider.OptiScaler };
+        var pluginRecord = new InstallationRecord { Provider = ModProvider.OptiScaler, Version = standalone.Release.Version, OptiPatcherRelease = rollingBuild };
+        var olderPlugin = new OptiPatcherPackage(rollingBuild with { Sha256 = new string('b', 64), PublishedAt = rollingBuild.PublishedAt.AddDays(-1) }, "", [], true, []);
+        Assert(InstallService.WouldDowngrade(pluginRecord, standalone, olderPlugin), "an earlier rolling plugin cannot replace a newer build");
+        Assert(!InstallService.WouldDowngrade(pluginRecord, standalone), "an unused optional plugin does not prevent base package operations");
+
+        var november = rollingBuild with { Sha256 = OptiPatcherReleaseService.ReviewedRollingSha256, PublishedAt = new DateTimeOffset(2026, 5, 14, 0, 0, 0, TimeSpan.Zero) };
+        var october = rollingBuild with { Version = "v0.42", Sha256 = OptiPatcherReleaseService.ReviewedVersionedSha256, PublishedAt = new DateTimeOffset(2026, 10, 18, 0, 0, 0, TimeSpan.Zero) };
+        Assert(InstallService.WouldDowngrade(pluginRecord with { OptiPatcherRelease = november }, standalone, olderPlugin with { Release = october }),
+            "the original rolling tag date does not allow an older reviewed stable build");
+        Assert(!InstallService.WouldDowngrade(pluginRecord with { OptiPatcherRelease = october }, standalone, olderPlugin with { Release = november }),
+            "the November rolling build can update the earlier stable plugin");
+
         var collision = await FixtureAsync();
         await File.WriteAllTextAsync(Path.Combine(collision.Game, "version.dll"), "another mod");
         await ThrowsAsync<InvalidOperationException>(() => service.InstallAsync(collision.Scan(), collision.Package, options));

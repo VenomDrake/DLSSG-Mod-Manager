@@ -2,7 +2,7 @@
 
 **Language:** **English** · [Italiano](i18n/USER_GUIDE.it.md) · [简体中文](i18n/USER_GUIDE.zh-Hans.md) · [हिन्दी](i18n/USER_GUIDE.hi.md) · [Español](i18n/USER_GUIDE.es.md) · [Français](i18n/USER_GUIDE.fr.md) · [العربية](i18n/USER_GUIDE.ar.md) · [বাংলা](i18n/USER_GUIDE.bn.md) · [Português](i18n/USER_GUIDE.pt.md) · [Русский](i18n/USER_GUIDE.ru.md) · [اردو](i18n/USER_GUIDE.ur.md)
 
-For **manager 0.8.0** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
+For **manager 0.8.1** on **Windows 10/11 x64**. The names below refer to the English interface; choose your language at the top right of the app. This is an independent manager for the original projects, not an official NVIDIA, AMD, Intel, ANR or OptiScaler application.
 
 **Contents:** [Quick start](#start) · [Safety](#safety) · [Download](#install) · [Choose a technology](#choose-provider) · [Screen and buttons](#screen) · [First installation](#first-install) · [Checks](#checks) · [SM86 settings](#sm86) · [ANR settings](#anr) · [OptiScaler settings](#optiscaler) · [In-game settings](#in-game) · [Verification](#verify) · [Updates](#updates) · [Installation and backups](#backup) · [Troubleshooting](#troubleshooting) · [Files and support](#files) · [Glossary](#glossary) · [Sources](#sources)
 
@@ -58,7 +58,7 @@ Choose under **Upscaling and frame generation**. A technology is also called a *
 
 HAGS and NVIDIA R580 are **not universal requirements** inherited by ANR or OptiScaler. Native DLSS **output** in OptiScaler still requires NVIDIA RTX and the game's DLSS runtime. OptiScaler does not make every backend work on every GPU.
 
-The recipes reviewed by manager 0.8.0 are **SM86 0.4.1/0.4.2**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
+The recipes reviewed by manager 0.8.1 are **SM86 0.4.1/0.4.2/0.4.3**, **ANR FG-V.B15/B17**, and **OptiScaler 0.9.5**. A newer upstream download can remain blocked until its changed requirements are reviewed.
 
 Choose **Recommend for me** for help with upscaling or frame generation. You can also select a technology yourself. Choose your goal. If several GPUs are listed, select the one the game uses. Read the reason and select the suggested technology to run its checks. The manager still asks you to confirm installation.
 
@@ -211,7 +211,7 @@ For an upscaling-only first test, keep **both fields Off**. To enable FG later, 
 | **Intel XeSS Frame Generation** (`xefg`) | Requires the backend's GPU capabilities, including suitable DP4a support and game/display conditions. It is not enabled for every Intel, AMD or NVIDIA device just because its vendor is detected. Multi-frame support has further upstream limits. |
 | **Nukem · FSR 3** (`nukems`) | Uses the reviewed bundled DLSSG-to-FSR3 path. Required when the selected input is Nukem. |
 
-Manager 0.8.0 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
+Manager 0.8.1 blocks selected FG on a detected **DX11** path. For a detected **Vulkan** path, its reviewed allowed FG pair is **Nukem → Nukem**. Other offered FG paths require DX12; unknown API evidence still needs in-game confirmation. These controls do not make an unsupported game integration compatible.
 
 ### Remaining controls and advanced settings
 
@@ -277,6 +277,8 @@ A partial, unfinished or oversized log cannot establish a full successful sessio
 
 <a id="updates"></a>
 ## 13. Three different things can be updated
+
+The manager checks new SM86 packages automatically, including 0.4.3. If an update needs review, you can still launch the game, check your installation and open your backups. If a compatible package is available, the manager shows which version you can apply.
 
 | Update | How it works |
 |---|---|
@@ -372,4 +374,4 @@ Reports are saved locally, not sent automatically. There is no account or teleme
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - [Manager overview](../README.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-This guide describes the **controls exposed by manager 0.8.0** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.
+This guide describes the **controls exposed by manager 0.8.1** and its reviewed provider recipes. It is not a guarantee of every game's compatibility, a benchmark or a complete manual for every upstream overlay option. For upstream-only advanced features, use the matching version's original documentation.

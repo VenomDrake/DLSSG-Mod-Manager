@@ -25,10 +25,10 @@ public partial class MainWindow
         var nextKey = _readOnly ? "ui_preview_disabled" : _operation is not null ? "busy"
             : _scan is null ? "ui_next_select"
             : _integrity?.HasProtectedChanges == true ? "maint_protected" : _integrity?.HasMissing == true ? "maint_repair_hint"
-            : _package is { SupportedLayout: false } ? "package_recipe_unreviewed" : PrechecksBlocked() ? "ui_next_blocked"
-            : IsGameCurrent() ? "up_to_date" : "ui_next_ready";
+            : PackageOnlyStatus() ?? (PrechecksBlocked() ? "ui_next_blocked"
+                : IsGameCurrent() ? CurrentInstallationStatus() : "ui_next_ready");
         NextActionText.Text = Localization.Get(nextKey);
-        NextActionText.Foreground = (Brush)FindResource(nextKey == "up_to_date" ? "Accent" : "Muted");
+        NextActionText.Foreground = (Brush)FindResource(nextKey is "up_to_date" or "pkg_installed_usable" ? "Accent" : "Muted");
         InstallButton.ToolTip = _readOnly ? Localization.Get("ui_preview_description") : NextActionText.Text;
         LaunchButton.ToolTip = _readOnly ? Localization.Get("ui_preview_description")
             : Localization.Get(_provider == DlssgManager.Core.ModProvider.OptiScaler ? "opti_launch_note" : "launch_note");

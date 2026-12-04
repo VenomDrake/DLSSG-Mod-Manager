@@ -15,9 +15,9 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher)، من مساهميه، مرخّص وفق **MIT**. تُحفظ رخصته الأصلية بجانب الإضافة الاختيارية.
 - **هذا المدير:** واجهة مستقلة للتثبيت والتشخيص. يظل الفضل في التعديل الأصلي لمؤلفيه؛ ولا ينسب المدير أعمالهم إلى نفسه أو يدّعي تأييدًا رسميًا منهم.
 
-## المدير المستقر 0.8.0
+## المدير المستقر 0.8.1
 
-[تنزيل الإصدار المستقر v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
+[تنزيل الإصدار المستقر v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). المدير إصدار مستقر. **يبقى ANR نفسه نسخة تجريبية من المشروع الأصلي، FG-V.B17**؛ وتشير علامة «تجريبي» إلى هذه التقنية لا إلى إصدار المدير.
 
 يضيف الإصدار **0.5.1** OptiScaler المستقل إلى جانب SM86 وANR.
 
@@ -28,6 +28,8 @@
 **0.7.0** · بعد اختيار اللعبة، يقترح زر «**اقترح لي**» تقنية تناسب معالجك الرسومي وهدفك. وتوضح الفحوص التي تمنع التثبيت ما يمكنك فعله للمتابعة.
 
 **0.8.0** · افحص ملفات التعديل المثبّت أو أصلح الملفات المفقودة أو ارجع إلى نسخة احتياطية سابقة. قبل تأكيد الإصلاح أو الاستعادة يمكنك رؤية ما سيتغيّر في كل ملف.
+
+**0.8.1** · يتحقق المدير تلقائيًا من حزم SM86 الجديدة، بما فيها الإصدار 0.4.3. إذا احتاج تحديث إلى مراجعة إضافية، يمكنك تشغيل اللعبة وفحص التثبيت وفتح النسخ الاحتياطية. وعند توفر حزمة متوافقة، يعرض المدير الإصدار الذي يمكنك تثبيته.
 
 ### متطلبات SM86 وANR
 
@@ -43,9 +45,9 @@
 
 ## OptiScaler المستقل
 
-**يتضمن المدير المستقر 0.8.0 دمج OptiScaler المستقل.**
+**يتضمن المدير المستقر 0.8.1 دمج OptiScaler المستقل.**
 
-[تنزيل الإصدار المستقر v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 يفحص المدير 0.4.3 والإصدارات الأحدث التحديثات تلقائيًا ويعرض إشعارًا؛ يتطلب تنزيل تحديث المدير وتثبيته موافقتك. قد تحتاج الإصدارات 0.4.2 والأقدم إلى تحديث يدوي أولي بسبب إعادة تسمية المستودع. تحديثات المدير لا تغيّر تعديلات الألعاب.
 
@@ -96,7 +98,7 @@
 
 ## التنزيل والاستخدام
 
-[تنزيل الإصدار المستقر v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[تنزيل الإصدار المستقر v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP محمول](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [مثبّت Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 شغّل `DLSSGModManager.exe` من الحزمة المحمولة، أو شغّل `DLSSGModManager-Setup.msi` لتثبيته للمستخدم الحالي. لا تحتاج الملفات التنفيذية المنشورة إلى تثبيت .NET أو Python أو CUDA Toolkit بصورة منفصلة.
 
@@ -131,11 +133,11 @@
 
 **إصلاح لمرة واحدة لتثبيتات MSI بالإصدارين 0.2.0/0.2.1:** قد يفشل تحديث MSI من داخل التطبيق في هذين الإصدارين مع خطأ Windows Installer رقم **1639** أو يفتح نافذة التعليمات الخاصة به. أغلق المدير، ثم نزّل **أحدث ملف MSI (الإصدار 0.2.2 أو أحدث) وشغّله مرة واحدة** من صفحة الإصدار المرتبطة أعلاه، مع الاحتفاظ بمجلد التثبيت نفسه. تثبيت ملف MSI للإصدار 0.2.1 لا يصلح هذا الخلل. بعد تثبيت 0.2.2، ستستخدم التحديثات اللاحقة من داخل التطبيق أداة التحديث المصحَّحة. التثبيتات المحمولة غير متأثرة بمشكلة MSI هذه.
 
-تحديثات المدير والتعديلات منفصلة. لا يغيّر تحديث المدير أي تثبيت داخل الألعاب. طريقتا التثبيت المراجعتان هما **SM86 0.4.1 / 0.4.2** و**ANR FG-V.B15 / FG-V.B17**.
+تحديثات المدير والتعديلات منفصلة. لا يغيّر تحديث المدير أي تثبيت داخل الألعاب. طريقتا التثبيت المراجعتان هما **SM86 0.4.1 / 0.4.2 / 0.4.3** و**ANR FG-V.B15 / FG-V.B17**.
 
 ## نطاق الدعم والقيود
 
-يعمل المدير على **Windows 10/11 x64**. يستهدف **SM86** بطاقات **RTX 20/30** المدعومة؛ وطريقة التثبيت المراجعة تخص التعديل **0.4.1 / 0.4.2** مع برنامج تشغيل **R580 أو أحدث** وبيئة تشغيل **310.9.16**. يدعم **ANR** بطاقات **NVIDIA GTX 16 / RTX 20–50** و**AMD Radeon RX 5000/6000/7000/9000**، ويتطلب DLSS Frame Generation الأصلي عبر **Direct3D 12 أو Vulkan** ويستخدم الطريقة المراجعة **FG-V.B17**. **GTX 10 / Pascal غير مدعومة.** تنزيل إصدار أحدث من المشروع الأصلي لا يعني اعتماد متطلباته: تبقى الطرق المجهولة محظورة حتى تحديث المدير.
+يعمل المدير على **Windows 10/11 x64**. يستهدف **SM86** بطاقات **RTX 20/30** المدعومة؛ وطريقة التثبيت المراجعة تخص التعديل **0.4.1 / 0.4.2 / 0.4.3** مع برنامج تشغيل **R580 أو أحدث** وبيئة تشغيل **310.9.16**. يدعم **ANR** بطاقات **NVIDIA GTX 16 / RTX 20–50** و**AMD Radeon RX 5000/6000/7000/9000**، ويتطلب DLSS Frame Generation الأصلي عبر **Direct3D 12 أو Vulkan** ويستخدم الطريقة المراجعة **FG-V.B17**. **GTX 10 / Pascal غير مدعومة.** تنزيل إصدار أحدث من المشروع الأصلي لا يعني اعتماد متطلباته: تبقى الطرق المجهولة محظورة حتى تحديث المدير.
 
 **SM86:** يجب أن تتضمن اللعبة دعمًا أصليًا لـ DLSS Frame Generation وأن تعمل باستخدام DirectX 12. تدعم الخطة الحالية للمشروع الأصلي بيئة التشغيل 310.x؛ أما أجيال بيئات التشغيل القديمة فتُرفض. ويعتمد المضاعف الأعلى على تكامل الميزة داخل اللعبة. الحد الأقصى لـ XeSS هو 4×؛ ويتطلب DLSS 6× تكاملًا في اللعبة يدعمه.
 
@@ -187,7 +189,7 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## نشر نسختك المتفرعة
 
-أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.8.0` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
+أنشئ مستودع GitHub عامًا وادفع إليه شجرة الشيفرة المصدرية هذه. يقوم سير العمل المضمَّن لنظام Windows بالبناء والاختبار عند طلبات السحب وعمليات الدفع إلى الفرع الرئيسي. كما تنشر علامة مثل `v0.8.1` الملفات التنفيذية كإصدار GitHub باستخدام رمز Actions الخاص بذلك المستودع. ولا يُخزَّن أي رمز وصول في الشيفرة المصدرية، ولا يحتاج المستخدمون النهائيون إليه.
 
 راجع [CONTRIBUTING.md](../../CONTRIBUTING.md) و[SECURITY.md](../../SECURITY.md) و[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). يخضع هذا المدير المستقل لترخيص MIT؛ أما مواد التعديل الأصلي فلها شروطها الخاصة.
 

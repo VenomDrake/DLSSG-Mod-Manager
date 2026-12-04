@@ -13,9 +13,9 @@ Une application de bureau Windows qui accompagne [DLSSG for SM86](https://github
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), par ses contributeurs, est sous **licence MIT**. Sa licence d’origine est conservée à côté du module facultatif.
 - **Ce gestionnaire :** une interface indépendante d'installation et de diagnostic. Le mérite du mod d'origine revient à ses auteurs ; le gestionnaire ne s'attribue pas leur travail et ne prétend pas bénéficier de leur approbation officielle.
 
-## Gestionnaire stable 0.8.0
+## Gestionnaire stable 0.8.1
 
-[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
+[Télécharger la version stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). Le gestionnaire est une version stable. **ANR reste une bêta du projet amont, FG-V.B17** ; la mention Bêta désigne cette technologie, pas cette version du gestionnaire.
 
 La version **0.5.1** ajoute OptiScaler autonome aux côtés de SM86 et ANR.
 
@@ -26,6 +26,8 @@ La version **0.6.0** ajoute des **réglages avancés FSR / XeSS et d’image** v
 **0.7.0** · Après le choix du jeu, **Me conseiller** propose une technologie adaptée à votre GPU et à votre objectif. Les vérifications qui bloquent l’installation indiquent la marche à suivre.
 
 **0.8.0** · Vérifiez les fichiers du mod, réparez ceux qui manquent ou revenez à une sauvegarde antérieure. Un aperçu détaille les fichiers concernés avant de confirmer la réparation ou la restauration.
+
+**0.8.1** · Le gestionnaire vérifie automatiquement les nouveaux paquets SM86, dont la version 0.4.3. Si une mise à jour nécessite un examen, vous pouvez toujours lancer le jeu, vérifier l’installation et consulter les sauvegardes. Lorsqu’un paquet compatible est disponible, le gestionnaire affiche la version que vous pouvez appliquer.
 
 ### Conditions requises pour SM86 et ANR
 
@@ -41,9 +43,9 @@ Activez **NVIDIA DLSS Frame Generation** dans le jeu. Le sélecteur **2×** gris
 
 ## OptiScaler autonome
 
-**Le gestionnaire stable 0.8.0 inclut l’intégration autonome d’OptiScaler.**
+**Le gestionnaire stable 0.8.1 inclut l’intégration autonome d’OptiScaler.**
 
-[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 Le gestionnaire 0.4.3 et les versions suivantes recherchent automatiquement les mises à jour et affichent un avis ; le téléchargement et l’installation nécessitent votre accord. Les versions 0.4.2 et antérieures peuvent nécessiter une première mise à jour manuelle à cause du changement de nom du dépôt. Mettre à jour le gestionnaire ne modifie pas les mods des jeux.
 
@@ -100,7 +102,7 @@ Les réglages avancés FSR/XeSS couvrent passage à FSR4, modèle et préréglag
 
 ## Téléchargement et utilisation
 
-[Télécharger la version stable v0.8.0](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.0): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.0/DLSSGModManager-Setup.msi).
+[Télécharger la version stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP portable](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [installateur Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
 
 Utilisez `DLSSGModManager.exe` depuis le paquet portable ou exécutez `DLSSGModManager-Setup.msi`, qui installe l'application pour l'utilisateur actuel. Les binaires publiés ne nécessitent pas d'installation séparée de .NET, Python ou CUDA Toolkit.
 
@@ -129,11 +131,11 @@ Choisissez **Mettre à jour et redémarrer** au moment qui vous convient, après
 
 **Correction ponctuelle pour les installations MSI 0.2.0/0.2.1 :** leur mise à jour MSI depuis l’application peut échouer avec l’erreur Windows Installer **1639** ou afficher sa fenêtre d’aide. Fermez le gestionnaire, puis téléchargez et exécutez **une fois le MSI le plus récent (0.2.2 ou ultérieur)** depuis la version indiquée ci-dessus, en conservant le même dossier d’installation. Installer le MSI 0.2.1 ne corrige pas ce défaut. Une fois 0.2.2 installé, les prochaines mises à jour depuis l’application utilisent le programme de mise à jour corrigé. Les installations portables ne sont pas touchées par ce problème MSI.
 
-Les mises à jour du gestionnaire et des mods sont indépendantes. Mettre à jour le gestionnaire ne modifie aucune installation dans les jeux. Les procédures vérifiées sont **SM86 0.4.1 / 0.4.2** et **ANR FG-V.B15 / FG-V.B17**.
+Les mises à jour du gestionnaire et des mods sont indépendantes. Mettre à jour le gestionnaire ne modifie aucune installation dans les jeux. Les procédures vérifiées sont **SM86 0.4.1 / 0.4.2 / 0.4.3** et **ANR FG-V.B15 / FG-V.B17**.
 
 ## Prise en charge et limites
 
-Le gestionnaire fonctionne sous **Windows 10/11 x64**. **SM86** vise les GPU **RTX 20/30** compatibles ; la procédure vérifiée concerne le mod **0.4.1 / 0.4.2**, avec pilote **R580 ou plus récent** et runtime **310.9.16**. **ANR** prend en charge **NVIDIA GTX 16 / RTX 20–50** et **AMD Radeon RX 5000/6000/7000/9000**, exige DLSS Frame Generation natif via **Direct3D 12 ou Vulkan** et utilise la procédure vérifiée **FG-V.B17**. **GTX 10 / Pascal n’est pas pris en charge.** Télécharger une nouvelle version amont ne valide pas ses exigences : les procédures inconnues restent bloquées jusqu’à la mise à jour du gestionnaire.
+Le gestionnaire fonctionne sous **Windows 10/11 x64**. **SM86** vise les GPU **RTX 20/30** compatibles ; la procédure vérifiée concerne le mod **0.4.1 / 0.4.2 / 0.4.3**, avec pilote **R580 ou plus récent** et runtime **310.9.16**. **ANR** prend en charge **NVIDIA GTX 16 / RTX 20–50** et **AMD Radeon RX 5000/6000/7000/9000**, exige DLSS Frame Generation natif via **Direct3D 12 ou Vulkan** et utilise la procédure vérifiée **FG-V.B17**. **GTX 10 / Pascal n’est pas pris en charge.** Télécharger une nouvelle version amont ne valide pas ses exigences : les procédures inconnues restent bloquées jusqu’à la mise à jour du gestionnaire.
 
 **SM86:** Le jeu doit intégrer nativement DLSS Frame Generation et fonctionner avec DirectX 12. La procédure actuelle prend en charge les runtimes 310.x ; les anciennes générations sont refusées. Un multiplicateur plus élevé dépend de l'intégration du jeu. XeSS est limité à 4× ; DLSS 6× exige une intégration qui le prenne en charge.
 
@@ -185,6 +187,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publier votre fork
 
-Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.8.0` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
+Créez un dépôt GitHub public et poussez cet arbre de sources. Le workflow Windows inclus compile et teste les pull requests ainsi que les envois sur la branche principale. Une étiquette comme `v0.8.1` publie aussi les binaires sous forme de version GitHub à l'aide du jeton Actions du dépôt. Aucun jeton n'est stocké dans les sources ni demandé aux utilisateurs finaux.
 
 Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) et [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Ce gestionnaire indépendant est distribué sous licence MIT ; le matériel du mod d'origine conserve ses propres conditions.

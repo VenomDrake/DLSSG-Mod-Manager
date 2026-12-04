@@ -41,99 +41,152 @@ public sealed class AnrReleaseService : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateVariant(variant);
         await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            progress?.Report(new("checking_update"));
+            var result = await CreateCache(variant, cancellationToken).RefreshAsync(
+                () => ReadLatestAsync(variant, cancellationToken),
+                (release, pointer) => DownloadPackageAsync(variant, release, pointer, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
+            return new(result.State, result.Package, result.Detail) { Issue = result.Issue, PendingRelease = result.PendingRelease };
+        }
+        finally { _operationLock.Release(); }
+    }
+
+    private VerifiedReleaseCache<ReleasePackage> CreateCache(string variant, CancellationToken cancellationToken)
+        => new(Path.Combine(_cacheRoot, variant), (variant == "full" ? ReviewedReleaseAssets.AnrFull : ReviewedReleaseAssets.AnrAddon),
+            pointer => ReadPointerAsync(variant, Path.Combine(Path.Combine(_cacheRoot, variant), pointer), cancellationToken),
+            release => LoadCachedForReleaseAsync(release, variant, cancellationToken));
+
+    private async Task<ReleaseInfo> ReadLatestAsync(string variant, CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        using var response = await SendTrustedAsync(new Uri(LatestReleaseUrl), timeout.Token).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return ParseLatestRelease(await ReadLimitedAsync(response.Content, MaximumMetadataBytes, timeout.Token).ConfigureAwait(false), variant);
+    }
+
+    private async Task<ReleasePackage> DownloadPackageAsync(string variant, ReleaseInfo release, string pointer, IProgress<OperationProgress>? progress,
+        CancellationToken cancellationToken)
+    {
         string? stage = null;
-        ReleasePackage? cached = null;
         try
         {
             EnsureCacheRoot();
             var variantRoot = Path.Combine(_cacheRoot, variant);
             EnsureSafeDirectory(variantRoot);
-            progress?.Report(new("checking_update"));
-            cached = await LoadCachedAsync(variant, cancellationToken).ConfigureAwait(false);
-            ReleaseInfo release;
-            try
-            {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(TimeSpan.FromSeconds(30));
-                using var response = await SendTrustedAsync(new Uri(LatestReleaseUrl), timeout.Token).ConfigureAwait(false);
-                response.EnsureSuccessStatusCode();
-                release = ParseLatestRelease(await ReadLimitedAsync(response.Content, MaximumMetadataBytes, timeout.Token).ConfigureAwait(false), variant);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-            catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException)
-            { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
-            if (cached is not null && ReleaseService.SameAsset(cached.Release, release)) return new(UpdateState.UpToDate, cached);
             stage = Path.Combine(variantRoot, ".staging-" + Guid.NewGuid().ToString("N"));
             EnsureSafeDirectory(stage);
             var archive = Path.Combine(stage, "release.zip");
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
                 timeout.CancelAfter(TimeSpan.FromMinutes(10));
-                try { await DownloadAsync(release, archive, progress, timeout.Token).ConfigureAwait(false); }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-                catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
-                { return new(cached is null ? UpdateState.Failed : UpdateState.OfflineCache, cached, SafeError(error)) { Issue = PackageIssue.Unavailable }; }
+                await DownloadAsync(release, archive, progress, timeout.Token).ConfigureAwait(false);
             }
             if (!(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The ANR archive SHA-256 does not match GitHub metadata.");
             progress?.Report(new("verifying_package", null, release.Version));
             var packageDirectory = Path.Combine(stage, "package");
-            await ExtractVerifiedArchiveAsync(archive, packageDirectory, cancellationToken).ConfigureAwait(false);
-            var package = await ValidatePackageAsync(packageDirectory, release, variant, cancellationToken).ConfigureAwait(false);
-            var key = $"{release.ReleaseId}-{release.AssetId}-{release.Sha256[..16].ToLowerInvariant()}";
+            ReleasePackage package;
+            if (IsReviewedVersion(release.Version))
+            {
+                await ExtractVerifiedArchiveAsync(archive, packageDirectory, cancellationToken).ConfigureAwait(false);
+                package = await ValidatePackageAsync(packageDirectory, release, variant, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                // A new release may change its manifest or compression. Keep the authenticated archive as data.
+                EnsureSafeDirectory(packageDirectory);
+                package = OpaquePackage(release, variant, packageDirectory);
+            }
+            var key = VerifiedCacheFiles.Key(release);
+            if (pointer == "usable.json" && !package.SupportedLayout) throw new InvalidDataException("The fallback package did not pass its recipe checks.");
+            var json = JsonSerializer.Serialize(new CacheState(release, key, variant), JsonOptions);
+            await VerifiedCacheFiles.WriteAsync(Path.Combine(stage, "cache-state.json"), json, cancellationToken).ConfigureAwait(false);
             var containers = Path.Combine(variantRoot, "packages");
             EnsureSafeDirectory(containers);
             var destination = Path.Combine(containers, key);
             PromoteStage(stage, destination);
             stage = null;
-            var state = new CacheState(release, key, variant);
-            var temporary = Path.Combine(variantRoot, ".current-" + Guid.NewGuid().ToString("N") + ".json");
-            try
-            {
-                await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(state, JsonOptions), cancellationToken).ConfigureAwait(false);
-                RejectReparsePoint(Path.Combine(variantRoot, "current.json"));
-                File.Move(temporary, Path.Combine(variantRoot, "current.json"), true);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            await VerifiedCacheFiles.WriteAsync(Path.Combine(variantRoot, pointer), json, cancellationToken).ConfigureAwait(false);
             progress?.Report(new("download_complete", 100, release.Version));
-            return new(UpdateState.Downloaded, package with { Directory = Path.Combine(destination, "package") });
+            return package with { Directory = Path.Combine(destination, "package") };
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return new(UpdateState.Failed, cached, SafeError(error)) { Issue = UpdateResult.ClassifyFailure(error) }; }
-        finally { if (stage is not null) TryDeleteStage(stage); _operationLock.Release(); }
+        finally { if (stage is not null) TryDeleteStage(stage); }
     }
 
-    /// <summary>Rechecks the archive and every extracted file against its contents, including extra files.</summary>
-    public async Task<ReleasePackage?> LoadCachedAsync(string variant = "full", CancellationToken cancellationToken = default)
+    public Task<ReleasePackage?> LoadCachedAsync(string variant = "full", CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ValidateVariant(variant);
+        return CreateCache(variant, cancellationToken).LoadAsync();
+    }
+
+    public Task<ReleasePackage?> LoadCachedForRecordAsync(InstallationRecord record, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (record.Provider != ModProvider.Anr) return Task.FromResult<ReleasePackage?>(null);
+        var variant = record.Variant;
+        if (variant is not ("full" or "addon")) return Task.FromResult<ReleasePackage?>(null);
+        return VerifiedCacheFiles.FindRecordAsync(Path.Combine(_cacheRoot, variant), record, (variant == "full" ? ReviewedReleaseAssets.AnrFull : ReviewedReleaseAssets.AnrAddon),
+            path => ReadPointerAsync(variant, path, cancellationToken), release => LoadCachedForReleaseAsync(release, variant, cancellationToken));
+    }
+
+    private async Task<ReleasePackage?> ReadPointerAsync(string variant, string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var state = await VerifiedCacheFiles.ReadAsync<CacheState>(path, JsonOptions, cancellationToken).ConfigureAwait(false);
+            return await ValidateCacheAsync(variant, state, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception error) when (VerifiedCacheFiles.IsDataError(error)) { return null; }
+    }
+
+    public async Task<ReleasePackage?> LoadCachedForReleaseAsync(ReleaseInfo release, string variant = "full", CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateVariant(variant);
         try
         {
-            var variantRoot = Path.Combine(_cacheRoot, variant);
-            var statePath = Path.Combine(variantRoot, "current.json");
-            if (!File.Exists(statePath)) return null;
-            RejectAllAncestors(statePath);
-            if (new FileInfo(statePath).Length > MaximumMetadataBytes) return null;
-            var state = JsonSerializer.Deserialize<CacheState>(await File.ReadAllTextAsync(statePath, cancellationToken).ConfigureAwait(false), JsonOptions);
-            if (state?.Release is null || state.Variant != variant || string.IsNullOrEmpty(state.PackageKey) || !Regex.IsMatch(state.PackageKey, @"^\d+-\d+-[a-f0-9]{16}$", RegexOptions.CultureInvariant)
-                || !IsSha256(state.Release.Sha256) || state.Release.Size is <= 0 or > MaximumArchiveBytes) return null;
-            ValidateReleaseUrls(state.Release);
-            ValidateAssetIdentity(state.Release, variant);
-            if (state.Release.ReleaseId <= 0 || state.Release.AssetId <= 0
-                || state.PackageKey != $"{state.Release.ReleaseId}-{state.Release.AssetId}-{state.Release.Sha256[..16].ToLowerInvariant()}") return null;
-            var container = Path.Combine(variantRoot, "packages", state.PackageKey);
-            var archive = Path.Combine(container, "release.zip");
-            RejectAllAncestors(archive);
-            if (!File.Exists(archive) || new FileInfo(archive).Length != state.Release.Size
-                || !(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(state.Release.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
-            var directory = Path.Combine(container, "package");
-            await VerifyExtractionAgainstArchiveAsync(archive, directory, cancellationToken).ConfigureAwait(false);
-            return await ValidatePackageAsync(directory, state.Release, variant, cancellationToken).ConfigureAwait(false);
+            if (release.ReleaseId <= 0 || release.AssetId <= 0 || release.Sha256 is null
+                || !Regex.IsMatch(release.Sha256, @"\A[a-fA-F0-9]{64}\z")) return null;
+            var state = new CacheState(release, VerifiedCacheFiles.Key(release), variant);
+            return await ValidateCacheAsync(variant, state, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception error) when (IsDataError(error)) { return null; }
+        catch (Exception error) when (VerifiedCacheFiles.IsDataError(error)) { return null; }
     }
+
+    private async Task<ReleasePackage?> ValidateCacheAsync(string variant, CacheState? state, CancellationToken cancellationToken)
+    {
+        var variantRoot = Path.Combine(_cacheRoot, variant);
+        if (state?.Release is null || state.Variant != variant || string.IsNullOrEmpty(state.PackageKey) || !Regex.IsMatch(state.PackageKey, @"^\d+-\d+-[a-f0-9]{16}$", RegexOptions.CultureInvariant)
+            || !IsSha256(state.Release.Sha256) || state.Release.Size is <= 0 or > MaximumArchiveBytes) return null;
+        ValidateReleaseUrls(state.Release);
+        ValidateAssetIdentity(state.Release, variant);
+        if (state.Release.ReleaseId <= 0 || state.Release.AssetId <= 0
+            || state.PackageKey != $"{state.Release.ReleaseId}-{state.Release.AssetId}-{state.Release.Sha256[..16].ToLowerInvariant()}") return null;
+        var container = Path.Combine(variantRoot, "packages", state.PackageKey);
+        var archive = Path.Combine(container, "release.zip");
+        RejectAllAncestors(archive);
+        if (!File.Exists(archive) || new FileInfo(archive).Length != state.Release.Size
+            || !(await HashFileAsync(archive, cancellationToken).ConfigureAwait(false)).Equals(state.Release.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
+        var directory = Path.Combine(container, "package");
+        if (!IsReviewedVersion(state.Release.Version) && Directory.Exists(directory))
+        {
+            RejectAllAncestors(directory);
+            if (!Directory.EnumerateFileSystemEntries(directory).Any()) return OpaquePackage(state.Release, variant, directory);
+        }
+        await VerifyExtractionAgainstArchiveAsync(archive, directory, cancellationToken).ConfigureAwait(false);
+        return await ValidatePackageAsync(directory, state.Release, variant, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static bool IsReviewedVersion(string version) => version is ReviewedRelease or "FG-V.B15";
+
+    private static ReleasePackage OpaquePackage(ReleaseInfo release, string variant, string directory)
+        => new(release, directory, [], false, [new("package_hash", CheckLevel.Pass, release.Sha256),
+            new("package_layout", CheckLevel.Blocked, release.Version)]) { Provider = ModProvider.Anr, Variant = variant };
 
     /// <summary>Validates ANR package metadata and inventories its files. The caller must authenticate the archive first.</summary>
     public async Task<ReleasePackage> ValidatePackageAsync(string directory, ReleaseInfo release, string variant = "full",
@@ -244,30 +297,7 @@ public sealed class AnrReleaseService : IDisposable
         or JsonException or CryptographicException or ArgumentException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException;
     private static bool IsSha256(string? value) => value is not null && Regex.IsMatch(value, "^[A-Fa-f0-9]{64}$", RegexOptions.CultureInvariant);
     private static string SafeError(Exception error) => error.Message.Length <= 500 ? error.Message : error.Message[..500];
-    private static void PromoteStage(string stage, string destination)
-    {
-        string? previous = null;
-        if (Directory.Exists(destination))
-        {
-            RejectReparsePoint(destination);
-            previous = destination + ".previous-" + Guid.NewGuid().ToString("N");
-            Directory.Move(destination, previous);
-        }
-        try { Directory.Move(stage, destination); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            // A failed promotion must not leave current.json pointing at a directory
-            // displaced by this operation. Keep all package bytes; do not retry a failed
-            // filesystem operation or make an unverified staging directory current.
-            if (previous is not null && !Directory.Exists(destination) && !File.Exists(destination))
-            {
-                try { RejectReparsePoint(previous); Directory.Move(previous, destination); }
-                catch (Exception recovery) when (recovery is IOException or UnauthorizedAccessException)
-                { throw new IOException("ANR cache promotion failed; the previous package was retained but could not be restored.", new AggregateException(error, recovery)); }
-            }
-            throw;
-        }
-    }
+    private static void PromoteStage(string stage, string destination) => VerifiedCacheFiles.PromoteStage(stage, destination);
     private void EnsureCacheRoot() { RejectAllAncestors(_cacheRoot); EnsureSafeDirectory(_cacheRoot); }
     private static void RejectAllAncestors(string path)
     { for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current)) RejectReparsePoint(current); }
@@ -394,7 +424,7 @@ public sealed class AnrReleaseService : IDisposable
                 lastReport = Environment.TickCount64;
             }
         }
-        if (received != release.Size) throw new IOException("The release download ended before the expected number of bytes was received.");
+        if (received != release.Size) throw new EndOfStreamException("The release download ended before the expected number of bytes was received.");
     }
 
     private async Task<HttpResponseMessage> SendTrustedAsync(Uri uri, CancellationToken token)

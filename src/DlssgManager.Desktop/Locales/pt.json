@@ -461,5 +461,9 @@
   "maint_title": "Instalação e backups",
   "maint_pending": "É preciso recuperar a operação interrompida antes do reparo.",
   "maint_addon_backup": "Falta a configuração registrada do carregador ou a licença do plugin OptiPatcher instalado. Restaure um backup completo e verificado antes do reparo.",
-  "maint_status": "Estado dos arquivos"
+  "maint_status": "Estado dos arquivos",
+  "pkg_available_fallback": "A versão {0} aguarda verificação. Você pode usar a versão verificada {1}.",
+  "pkg_installed_usable": "Os arquivos do mod correspondem ao registro de instalação",
+  "pkg_update_pending": "Atualização do mod aguardando verificação",
+  "pkg_prevent_downgrade": "O pacote disponível é anterior à versão instalada. Você pode continuar jogando ou gerenciar seus backups."
 }

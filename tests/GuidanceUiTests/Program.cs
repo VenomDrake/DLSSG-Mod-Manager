@@ -50,6 +50,8 @@ internal static partial class Program
         using var handler = new WaitForCancellation();
         using var http = new HttpClient(handler);
         Set(window, "_optiReleases", new OptiScalerReleaseService(Path.Combine(data, "opti-cache"), http));
+        Set(window, "_optiPatcherReleases", new OptiPatcherReleaseService(Path.Combine(data, "patcher-cache"), http));
+        Set(window, "_releases", new ReleaseService(Path.Combine(data, "sm86-cache"), http));
         var view = Find<UserControl>(window, "GameRecommendation");
         var open = Find<Button>(view, "OpenAdvice");
         var use = Find<Button>(view, "UseAdvice");
@@ -123,12 +125,21 @@ internal static partial class Program
             using (var stream = File.Create(shotPath)) encoder.Save(stream);
         }
         Click(use);
-        WaitUntil(() => handler.Called);
+        WaitUntil(() => handler.Called && Get(window, "_operation") is null);
         Check(Get(window, "_provider") is ModProvider.OptiScaler && File.ReadAllText(Path.Combine(data, "provider.txt")) == "OptiScaler",
             "explicit selection goes through the normal technology switch and package check");
+        Check(Find<ComboBox>(window, "ProviderPicker").IsEnabled && Find<TextBox>(window, "FolderPath").IsEnabled
+            && Find<Button>(window, "AnalyzeButton").IsEnabled, "game and technology selection stay available while HTTP is waiting");
+        Find<TextBox>(window, "FolderPath").Clear();
+        var providerPicker = Find<ComboBox>(window, "ProviderPicker");
+        providerPicker.SelectedIndex = 0;
+        var switchedTask = (Task)Get(window, "_packageCheckTask")!;
+        providerPicker.SelectedIndex = 2;
         Click(Find<Button>(window, "CancelButton"));
-        WaitUntil(() => Get(window, "_operation") == null);
-        Check(view.Visibility == Visibility.Collapsed, "cancelled provider switch cannot show stale advice");
+        WaitUntil(() => switchedTask.IsCompleted && Get(window, "_packageCheck") == null && Get(window, "_operation") == null);
+        Check(Get(window, "_provider") is ModProvider.OptiScaler && Get(window, "_scan") is null && Get(window, "_package") is null
+            && view.Visibility == Visibility.Collapsed, "stale provider and game completions cannot change the active selection");
+        Find<TextBox>(window, "FolderPath").Text = path;
         Set(window, "_scan", game with { Provider = ModProvider.OptiScaler, Checks =
             [new("render_exe", CheckLevel.Pass), new("exe_x64", CheckLevel.Pass), new("anticheat", CheckLevel.Blocked), new("game_closed", CheckLevel.Blocked)] });
         Set(window, "_package", pkg with { Provider = ModProvider.OptiScaler });
@@ -145,6 +156,7 @@ internal static partial class Program
         Find<TextBox>(window, "FolderPath").Clear();
         Check(cards.Items.Count == 0 && view.Visibility == Visibility.Collapsed, "changing the game clears prior decisions and blockers");
         Check(App.DataDirectory == data && App.Arguments.SequenceEqual(new[] { "--provider", "sm86" }), "startup stays isolated");
+        CheckPackageUpdates(window, game, pkg);
         CheckMaintenance(data, window, args.FirstOrDefault(arg => arg.StartsWith("--maintenance-image="))?.Split('=', 2)[1]);
         Invoke(window, "Window_Closing", window, new System.ComponentModel.CancelEventArgs());
         Console.WriteLine($"PASS guidance UI ({checks} checks)");

@@ -1,11 +1,9 @@
-DLSSG Mod Manager 0.8.0 adds installation verification, repair and backup history for managed games.
+DLSSG Mod Manager 0.8.1 fixes the update block seen when SM86 0.4.3 became available.
 
-- Select a game to see its installation status. Open **Verify installation** to check each managed file against its recorded SHA-256 hash.
-- Use **Repair** to recover missing files from the exact verified package or a matching backup. Modified or unreadable files are identified separately. Repair preserves the installed version and settings.
-- Open **Backup history** to select a reachable restore point by date, operation, technology and version. Older manager backups are supported. Preview the changes before restoring.
-- Installation, updates, technology switches, settings changes, deactivation, repair and restore now show which game files will be added, replaced or removed before you confirm. Changing the affected files while a preview is open invalidates the plan.
-- The interface, documentation and offline tutorial include the new controls in all 11 supported languages.
+- The manager checks the structure, runtime and configuration of compatible SM86 updates automatically. This includes the official 0.4.3 package.
+- If a provider publishes a package that still needs review, the manager can use a verified compatible package and shows which version you can apply. It protects a newer installed version from a downgrade.
+- You can select a game, launch it, verify the installed files and open backup history while a provider update is pending. Applying a package still uses the game checks, file preview and backup.
 
-Choose **Update and restart** in the manager to install this stable release. The portable ZIP, per-user MSI and SHA-256 checksums are available below.
+Choose **Update and restart** in the manager to install 0.8.1. You can also download the portable ZIP or per-user MSI below.
 
 Use game mods only in offline single-player games.

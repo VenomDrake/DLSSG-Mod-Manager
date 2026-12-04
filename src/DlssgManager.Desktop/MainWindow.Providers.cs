@@ -84,16 +84,17 @@ public partial class MainWindow
         var provider = selected.Value switch { "Anr" => ModProvider.Anr, "OptiScaler" => ModProvider.OptiScaler, _ => ModProvider.Sm86 };
         if (provider == _provider) return;
         _provider = provider;
-        _package = null; _packageIssue = PackageIssue.None; _updateState = null; _anrVariant = "full";
+        _package = null; _pendingRelease = null; _packageIssue = PackageIssue.None; _updateState = null; _anrVariant = "full";
         ResetGameAnalysis(false);
         RebuildChoices();
         Select(ProxyPicker, provider == ModProvider.Sm86 ? "version.dll" : "dxgi.dll");
         try { File.WriteAllText(Path.Combine(App.DataDirectory, "provider.txt"), provider.ToString()); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { SaveError(error); }
+        _ = CheckPackagesAsync();
         await RunAsync(async token =>
         {
-            await UpdatePackageAsync(token);
-            await InspectHardwareAsync(token);
+            if (_rawHardware is null) await InspectHardwareAsync(token);
+            else AdaptHardware();
             if (!string.IsNullOrWhiteSpace(FolderPath.Text)) await AnalyzeAsync(token);
         });
     }
@@ -101,9 +102,8 @@ public partial class MainWindow
     private void OptiOption_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_changingChoices || _provider != ModProvider.OptiScaler || OptiOptionsPanel is null) return;
+        RefreshSummaries();
         RenderChecks();
-        RefreshButtons();
-        RefreshGameSupport();
     }
 
     private void FillOptiChoices()

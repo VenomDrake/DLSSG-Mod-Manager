@@ -75,6 +75,7 @@ public static class InstallBlockerGuidance
             "anr_vulkan_loader" => Failed("block_vulkan", BlockerAction.Diagnostics),
             "hags_configured" => Failed("hags_help", BlockerAction.Graphics),
             "anr_vc_runtime" or "opti_vc_runtime" => Failed("block_vc", BlockerAction.Hardware),
+            "pkg_prevent_downgrade" => new(code, "", BlockerAction.Diagnostics),
             "game_closed" => new("block_close", "", BlockerAction.Analyze),
             "disk_space" => Failed("block_disk", BlockerAction.Analyze),
             "target_readonly" => Failed("block_access", BlockerAction.Analyze),

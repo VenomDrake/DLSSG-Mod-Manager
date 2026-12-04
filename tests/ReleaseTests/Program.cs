@@ -32,7 +32,7 @@ var first = await updater.EnsureLatestAsync();
 Require(first.State == UpdateState.Downloaded && first.Package?.SupportedLayout == true, "verified initial download");
 var second = await updater.EnsureLatestAsync();
 Require(second.State == UpdateState.UpToDate, "same release identity yields up-to-date");
-Require(second.Package!.Files.Count == 10, "manifest files verified");
+Require(second.Package!.Files.Count == 18, "manifest files verified");
 
 using var offlineClient = new HttpClient(new OfflineHandler());
 using var offline = new ReleaseService(Path.Combine(testRoot, "cache"), offlineClient);
@@ -93,16 +93,25 @@ using (var reviewedUpdater = new ReleaseService(Path.Combine(testRoot, "reviewed
         "reviewed 0.4.2 remains supported after cache verification");
 }
 
-// A verified new download must remain available for inspection while installation
-// stays blocked until the manager has an explicit compatibility recipe.
-using (var futureClient = new HttpClient(new FakeHandler(BuildArchive("0.4.3"), "0.4.3")))
+// A new tag can be used as soon as its verified package satisfies the complete
+// installation and hardware contract, including after an offline restart.
+using (var futureClient = new HttpClient(new FakeHandler(BuildArchive("0.4.4", mutation: "new_default"), "0.4.4")))
 using (var futureUpdater = new ReleaseService(Path.Combine(testRoot, "future"), futureClient))
 {
     var future = await futureUpdater.EnsureLatestAsync();
-    Require(future.State == UpdateState.Downloaded && future.Package is { SupportedLayout: false }
-        && future.Package.Checks.Any(c => c.Code == "package_layout" && c.Level == CheckLevel.Blocked),
-        "verified future 0.4.3 downloads but cannot be installed");
-    Require((await futureUpdater.LoadCachedAsync()) is { SupportedLayout: false }, "unsupported future package remains verifiable in cache");
+    Require(future.State == UpdateState.Downloaded && future.Package is { SupportedLayout: true }
+        && future.Package.Checks.Any(c => c.Code == "package_layout" && c.Level == CheckLevel.Pass),
+        "compatible future patch automatically passes the installation recipe");
+    Require((await futureUpdater.LoadCachedAsync()) is { SupportedLayout: true }, "compatible future package remains usable from cache");
+}
+foreach (var mutation in new[] { "driver", "gpu", "frame_limit", "additional_requirement", "new_setting", "missing_ini_key", "duplicate_section", "runtime_path",
+    "external_runtime", "runtime_digest", "new_dependency", "missing_rr", "missing_proxy", "manifest_requirement" })
+{
+    using var changedClient = new HttpClient(new FakeHandler(BuildArchive("0.4.4", mutation: mutation), "0.4.4"));
+    using var changedUpdater = new ReleaseService(Path.Combine(testRoot, "incompatible-" + mutation), changedClient);
+    var changedPackage = await changedUpdater.EnsureLatestAsync();
+    Require(changedPackage.Package is { SupportedLayout: false } && changedPackage.Package.Checks.Any(c =>
+        c.Code == "package_hash" && c.Level == CheckLevel.Pass), "verified incompatible candidate is isolated: " + mutation);
 }
 using (var changedModelClient = new HttpClient(new FakeHandler(BuildArchive(runtimeModel: "310.10.0"))))
 using (var changedModelUpdater = new ReleaseService(Path.Combine(testRoot, "changed-model"), changedModelClient))
@@ -133,36 +142,98 @@ if (args.Contains("--live"))
         if (p.Stage != "downloading_package") Console.WriteLine(p.Stage + " " + p.Detail);
     }));
     Require(liveFirst.State == UpdateState.Downloaded && liveFirst.Package is not null, "live official release verifies");
-    Require(liveFirst.Package!.Release.Version.TrimStart('v', 'V') == ReleaseService.ReviewedRelease
-        && liveFirst.Package.SupportedLayout, "live reviewed official release is installable by its verified recipe");
-    Require((await live.EnsureLatestAsync()).State == UpdateState.UpToDate, "live second run is up-to-date");
+    Require(liveFirst.Package!.SupportedLayout, "a verified official package is usable: " + liveFirst.Package.Release.Version);
+    var liveSecond = await live.EnsureLatestAsync();
+    Require(liveSecond.State == UpdateState.UpToDate && liveSecond.Package?.Release == liveFirst.Package.Release &&
+        liveSecond.PendingRelease == liveFirst.PendingRelease, "the second check reuses the same verified package and pending status");
 }
 Console.WriteLine($"{tests} release checks passed.");
 
-static byte[] BuildArchive(string version = "0.4.1", string runtimeModel = "310.9.16", string runtimeVersion = "310.9.16.0", bool includeConfigurator = false)
+static byte[] BuildArchive(string version = "0.4.1", string runtimeModel = "310.9.16", string runtimeVersion = "310.9.16.0",
+    bool includeConfigurator = false, string mutation = "")
 {
-    var paths = new[]
+    const string runtime = "dlssg_sm86/runtime/nvngx_dlssg.dll";
+    const string srRuntime = "dlssg_sm86/sr/nvngx_dlss.dll";
+    const string backend = "dlssg_sm86/backend/sm86_backend.dll";
+    const string kernels = "dlssg_sm86/kernels/fg_kernels.dll";
+    var paths = new List<string>
     {
-        "version.dll", "dlssg_sm86.ini", "dlssg_sm86/backend/sm86_backend.dll", "dlssg_sm86/kernels/fg_kernels.dll",
-        "dlssg_sm86/runtime/nvngx_dlssg.dll", "dlssg_sm86/sr/nvngx_dlss.dll", "dlssg_sm86/sr/sr_kernels.dll",
-        "dlssg_sm86/xefg/xefg_kernels.dll", "LICENSE.md", "THIRD_PARTY_NOTICES.txt"
+        "version.dll", "dlssg_sm86.ini", backend, kernels, runtime, srRuntime, "dlssg_sm86/sr/sr_kernels.dll",
+        "dlssg_sm86/xefg/xefg_kernels.dll", "LICENSE.md", "THIRD_PARTY_NOTICES.txt", "README.en.md",
+        "alternatives/winmm.dll", "alternatives/dbghelp.dll", "alternatives/dinput8.dll", "alternatives/dxgi.dll", "alternatives/d3d12.dll",
+        "dlssg_sm86/rr/nvngx_dlssd.dll", "dlssg_sm86/rr/rr_kernels.dll"
     };
-    var files = paths.Concat(includeConfigurator ? ["dlssg_sm86ini_Configurator.html"] : Array.Empty<string>())
-        .Select(p => new { path = p, data = Encoding.UTF8.GetBytes("fixture-" + p) }).ToArray();
+    var readme = """
+        | Feature | Capabilities | RTX 30 (SM86) | RTX 20 (SM75) | RTX 40 / 50 | Shipped Default |
+        |---|---|---|---|---|---|
+        | **DLSS Frame Gen (DLSS-G)** | 2X / 3X / 4X / 5X / 6X, bundled 310.9.16.0 runtime, Presets A / B / C (FG Lite) | ✅ Full | ✅ Full | ✅ PTX path | fixture |
+        | **XeSS Frame Gen (XeSS-FG)** | Optional engine (2X–4X), custom CUDA backend | ✅ Optional | ✅ Forward JIT | fixture | fixture |
+
+        **Requirements**: Windows 10 / 11 x64, DirectX 12, **NVIDIA R580 or newer driver (CUDA 13.0+; older drivers disable FG & RR)**. No CUDA Toolkit or Python needed.
+        """;
+    var ini = """
+        [General]
+        Enabled=1
+        [FrameGeneration]
+        Engine=DLSS
+        MaxGeneratedFrames=3
+        [DLSSG]
+        Optimized=1
+        Preset=A
+        Mode=Quality
+        [XeSSFG]
+        FlowResolution=Middle
+        UseHudless=Auto
+        Mode=Quality
+        [Logging]
+        Level=1
+        Directory=dlssg_sm86\logs
+        [Runtime]
+        Mode=Bundled
+        [SuperResolution]
+        Mode=Off
+        [RayReconstruction]
+        Mode=Off
+        """;
+    if (includeConfigurator) paths.Add("dlssg_sm86ini_Configurator.html");
+    switch (mutation)
+    {
+        case "new_default": ini = ini.Replace("MaxGeneratedFrames=3", "MaxGeneratedFrames=1"); break;
+        case "driver": readme = readme.Replace("R580", "R600"); break;
+        case "gpu": readme = readme.Replace("✅ Full", "Unsupported"); break;
+        case "frame_limit": readme = readme.Replace("2X–4X", "2X"); break;
+        case "additional_requirement": readme += "\nRTX 30 requires R600."; break;
+        case "new_setting": ini += "\n[Requirements]\nMinDriver=600"; break;
+        case "missing_ini_key": ini = ini.Replace("Engine=DLSS", ""); break;
+        case "duplicate_section": ini += "\n[Runtime]"; break;
+        case "new_dependency": paths.Add("runtime-installer.exe"); break;
+        case "missing_rr": paths.Remove("dlssg_sm86/rr/rr_kernels.dll"); break;
+        case "missing_proxy": paths.Remove("alternatives/dxgi.dll"); break;
+    }
+    var files = paths.ToDictionary(p => p, p => Encoding.UTF8.GetBytes(p switch
+        { "dlssg_sm86.ini" => ini, "README.en.md" => readme, _ => "fixture-" + p }));
+    string Digest(string path) => Convert.ToHexString(SHA256.HashData(files[path]));
     using var stream = new MemoryStream();
     using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, true))
     {
-        foreach (var file in files)
+        foreach (var (path, data) in files)
         {
-            using var output = zip.CreateEntry(file.path).Open();
-            output.Write(file.data);
+            using var output = zip.CreateEntry(path).Open();
+            output.Write(data);
         }
         using var manifest = zip.CreateEntry("manifest.json").Open();
-        JsonSerializer.Serialize(manifest, new
+        var metadata = JsonSerializer.SerializeToNode(new
         {
-            project = "dlssg", bundle = new { version, runtime_model = runtimeModel, runtime_version = runtimeVersion },
-            files = files.Select(f => new { f.path, size = f.data.Length, sha256 = Convert.ToHexString(SHA256.HashData(f.data)) })
-        });
+            project = "dlssg", configuration = "Release", runtime_model = runtimeModel, build_checks = new { passed = true },
+            bundle = new { version, runtime_model = runtimeModel, runtime_version = runtimeVersion, sr_runtime_version = runtimeVersion,
+                runtime_sha256 = mutation == "runtime_digest" ? new string('0', 64) : Digest(runtime),
+                sr_runtime_sha256 = Digest(srRuntime), kernel_pack_path = kernels, backend_path = backend,
+                runtime_path = mutation == "runtime_path" ? "external.dll" : runtime,
+                runtime_packaged = mutation != "external_runtime", release_assets_required = true },
+            files = files.Select(f => new { path = f.Key, size = f.Value.Length, sha256 = Digest(f.Key) })
+        })!;
+        if (mutation == "manifest_requirement") metadata["requirements"] = "New installation prerequisite";
+        JsonSerializer.Serialize(manifest, metadata);
     }
     return stream.ToArray();
 }

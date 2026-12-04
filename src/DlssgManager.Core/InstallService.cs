@@ -83,7 +83,7 @@ public sealed partial class InstallService
         if (previous is not null)
         {
             await VerifyInstalledFilesAsync(directory, previous, cancellationToken);
-            if (previous.Provider == package.Provider && CompareVersions(previous.Version, package.Release.Version) > 0)
+            if (WouldDowngrade(previous, package, options.OptiPatcherEnabled ? optiPatcher : null))
                 throw new InvalidOperationException("A newer version is installed. Restore its backup before downgrading.");
         }
         await ValidateCollisionsAsync(directory, scan, package, previous, cancellationToken);
@@ -1015,6 +1015,22 @@ public sealed partial class InstallService
         try { await WriteJsonAsync(temporary, value, token); File.Move(temporary, path, true); }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
+    public static bool WouldDowngrade(InstallationRecord? installed, ReleasePackage? candidate, OptiPatcherPackage? addon = null)
+    {
+        if (installed is null || candidate is null || installed.Provider != candidate.Provider) return false;
+        if (CompareVersions(installed.Version, candidate.Release.Version) > 0) return true;
+        if (installed.OptiPatcherRelease is not { } current || addon is null) return false;
+        if (current.Sha256.Equals(addon.Release.Sha256, StringComparison.OrdinalIgnoreCase)) return false;
+        return AddonBuildDate(current) > AddonBuildDate(addon.Release) ||
+            CompareVersions(current.Version, addon.Release.Version) > 0;
+    }
+
+    // GitHub keeps the rolling release's original date when replacing its binary.
+    private static DateOnly AddonBuildDate(ReleaseInfo release) =>
+        string.Equals(release.Sha256, OptiPatcherReleaseService.ReviewedRollingSha256, StringComparison.OrdinalIgnoreCase)
+            ? DateOnly.ParseExact(OptiPatcherReleaseService.ReviewedRollingBuildDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            : DateOnly.FromDateTime(release.PublishedAt.UtcDateTime);
+
     private static int CompareVersions(string first, string second)
     {
         if (first.StartsWith("FG-V.B", StringComparison.OrdinalIgnoreCase) && second.StartsWith("FG-V.B", StringComparison.OrdinalIgnoreCase) &&
