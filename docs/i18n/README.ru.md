@@ -13,9 +13,9 @@
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), созданный его участниками, распространяется по **лицензии MIT**. Исходная лицензия сохраняется рядом с необязательным плагином.
 - **Этот менеджер:** независимый интерфейс для установки и диагностики. Авторство оригинального мода принадлежит его разработчикам; менеджер не присваивает их работу и не заявляет об официальном одобрении с их стороны.
 
-## Стабильный менеджер 0.8.1
+## Стабильный менеджер 0.8.2
 
-[Скачать стабильную v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [портативный ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [установщик Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). Менеджер выпущен как стабильная версия. **Сам ANR остаётся бетой исходного проекта FG-V.B17**; пометка «Бета» относится к этой технологии, а не к выпуску менеджера.
+[Скачать стабильную v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [портативный ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [установщик Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi). Менеджер выпущен как стабильная версия. **Сам ANR остаётся бетой исходного проекта FG-V.B17**; пометка «Бета» относится к этой технологии, а не к выпуску менеджера.
 
 Версия **0.5.1** добавляет отдельный OptiScaler наряду с SM86 и ANR.
 
@@ -43,9 +43,9 @@
 
 ## Отдельный OptiScaler
 
-**Стабильный менеджер 0.8.1 включает отдельную интеграцию OptiScaler.**
+**Стабильный менеджер 0.8.2 включает отдельную интеграцию OptiScaler.**
 
-[Скачать стабильную версию v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Скачать стабильную версию v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 Менеджер 0.4.3 и новее автоматически проверяет обновления и показывает уведомление; загрузка и установка обновления менеджера требуют вашего согласия. Версиям 0.4.2 и старше может понадобиться одно ручное обновление из-за переименования репозитория. Обновления менеджера не меняют моды в играх.
 
@@ -96,7 +96,7 @@
 
 ## Скачивание и использование
 
-[Скачать стабильную v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [портативный ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [установщик Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Скачать стабильную v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [портативный ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [установщик Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 Запустите `DLSSGModManager.exe` из портативного пакета или установите `DLSSGModManager-Setup.msi` для текущего пользователя. Для опубликованных исполняемых файлов не требуется отдельная установка .NET, Python или CUDA Toolkit.
 
@@ -187,6 +187,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Публикация собственного форка
 
-Создайте публичный репозиторий GitHub и отправьте в него это дерево исходного кода. Включённый workflow для Windows собирает приложение и запускает тесты для pull request и отправок в основную ветку. Тег наподобие `v0.8.1` также публикует исполняемые файлы как релиз GitHub с помощью токена Actions этого репозитория. Токены не хранятся в исходном коде и не требуются конечным пользователям.
+Создайте публичный репозиторий GitHub и отправьте в него это дерево исходного кода. Включённый workflow для Windows собирает приложение и запускает тесты для pull request и отправок в основную ветку. Тег наподобие `v0.8.2` также публикует исполняемые файлы как релиз GitHub с помощью токена Actions этого репозитория. Токены не хранятся в исходном коде и не требуются конечным пользователям.
 
 См. [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) и [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Независимый менеджер распространяется по лицензии MIT; материалы исходного мода имеют собственные условия.

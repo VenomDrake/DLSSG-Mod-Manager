@@ -13,9 +13,9 @@ Um aplicativo de desktop para Windows que acompanha o [DLSSG for SM86](https://g
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), de seus colaboradores, usa **licença MIT**. Sua licença original é preservada junto ao plugin opcional.
 - **Este gerenciador:** uma interface independente de instalação e diagnóstico. O crédito pelo mod original continua com seus autores; o gerenciador não se apropria do trabalho deles nem afirma ter aprovação oficial.
 
-## Gerenciador estável 0.8.1
+## Gerenciador estável 0.8.2
 
-[Baixe a versão estável v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). O gerenciador é uma versão estável. **O ANR continua sendo a beta FG-V.B17 do projeto original**; o rótulo Beta refere-se à tecnologia, não a esta versão do gerenciador.
+[Baixe a versão estável v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi). O gerenciador é uma versão estável. **O ANR continua sendo a beta FG-V.B17 do projeto original**; o rótulo Beta refere-se à tecnologia, não a esta versão do gerenciador.
 
 A versão **0.5.1** adiciona OptiScaler independente ao lado de SM86 e ANR.
 
@@ -43,9 +43,9 @@ Ative **NVIDIA DLSS Frame Generation** no jogo. O seletor **2×** cinza ou bloqu
 
 ## OptiScaler independente
 
-**O gerenciador estável 0.8.1 inclui a integração independente do OptiScaler.**
+**O gerenciador estável 0.8.2 inclui a integração independente do OptiScaler.**
 
-[Baixar versão estável v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Baixar versão estável v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 O gerenciador 0.4.3 e posteriores verificam atualizações automaticamente e exibem um aviso; baixar e instalar a atualização do gerenciador exige seu consentimento. A versão 0.4.2 e anteriores podem precisar de uma atualização manual inicial devido à mudança de nome do repositório. Atualizar o gerenciador não altera os mods dos jogos.
 
@@ -102,7 +102,7 @@ Os controles avançados FSR/XeSS abrangem atualização, modelo e predefinição
 
 ## Download e uso
 
-[Baixe a versão estável v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Baixe a versão estável v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [ZIP portátil](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [instalador do Windows](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 Use `DLSSGModManager.exe` do pacote portátil ou execute `DLSSGModManager-Setup.msi`, que instala o programa para o usuário atual. Os binários publicados não exigem uma instalação separada de .NET, Python ou CUDA Toolkit.
 
@@ -187,6 +187,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publicar seu fork
 
-Crie um repositório público no GitHub e envie esta árvore de código-fonte. O workflow do Windows incluído compila e testa pull requests e envios à branch principal. Uma tag como `v0.8.1` também publica os binários como uma versão do GitHub usando o token do Actions do repositório. Nenhum token é salvo no código-fonte ou exigido dos usuários finais.
+Crie um repositório público no GitHub e envie esta árvore de código-fonte. O workflow do Windows incluído compila e testa pull requests e envios à branch principal. Uma tag como `v0.8.2` também publica os binários como uma versão do GitHub usando o token do Actions do repositório. Nenhum token é salvo no código-fonte ou exigido dos usuários finais.
 
 Consulte [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md) e [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Este gerenciador independente é distribuído sob licença MIT; o material do mod original mantém seus próprios termos.

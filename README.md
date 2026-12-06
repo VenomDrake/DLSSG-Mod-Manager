@@ -13,9 +13,9 @@ A Windows desktop companion for [DLSSG for SM86](https://github.com/sdli1995/dls
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher), by its contributors, is **MIT-licensed**. Its original licence is retained alongside the optional plugin.
 - **This manager:** an independent installation and diagnostics interface. Credit for the original mod remains with its authors; the manager does not claim their work or official endorsement.
 
-## Stable manager 0.8.1
+## Stable manager 0.8.2
 
-[Download stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
+[Download stable v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi). The manager is a stable release. **ANR itself remains upstream beta FG-V.B17**; its Beta label refers to the provider, not to this manager release.
 
 Version **0.5.1** adds standalone OptiScaler alongside SM86 and ANR.
 
@@ -43,9 +43,9 @@ In the game, enable **NVIDIA DLSS Frame Generation**. A grey or locked **2×** s
 
 ## Standalone OptiScaler
 
-**Stable manager 0.8.1 includes the standalone OptiScaler integration.**
+**Stable manager 0.8.2 includes the standalone OptiScaler integration.**
 
-[Download stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Download stable v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [MSI](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 Manager 0.4.3 and later check for updates automatically and show an update notice; downloading and installing the manager update requires your consent. Version 0.4.2 and earlier may need one manual update because the repository was renamed. Manager updates do not modify game mods.
 
@@ -102,7 +102,7 @@ Advanced FSR/XeSS controls now cover FSR4 upgrade/model/internal preset, XeSS pi
 
 ## Download and use
 
-[Download stable v0.8.1](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.1): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.1/DLSSGModManager-Setup.msi).
+[Download stable v0.8.2](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/tag/v0.8.2): [portable ZIP](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Portable-win-x64.zip) · [Windows installer](https://github.com/VenomDrake/DLSSG-Mod-Manager/releases/download/v0.8.2/DLSSGModManager-Setup.msi).
 
 Use `DLSSGModManager.exe` from the portable package, or run the per-user `DLSSGModManager-Setup.msi`. No separate .NET, Python or CUDA Toolkit installation is needed for the published binaries.
 
@@ -187,6 +187,6 @@ dotnet run --project src/DlssgManager.Desktop -- --read-only --game 'D:\Games\Ex
 
 ## Publish your fork
 
-Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.8.1` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
+Create a public GitHub repository and push this source tree. The included Windows workflow builds and tests pull requests and main-branch pushes. A tag such as `v0.8.2` also publishes the binaries as a GitHub release using that repository's Actions token. No token is stored in source or required by end users.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This independent manager is MIT-licensed; upstream mod material has its own terms.

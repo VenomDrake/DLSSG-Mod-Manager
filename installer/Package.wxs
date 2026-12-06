@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="DLSSG Mod Manager" Manufacturer="DLSSG Mod Manager contributors" Version="$(var.AppVersion)" Language="1033" UpgradeCode="B704AF01-12FC-43EF-AB32-A3859FB716D0" Scope="perUser">
+  <Package Name="DLSSG Mod Manager" Manufacturer="github.com/VenomDrake" Version="$(var.AppVersion)" Language="1033" UpgradeCode="B704AF01-12FC-43EF-AB32-A3859FB716D0" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer version of DLSSG Mod Manager is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="ManagerIcon.ico" SourceFile="$(var.RepoDir)/src/DlssgManager.Desktop/Assets/app.ico" />
